@@ -20,37 +20,32 @@ __all__ = [
 
 def no_filter(*items):
     """Returns a filter function that always evaluates to True."""
-    return True
+    pass
 
 
 def hide_nodes(nodes):
     """Returns a filter function that hides specific nodes."""
-    nodes = set(nodes)
-    return lambda node: node not in nodes
+    pass
 
 
 def hide_diedges(edges):
     """Returns a filter function that hides specific directed edges."""
-    edges = {(u, v) for u, v in edges}
-    return lambda u, v: (u, v) not in edges
+    pass
 
 
 def hide_edges(edges):
     """Returns a filter function that hides specific undirected edges."""
-    alledges = set(edges) | {(v, u) for (u, v) in edges}
-    return lambda u, v: (u, v) not in alledges
+    pass
 
 
 def hide_multidiedges(edges):
     """Returns a filter function that hides specific multi-directed edges."""
-    edges = {(u, v, k) for u, v, k in edges}
-    return lambda u, v, k: (u, v, k) not in edges
+    pass
 
 
 def hide_multiedges(edges):
     """Returns a filter function that hides specific multi-undirected edges."""
-    alledges = set(edges) | {(v, u, k) for (u, v, k) in edges}
-    return lambda u, v, k: (u, v, k) not in alledges
+    pass
 
 
 # write show_nodes as a class to make SubGraph pickleable
@@ -73,23 +68,19 @@ class show_nodes:
 
 def show_diedges(edges):
     """Returns a filter function that shows specific directed edges."""
-    edges = {(u, v) for u, v in edges}
-    return lambda u, v: (u, v) in edges
+    pass
 
 
 def show_edges(edges):
     """Returns a filter function that shows specific undirected edges."""
-    alledges = set(edges) | {(v, u) for (u, v) in edges}
-    return lambda u, v: (u, v) in alledges
+    pass
 
 
 def show_multidiedges(edges):
     """Returns a filter function that shows specific multi-directed edges."""
-    edges = {(u, v, k) for u, v, k in edges}
-    return lambda u, v, k: (u, v, k) in edges
+    pass
 
 
 def show_multiedges(edges):
     """Returns a filter function that shows specific multi-undirected edges."""
-    alledges = set(edges) | {(v, u, k) for (u, v, k) in edges}
-    return lambda u, v, k: (u, v, k) in alledges
+    pass

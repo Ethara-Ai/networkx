@@ -65,41 +65,4 @@ def maximal_extendability(G):
           https://doi.org/10.1016/0012-365X(80)90037-0
 
     """
-    if not nx.is_connected(G):
-        raise nx.NetworkXError("Graph G is not connected")
-
-    if not nx.bipartite.is_bipartite(G):
-        raise nx.NetworkXError("Graph G is not bipartite")
-
-    U, V = nx.bipartite.sets(G)
-
-    maximum_matching = nx.bipartite.hopcroft_karp_matching(G)
-
-    if not nx.is_perfect_matching(G, maximum_matching):
-        raise nx.NetworkXError("Graph G does not contain a perfect matching")
-
-    # list of edges in perfect matching, directed from V to U
-    pm = [(node, maximum_matching[node]) for node in V & maximum_matching.keys()]
-
-    # Direct all the edges of G, from V to U if in matching, else from U to V
-    directed_edges = [
-        (x, y) if (x in V and (x, y) in pm) or (x in U and (y, x) not in pm) else (y, x)
-        for x, y in G.edges
-    ]
-
-    # Construct the residual graph of G
-    residual_G = nx.DiGraph()
-    residual_G.add_nodes_from(G)
-    residual_G.add_edges_from(directed_edges)
-
-    if not nx.is_strongly_connected(residual_G):
-        raise nx.NetworkXError("The residual graph of G is not strongly connected")
-
-    # For node-pairs between V & U, keep min of max number of node-disjoint paths
-    # Variable $k$ stands for the extendability of graph G
-    k = float("inf")
-    for u in U:
-        for v in V:
-            num_paths = sum(1 for _ in nx.node_disjoint_paths(residual_G, u, v))
-            k = k if k < num_paths else num_paths
-    return k
+    pass

@@ -77,60 +77,7 @@ def generate_multiline_adjlist(G, delimiter=" "):
     --------
     write_multiline_adjlist, read_multiline_adjlist
     """
-    if G.is_directed():
-        if G.is_multigraph():
-            for s, nbrs in G.adjacency():
-                nbr_edges = [
-                    (u, data)
-                    for u, datadict in nbrs.items()
-                    for key, data in datadict.items()
-                ]
-                deg = len(nbr_edges)
-                yield str(s) + delimiter + str(deg)
-                for u, d in nbr_edges:
-                    if d is None:
-                        yield str(u)
-                    else:
-                        yield str(u) + delimiter + str(d)
-        else:  # directed single edges
-            for s, nbrs in G.adjacency():
-                deg = len(nbrs)
-                yield str(s) + delimiter + str(deg)
-                for u, d in nbrs.items():
-                    if d is None:
-                        yield str(u)
-                    else:
-                        yield str(u) + delimiter + str(d)
-    else:  # undirected
-        if G.is_multigraph():
-            seen = set()  # helper dict used to avoid duplicate edges
-            for s, nbrs in G.adjacency():
-                nbr_edges = [
-                    (u, data)
-                    for u, datadict in nbrs.items()
-                    if u not in seen
-                    for key, data in datadict.items()
-                ]
-                deg = len(nbr_edges)
-                yield str(s) + delimiter + str(deg)
-                for u, d in nbr_edges:
-                    if d is None:
-                        yield str(u)
-                    else:
-                        yield str(u) + delimiter + str(d)
-                seen.add(s)
-        else:  # undirected single edges
-            seen = set()  # helper dict used to avoid duplicate edges
-            for s, nbrs in G.adjacency():
-                nbr_edges = [(u, d) for u, d in nbrs.items() if u not in seen]
-                deg = len(nbr_edges)
-                yield str(s) + delimiter + str(deg)
-                for u, d in nbr_edges:
-                    if d is None:
-                        yield str(u)
-                    else:
-                        yield str(u) + delimiter + str(d)
-                seen.add(s)
+    pass
 
 
 @open_file(1, mode="wb")
@@ -173,22 +120,7 @@ def write_multiline_adjlist(G, path, delimiter=" ", comments="#", encoding="utf-
     --------
     read_multiline_adjlist
     """
-    import sys
-    import time
-
-    pargs = comments + " ".join(sys.argv)
-    header = (
-        f"{pargs}\n"
-        + comments
-        + f" GMT {time.asctime(time.gmtime())}\n"
-        + comments
-        + f" {G.name}\n"
-    )
-    path.write(header.encode(encoding))
-
-    for multiline in generate_multiline_adjlist(G, delimiter):
-        multiline += "\n"
-        path.write(multiline.encode(encoding))
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -236,68 +168,7 @@ def parse_multiline_adjlist(
     [1, 2, 3, 5]
 
     """
-    from ast import literal_eval
-
-    G = nx.empty_graph(0, create_using)
-    for line in lines:
-        p = line.find(comments)
-        if p >= 0:
-            line = line[:p]
-        if not line:
-            continue
-        try:
-            (u, deg) = line.rstrip("\n").split(delimiter)
-            deg = int(deg)
-        except BaseException as err:
-            raise TypeError(f"Failed to read node and degree on line ({line})") from err
-        if nodetype is not None:
-            try:
-                u = nodetype(u)
-            except BaseException as err:
-                raise TypeError(
-                    f"Failed to convert node ({u}) to type {nodetype}"
-                ) from err
-        G.add_node(u)
-        for i in range(deg):
-            while True:
-                try:
-                    line = next(lines)
-                except StopIteration as err:
-                    msg = f"Failed to find neighbor for node ({u})"
-                    raise TypeError(msg) from err
-                p = line.find(comments)
-                if p >= 0:
-                    line = line[:p]
-                if line:
-                    break
-            vlist = line.rstrip("\n").split(delimiter)
-            numb = len(vlist)
-            if numb < 1:
-                continue  # isolated node
-            v = vlist.pop(0)
-            data = "".join(vlist)
-            if nodetype is not None:
-                try:
-                    v = nodetype(v)
-                except BaseException as err:
-                    raise TypeError(
-                        f"Failed to convert node ({v}) to type {nodetype}"
-                    ) from err
-            if edgetype is not None:
-                try:
-                    edgedata = {"weight": edgetype(data)}
-                except BaseException as err:
-                    raise TypeError(
-                        f"Failed to convert edge data ({data}) to type {edgetype}"
-                    ) from err
-            else:
-                try:  # try to evaluate
-                    edgedata = literal_eval(data)
-                except:
-                    edgedata = {}
-            G.add_edge(u, v, **edgedata)
-
-    return G
+    pass
 
 
 @open_file(0, mode="rb")
@@ -382,12 +253,4 @@ def read_multiline_adjlist(
     --------
     write_multiline_adjlist
     """
-    lines = (line.decode(encoding) for line in path)
-    return parse_multiline_adjlist(
-        lines,
-        comments=comments,
-        delimiter=delimiter,
-        create_using=create_using,
-        nodetype=nodetype,
-        edgetype=edgetype,
-    )
+    pass

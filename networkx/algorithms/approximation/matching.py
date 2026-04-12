@@ -41,4 +41,4 @@ def min_maximal_matching(G):
     ----------
     .. [1] Vazirani, Vijay Approximation Algorithms (2001)
     """
-    return nx.maximal_matching(G)
+    pass

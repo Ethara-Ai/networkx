@@ -62,37 +62,7 @@ def triangles(G, nodes=None):
     Self loops are ignored.
 
     """
-    if nodes is not None:
-        # If `nodes` represents a single node, return only its number of triangles
-        if nodes in G:
-            return next(_triangles_and_degree_iter(G, nodes))[2] // 2
-
-        # if `nodes` is a container of nodes, then return a
-        # dictionary mapping node to number of triangles.
-        return {v: t // 2 for v, d, t, _ in _triangles_and_degree_iter(G, nodes)}
-
-    # if nodes is None, then compute triangles for the complete graph
-
-    # dict used to avoid visiting the same nodes twice
-    # this allows calculating/counting each triangle only once
-    later_nbrs = {}
-
-    # iterate over the nodes in a graph
-    for node, neighbors in G.adjacency():
-        later_nbrs[node] = {n for n in neighbors if n not in later_nbrs and n != node}
-
-    # instantiate Counter for each node to include isolated nodes
-    # add 1 to the count if a nodes neighbor's neighbor is also a neighbor
-    triangle_counts = Counter(dict.fromkeys(G, 0))
-    for node1, neighbors in later_nbrs.items():
-        for node2 in neighbors:
-            third_nodes = neighbors & later_nbrs[node2]
-            m = len(third_nodes)
-            triangle_counts[node1] += m
-            triangle_counts[node2] += m
-            triangle_counts.update(third_nodes)
-
-    return dict(triangle_counts)
+    pass
 
 
 @not_implemented_for("multigraph")
@@ -104,16 +74,7 @@ def _triangles_and_degree_iter(G, nodes=None):
     and details.
 
     """
-    if nodes is None:
-        nodes_nbrs = G.adj.items()
-    else:
-        nodes_nbrs = ((n, G[n]) for n in G.nbunch_iter(nodes))
-
-    for v, v_nbrs in nodes_nbrs:
-        vs = set(v_nbrs) - {v}
-        gen_degree = Counter(len(vs & (set(G[w]) - {w})) for w in vs)
-        ntriangles = sum(k * val for k, val in gen_degree.items())
-        yield (v, len(vs), ntriangles, gen_degree)
+    pass
 
 
 @not_implemented_for("multigraph")
@@ -126,35 +87,7 @@ def _weighted_triangles_and_degree_iter(G, nodes=None, weight="weight"):
     So you may want to divide by 2.
 
     """
-    import numpy as np
-
-    if weight is None or G.number_of_edges() == 0:
-        max_weight = 1
-    else:
-        max_weight = max(d.get(weight, 1) for u, v, d in G.edges(data=True))
-    if nodes is None:
-        nodes_nbrs = G.adj.items()
-    else:
-        nodes_nbrs = ((n, G[n]) for n in G.nbunch_iter(nodes))
-
-    def wt(u, v):
-        return G[u][v].get(weight, 1) / max_weight
-
-    for i, nbrs in nodes_nbrs:
-        inbrs = set(nbrs) - {i}
-        weighted_triangles = 0
-        seen = set()
-        for j in inbrs:
-            seen.add(j)
-            # This avoids counting twice -- we double at the end.
-            jnbrs = set(G[j]) - seen
-            # Only compute the edge weight once, before the inner inner
-            # loop.
-            wij = wt(i, j)
-            weighted_triangles += np.cbrt(
-                [(wij * wt(j, k) * wt(k, i)) for k in inbrs & jnbrs]
-            ).sum()
-        yield (i, len(inbrs), 2 * float(weighted_triangles))
+    pass
 
 
 @not_implemented_for("multigraph")
@@ -167,28 +100,7 @@ def _directed_triangles_and_degree_iter(G, nodes=None):
     directed triangles so does not count triangles twice.
 
     """
-    nodes_nbrs = ((n, G._pred[n], G._succ[n]) for n in G.nbunch_iter(nodes))
-
-    for i, preds, succs in nodes_nbrs:
-        ipreds = set(preds) - {i}
-        isuccs = set(succs) - {i}
-
-        directed_triangles = 0
-        for j in chain(ipreds, isuccs):
-            jpreds = set(G._pred[j]) - {j}
-            jsuccs = set(G._succ[j]) - {j}
-            directed_triangles += sum(
-                1
-                for k in chain(
-                    (ipreds & jpreds),
-                    (ipreds & jsuccs),
-                    (isuccs & jpreds),
-                    (isuccs & jsuccs),
-                )
-            )
-        dtotal = len(ipreds) + len(isuccs)
-        dbidirectional = len(ipreds & isuccs)
-        yield (i, dtotal, dbidirectional, directed_triangles)
+    pass
 
 
 @not_implemented_for("multigraph")
@@ -201,58 +113,7 @@ def _directed_weighted_triangles_and_degree_iter(G, nodes=None, weight="weight")
     directed triangles so does not count triangles twice.
 
     """
-    import numpy as np
-
-    if weight is None or G.number_of_edges() == 0:
-        max_weight = 1
-    else:
-        max_weight = max(d.get(weight, 1) for u, v, d in G.edges(data=True))
-
-    nodes_nbrs = ((n, G._pred[n], G._succ[n]) for n in G.nbunch_iter(nodes))
-
-    def wt(u, v):
-        return G[u][v].get(weight, 1) / max_weight
-
-    for i, preds, succs in nodes_nbrs:
-        ipreds = set(preds) - {i}
-        isuccs = set(succs) - {i}
-
-        directed_triangles = 0
-        for j in ipreds:
-            jpreds = set(G._pred[j]) - {j}
-            jsuccs = set(G._succ[j]) - {j}
-            directed_triangles += np.cbrt(
-                [(wt(j, i) * wt(k, i) * wt(k, j)) for k in ipreds & jpreds]
-            ).sum()
-            directed_triangles += np.cbrt(
-                [(wt(j, i) * wt(k, i) * wt(j, k)) for k in ipreds & jsuccs]
-            ).sum()
-            directed_triangles += np.cbrt(
-                [(wt(j, i) * wt(i, k) * wt(k, j)) for k in isuccs & jpreds]
-            ).sum()
-            directed_triangles += np.cbrt(
-                [(wt(j, i) * wt(i, k) * wt(j, k)) for k in isuccs & jsuccs]
-            ).sum()
-
-        for j in isuccs:
-            jpreds = set(G._pred[j]) - {j}
-            jsuccs = set(G._succ[j]) - {j}
-            directed_triangles += np.cbrt(
-                [(wt(i, j) * wt(k, i) * wt(k, j)) for k in ipreds & jpreds]
-            ).sum()
-            directed_triangles += np.cbrt(
-                [(wt(i, j) * wt(k, i) * wt(j, k)) for k in ipreds & jsuccs]
-            ).sum()
-            directed_triangles += np.cbrt(
-                [(wt(i, j) * wt(i, k) * wt(k, j)) for k in isuccs & jpreds]
-            ).sum()
-            directed_triangles += np.cbrt(
-                [(wt(i, j) * wt(i, k) * wt(j, k)) for k in isuccs & jsuccs]
-            ).sum()
-
-        dtotal = len(ipreds) + len(isuccs)
-        dbidirectional = len(ipreds & isuccs)
-        yield (i, dtotal, dbidirectional, float(directed_triangles))
+    pass
 
 
 @not_implemented_for("directed")
@@ -297,28 +158,7 @@ def all_triangles(G, nbunch=None):
     --------
     :func:`~networkx.algorithms.triads.all_triads` : related function for directed graphs
     """
-    if nbunch is None:
-        nbunch = relevant_nodes = G
-    else:
-        nbunch = dict.fromkeys(G.nbunch_iter(nbunch))
-        relevant_nodes = chain(
-            nbunch,
-            (nbr for node in nbunch for nbr in G.neighbors(node) if nbr not in nbunch),
-        )
-
-    node_to_id = {node: i for i, node in enumerate(relevant_nodes)}
-
-    for u in nbunch:
-        u_id = node_to_id[u]
-        u_nbrs = G._adj[u].keys()
-        for v in u_nbrs:
-            v_id = node_to_id.get(v, -1)
-            if v_id <= u_id:
-                continue
-            v_nbrs = G._adj[v].keys()
-            for w in v_nbrs & u_nbrs:
-                if node_to_id.get(w, -1) > v_id:
-                    yield u, v, w
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -375,10 +215,7 @@ def average_clustering(G, nodes=None, weight=None, count_zeros=True):
        nodes and leafs on clustering measures for small-world networks.
        https://arxiv.org/abs/0802.2512
     """
-    c = clustering(G, nodes, weight=weight).values()
-    if not count_zeros:
-        c = [v for v in c if abs(v) > 0]
-    return sum(c) / len(c)
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -469,31 +306,7 @@ def clustering(G, nodes=None, weight=None):
     .. [4] Clustering in complex directed networks by G. Fagiolo,
        Physical Review E, 76(2), 026107 (2007).
     """
-    if G.is_directed():
-        if weight is not None:
-            td_iter = _directed_weighted_triangles_and_degree_iter(G, nodes, weight)
-            clusterc = {
-                v: 0 if t == 0 else t / ((dt * (dt - 1) - 2 * db) * 2)
-                for v, dt, db, t in td_iter
-            }
-        else:
-            td_iter = _directed_triangles_and_degree_iter(G, nodes)
-            clusterc = {
-                v: 0 if t == 0 else t / ((dt * (dt - 1) - 2 * db) * 2)
-                for v, dt, db, t in td_iter
-            }
-    else:
-        # The formula 2*T/(d*(d-1)) from docs is t/(d*(d-1)) here b/c t==2*T
-        if weight is not None:
-            td_iter = _weighted_triangles_and_degree_iter(G, nodes, weight)
-            clusterc = {v: 0 if t == 0 else t / (d * (d - 1)) for v, d, t in td_iter}
-        else:
-            td_iter = _triangles_and_degree_iter(G, nodes)
-            clusterc = {v: 0 if t == 0 else t / (d * (d - 1)) for v, d, t, _ in td_iter}
-    if nodes in G:
-        # Return the value of the sole entry in the dictionary.
-        return clusterc[nodes]
-    return clusterc
+    pass
 
 
 @nx._dispatchable
@@ -529,14 +342,7 @@ def transitivity(G):
     >>> print(nx.transitivity(G))
     1.0
     """
-    triangles_contri = [
-        (t, d * (d - 1)) for v, d, t, _ in _triangles_and_degree_iter(G)
-    ]
-    # If the graph is empty
-    if len(triangles_contri) == 0:
-        return 0
-    triangles, contri = map(sum, zip(*triangles_contri))
-    return 0 if triangles == 0 else triangles / contri
+    pass
 
 
 @nx._dispatchable
@@ -596,74 +402,7 @@ def square_clustering(G, nodes=None):
         Bipartite Networks. Physica A: Statistical Mechanics and its Applications 387.27 (2008): 6869–6875.
         https://arxiv.org/abs/0710.0117v1
     """
-    if nodes is None:
-        node_iter = G
-    else:
-        node_iter = G.nbunch_iter(nodes)
-    clustering = {}
-    _G_adj = G._adj
-
-    class GAdj(dict):
-        """Calculate (and cache) node neighbor sets excluding self-loops."""
-
-        def __missing__(self, v):
-            v_neighbors = self[v] = set(_G_adj[v])
-            v_neighbors.discard(v)  # Ignore self-loops
-            return v_neighbors
-
-    G_adj = GAdj()  # Values are sets of neighbors (no self-loops)
-
-    for v in node_iter:
-        v_neighbors = G_adj[v]
-        v_degrees_m1 = len(v_neighbors) - 1  # degrees[v] - 1 (used below)
-        if v_degrees_m1 <= 0:
-            # Can't form a square without at least two neighbors
-            clustering[v] = 0
-            continue
-
-        # Count squares with nodes u-v-w-x from the current node v.
-        # Terms of the denominator: potential = uw_degrees - uw_count - triangles - squares
-        # uw_degrees: degrees[u] + degrees[w] for each u-w combo
-        uw_degrees = 0
-        # uw_count: 1 for each u and 1 for each w for all combos (degrees * (degrees - 1))
-        uw_count = len(v_neighbors) * v_degrees_m1
-        # triangles: 1 for each edge where u-w or w-u are connected (i.e. triangles)
-        triangles = 0
-        # squares: the number of squares (also the numerator)
-        squares = 0
-
-        # Iterate over all neighbors
-        for u in v_neighbors:
-            u_neighbors = G_adj[u]
-            uw_degrees += len(u_neighbors) * v_degrees_m1
-            # P2 from https://arxiv.org/abs/2007.11111
-            p2 = len(u_neighbors & v_neighbors)
-            # triangles is C_3, sigma_4 from https://arxiv.org/abs/2007.11111
-            # This double-counts triangles compared to `triangles` function
-            triangles += p2
-            # squares is C_4, sigma_12 from https://arxiv.org/abs/2007.11111
-            # Include this term, b/c a neighbor u can also be a neighbor of neighbor x
-            squares += p2 * (p2 - 1)  # Will divide by 2 later
-
-        # And iterate over all neighbors of neighbors.
-        # These nodes x may be the corners opposite v in squares u-v-w-x.
-        two_hop_neighbors = set.union(*(G_adj[u] for u in v_neighbors))
-        two_hop_neighbors -= v_neighbors  # Neighbors already counted above
-        two_hop_neighbors.discard(v)
-        for x in two_hop_neighbors:
-            p2 = len(v_neighbors & G_adj[x])
-            squares += p2 * (p2 - 1)  # Will divide by 2 later
-
-        squares //= 2
-        potential = uw_degrees - uw_count - triangles - squares
-        if potential > 0:
-            clustering[v] = squares / potential
-        else:
-            clustering[v] = 0
-    if nodes in G:
-        # Return the value of the sole entry in the dictionary.
-        return clustering[nodes]
-    return clustering
+    pass
 
 
 @not_implemented_for("directed")
@@ -727,6 +466,4 @@ def generalized_degree(G, nodes=None):
         Volume 97, Number 2 (2012).
         https://iopscience.iop.org/article/10.1209/0295-5075/97/28005
     """
-    if nodes in G:
-        return next(_triangles_and_degree_iter(G, nodes))[3]
-    return {v: gd for v, d, t, gd in _triangles_and_degree_iter(G, nodes)}
+    pass

@@ -64,14 +64,4 @@ def bethe_hessian_matrix(G, r=None, nodelist=None):
        "Estimating the number of communities in networks by spectral methods"
        arXiv:1507.00827, 2015.
     """
-    import scipy as sp
-
-    if nodelist is None:
-        nodelist = list(G)
-    if r is None:
-        r = sum(d**2 for v, d in nx.degree(G)) / sum(d for v, d in nx.degree(G)) - 1
-    A = nx.to_scipy_sparse_array(G, nodelist=nodelist, format="csr")
-    n, m = A.shape
-    D = sp.sparse.dia_array((A.sum(axis=1), 0), shape=(m, n)).tocsr()
-    I = sp.sparse.eye_array(m, n, format="csr")
-    return (r**2 - 1) * I - r * A + D
+    pass

@@ -76,39 +76,7 @@ def biadjacency_matrix(
     .. [2] Scipy Dev. References, "Sparse Matrices",
        https://docs.scipy.org/doc/scipy/reference/sparse.html
     """
-    import scipy as sp
-
-    nlen = len(row_order)
-    if nlen == 0:
-        raise nx.NetworkXError("row_order is empty list")
-    if len(row_order) != len(set(row_order)):
-        msg = "Ambiguous ordering: `row_order` contained duplicates."
-        raise nx.NetworkXError(msg)
-    if column_order is None:
-        column_order = list(set(G) - set(row_order))
-    mlen = len(column_order)
-    if len(column_order) != len(set(column_order)):
-        msg = "Ambiguous ordering: `column_order` contained duplicates."
-        raise nx.NetworkXError(msg)
-
-    row_index = dict(zip(row_order, itertools.count()))
-    col_index = dict(zip(column_order, itertools.count()))
-
-    if G.number_of_edges() == 0:
-        row, col, data = [], [], []
-    else:
-        row, col, data = zip(
-            *(
-                (row_index[u], col_index[v], d.get(weight, 1))
-                for u, v, d in G.edges(row_order, data=True)
-                if u in row_index and v in col_index
-            )
-        )
-    A = sp.sparse.coo_array((data, (row, col)), shape=(nlen, mlen), dtype=dtype)
-    try:
-        return A.asformat(format)
-    except ValueError as err:
-        raise nx.NetworkXError(f"Unknown sparse array format: {format}") from err
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -178,55 +146,8 @@ def from_biadjacency_matrix(
     ----------
     [1] https://en.wikipedia.org/wiki/Adjacency_matrix#Adjacency_matrix_of_a_bipartite_graph
     """
-    G = nx.empty_graph(0, create_using)
-    n, m = A.shape
-    # Check/set row_order and column_order to have correct length and default values
-    row_order, column_order = _validate_initialize_bipartite_nodelists(
-        A, row_order, column_order
-    )
-
-    # Make sure we get even the isolated nodes of the graph.
-    G.add_nodes_from(range(n), bipartite=0)
-    G.add_nodes_from(range(n, n + m), bipartite=1)
-    # Create an iterable over (u, v, w) triples and for each triple, add an
-    # edge from u to v with weight w.
-    triples = ((u, n + v, d) for (u, v, d) in _generate_weighted_edges(A))
-    # If the entries in the adjacency matrix are integers and the graph is a
-    # multigraph, then create parallel edges, each with weight 1, for each
-    # entry in the adjacency matrix. Otherwise, create one edge for each
-    # positive entry in the adjacency matrix and set the weight of that edge to
-    # be the entry in the matrix.
-    if A.dtype.kind in ("i", "u") and G.is_multigraph():
-        chain = itertools.chain.from_iterable
-        triples = chain(((u, v, 1) for d in range(w)) for (u, v, w) in triples)
-    G.add_weighted_edges_from(triples, weight=edge_attribute)
-
-    # If the user provided nodelists, relabel the nodes of the graph inplace
-    mapping = dict(
-        itertools.chain(zip(range(n), row_order), zip(range(n, n + m), column_order))
-    )
-    if len(mapping):
-        nx.relabel_nodes(G, mapping, copy=False)
-    return G
+    pass
 
 
 def _validate_initialize_bipartite_nodelists(A, row_order, column_order):
-    n, m = A.shape
-    # Validate nodelists if provided
-    if row_order is not None:
-        if len(row_order) != n:
-            raise ValueError(
-                "Length of row_order does not match number of rows in A ({n})"
-            )
-    else:
-        row_order = []
-
-    if column_order is not None:
-        if len(column_order) != m:
-            raise ValueError(
-                "Length of column_order does not match number of columns in A ({m})"
-            )
-    else:
-        column_order = []
-
-    return row_order, column_order
+    pass

@@ -407,7 +407,7 @@ class DiGraph(Graph):
 
         For directed graphs, `G.adj` holds outgoing (successor) info.
         """
-        return AdjacencyView(self._succ)
+        pass
 
     @cached_property
     def succ(self):
@@ -428,7 +428,7 @@ class DiGraph(Graph):
 
         For directed graphs, `G.adj` is identical to `G.succ`.
         """
-        return AdjacencyView(self._succ)
+        pass
 
     @cached_property
     def pred(self):
@@ -444,7 +444,7 @@ class DiGraph(Graph):
         by dicts also exists: `for nbr, foovalue in G.pred[node].data('foo'):`
         A default can be set via a `default` argument to the `data` method.
         """
-        return AdjacencyView(self._pred)
+        pass
 
     def add_node(self, node_for_adding, **attr):
         """Add a single node `node_for_adding` and update node attributes.
@@ -485,16 +485,7 @@ class DiGraph(Graph):
         NetworkX Graphs, though one should be careful that the hash
         doesn't change on mutables.
         """
-        if node_for_adding not in self._succ:
-            if node_for_adding is None:
-                raise ValueError("None cannot be a node")
-            self._succ[node_for_adding] = self.adjlist_inner_dict_factory()
-            self._pred[node_for_adding] = self.adjlist_inner_dict_factory()
-            attr_dict = self._node[node_for_adding] = self.node_attr_dict_factory()
-            attr_dict.update(attr)
-        else:  # update attr even if node already exists
-            self._node[node_for_adding].update(attr)
-        nx._clear_cache(self)
+        pass
 
     def add_nodes_from(self, nodes_for_adding, **attr):
         """Add multiple nodes.
@@ -605,18 +596,7 @@ class DiGraph(Graph):
         []
 
         """
-        try:
-            nbrs = self._succ[n]
-            del self._node[n]
-        except KeyError as err:  # NetworkXError if n not in self
-            raise nx.NetworkXError(f"The node {n} is not in the digraph.") from err
-        for u in nbrs:
-            del self._pred[u][n]  # remove all edges n-u in digraph
-        del self._succ[n]  # remove node from succ
-        for u in self._pred[n]:
-            del self._succ[u][n]  # remove all edges n-u in digraph
-        del self._pred[n]  # remove node from pred
-        nx._clear_cache(self)
+        pass
 
     def remove_nodes_from(self, nodes):
         """Remove multiple nodes.
@@ -659,19 +639,7 @@ class DiGraph(Graph):
         >>> # this command will work, since the dictionary underlying graph is not modified
         >>> G.remove_nodes_from(list(n for n in G.nodes if n < 2))
         """
-        for n in nodes:
-            try:
-                succs = self._succ[n]
-                del self._node[n]
-                for u in succs:
-                    del self._pred[u][n]  # remove all edges n-u in digraph
-                del self._succ[n]  # now remove node
-                for u in self._pred[n]:
-                    del self._succ[u][n]  # remove all edges n-u in digraph
-                del self._pred[n]  # now remove node
-            except KeyError:
-                pass  # silent failure on remove
-        nx._clear_cache(self)
+        pass
 
     def add_edge(self, u_of_edge, v_of_edge, **attr):
         """Add an edge between u and v.
@@ -854,12 +822,7 @@ class DiGraph(Graph):
         >>> e = (2, 3, {"weight": 7})  # an edge with attribute data
         >>> G.remove_edge(*e[:2])  # select first part of edge tuple
         """
-        try:
-            del self._succ[u][v]
-            del self._pred[v][u]
-        except KeyError as err:
-            raise nx.NetworkXError(f"The edge {u}-{v} not in graph.") from err
-        nx._clear_cache(self)
+        pass
 
     def remove_edges_from(self, ebunch):
         """Remove all edges specified in ebunch.
@@ -887,26 +850,21 @@ class DiGraph(Graph):
         >>> ebunch = [(1, 2), (2, 3)]
         >>> G.remove_edges_from(ebunch)
         """
-        for e in ebunch:
-            u, v = e[:2]  # ignore edge data
-            if u in self._succ and v in self._succ[u]:
-                del self._succ[u][v]
-                del self._pred[v][u]
-        nx._clear_cache(self)
+        pass
 
     def has_successor(self, u, v):
         """Returns True if node u has successor v.
 
         This is true if graph has the edge u->v.
         """
-        return u in self._succ and v in self._succ[u]
+        pass
 
     def has_predecessor(self, u, v):
         """Returns True if node u has predecessor v.
 
         This is true if graph has the edge u<-v.
         """
-        return u in self._pred and v in self._pred[u]
+        pass
 
     def successors(self, n):
         """Returns an iterator over successor nodes of n.
@@ -932,10 +890,7 @@ class DiGraph(Graph):
         -----
         neighbors() and successors() are the same.
         """
-        try:
-            return iter(self._succ[n])
-        except KeyError as err:
-            raise nx.NetworkXError(f"The node {n} is not in the digraph.") from err
+        pass
 
     # digraph definitions
     neighbors = successors
@@ -960,10 +915,7 @@ class DiGraph(Graph):
         --------
         successors
         """
-        try:
-            return iter(self._pred[n])
-        except KeyError as err:
-            raise nx.NetworkXError(f"The node {n} is not in the digraph.") from err
+        pass
 
     @cached_property
     def edges(self):
@@ -1031,7 +983,7 @@ class DiGraph(Graph):
     # alias out_edges to edges
     @cached_property
     def out_edges(self):
-        return OutEdgeView(self)
+        pass
 
     out_edges.__doc__ = edges.__doc__
 
@@ -1073,7 +1025,7 @@ class DiGraph(Graph):
         --------
         edges
         """
-        return InEdgeView(self)
+        pass
 
     @cached_property
     def degree(self):
@@ -1117,7 +1069,7 @@ class DiGraph(Graph):
         {0: 1, 1: 2, 2: 2}
 
         """
-        return DiDegreeView(self)
+        pass
 
     @cached_property
     def in_degree(self):
@@ -1164,7 +1116,7 @@ class DiGraph(Graph):
         {0: 0, 1: 1, 2: 1}
 
         """
-        return InDegreeView(self)
+        pass
 
     @cached_property
     def out_degree(self):
@@ -1211,7 +1163,7 @@ class DiGraph(Graph):
         {0: 1, 1: 1, 2: 1}
 
         """
-        return OutDegreeView(self)
+        pass
 
     def clear(self):
         """Remove all nodes and edges from the graph.
@@ -1247,11 +1199,7 @@ class DiGraph(Graph):
         []
 
         """
-        for predecessor_dict in self._pred.values():
-            predecessor_dict.clear()
-        for successor_dict in self._succ.values():
-            successor_dict.clear()
-        nx._clear_cache(self)
+        pass
 
     def is_multigraph(self):
         """Returns True if graph is a multigraph, False otherwise."""
@@ -1318,27 +1266,7 @@ class DiGraph(Graph):
         >>> list(G2.edges)
         [(0, 1)]
         """
-        graph_class = self.to_undirected_class()
-        if as_view is True:
-            return nx.graphviews.generic_graph_view(self, graph_class)
-        # deepcopy when not a view
-        G = graph_class()
-        G.graph.update(deepcopy(self.graph))
-        G.add_nodes_from((n, deepcopy(d)) for n, d in self._node.items())
-        if reciprocal is True:
-            G.add_edges_from(
-                (u, v, deepcopy(d))
-                for u, nbrs in self._adj.items()
-                for v, d in nbrs.items()
-                if v in self._pred[u]
-            )
-        else:
-            G.add_edges_from(
-                (u, v, deepcopy(d))
-                for u, nbrs in self._adj.items()
-                for v, d in nbrs.items()
-            )
-        return G
+        pass
 
     def reverse(self, copy=True):
         """Returns the reverse of the graph.
@@ -1353,10 +1281,4 @@ class DiGraph(Graph):
             If False, the reverse graph is created using a view of
             the original graph.
         """
-        if copy:
-            H = self.__class__()
-            H.graph.update(deepcopy(self.graph))
-            H.add_nodes_from((n, deepcopy(d)) for n, d in self.nodes.items())
-            H.add_edges_from((v, u, deepcopy(d)) for u, v, d in self.edges(data=True))
-            return H
-        return nx.reverse_view(self)
+        pass

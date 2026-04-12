@@ -158,9 +158,7 @@ class PairingHeap(MinHeap):
         self._root = None
 
     def min(self):
-        if self._root is None:
-            raise nx.NetworkXError("heap is empty.")
-        return (self._root.key, self._root.value)
+        pass
 
     def pop(self):
         if self._root is None:
@@ -175,55 +173,13 @@ class PairingHeap(MinHeap):
         return node.value if node is not None else default
 
     def insert(self, key, value, allow_increase=False):
-        node = self._dict.get(key)
-        root = self._root
-        if node is not None:
-            if value < node.value:
-                node.value = value
-                if node is not root and value < node.parent.value:
-                    self._cut(node)
-                    self._root = self._link(root, node)
-                return True
-            elif allow_increase and value > node.value:
-                node.value = value
-                child = self._merge_children(node)
-                # Nonstandard step: Link the merged subtree with the root. See
-                # below for the standard step.
-                if child is not None:
-                    self._root = self._link(self._root, child)
-                # Standard step: Perform a decrease followed by a pop as if the
-                # value were the smallest in the heap. Then insert the new
-                # value into the heap.
-                # if node is not root:
-                #     self._cut(node)
-                #     if child is not None:
-                #         root = self._link(root, child)
-                #     self._root = self._link(root, node)
-                # else:
-                #     self._root = (self._link(node, child)
-                #                   if child is not None else node)
-            return False
-        else:
-            # Insert a new key.
-            node = self._Node(key, value)
-            self._dict[key] = node
-            self._root = self._link(root, node) if root is not None else node
-            return True
+        pass
 
     def _link(self, root, other):
         """Link two nodes, making the one with the smaller value the parent of
         the other.
         """
-        if other.value < root.value:
-            root, other = other, root
-        next = root.left
-        other.next = next
-        if next is not None:
-            next.prev = other
-        other.prev = None
-        root.left = other
-        other.parent = root
-        return root
+        pass
 
     def _merge_children(self, root):
         """Merge the subtrees of the root using the standard two-pass method.
@@ -265,17 +221,7 @@ class PairingHeap(MinHeap):
 
     def _cut(self, node):
         """Cut a node from its parent."""
-        prev = node.prev
-        next = node.next
-        if prev is not None:
-            prev.next = next
-        else:
-            node.parent.left = next
-        node.prev = None
-        if next is not None:
-            next.prev = prev
-            node.next = None
-        node.parent = None
+        pass
 
 
 class BinaryHeap(MinHeap):
@@ -288,18 +234,7 @@ class BinaryHeap(MinHeap):
         self._count = count()
 
     def min(self):
-        dict = self._dict
-        if not dict:
-            raise nx.NetworkXError("heap is empty")
-        heap = self._heap
-        # Repeatedly remove stale key-value pairs until a up-to-date one is
-        # met.
-        while True:
-            value, _, key = heap[0]
-            if key in dict and value == dict[key]:
-                break
-            heappop(heap)
-        return (key, value)
+        pass
 
     def pop(self):
         dict = self._dict
@@ -320,19 +255,4 @@ class BinaryHeap(MinHeap):
         return self._dict.get(key, default)
 
     def insert(self, key, value, allow_increase=False):
-        dict = self._dict
-        if key in dict:
-            old_value = dict[key]
-            if value < old_value or (allow_increase and value > old_value):
-                # Since there is no way to efficiently obtain the location of a
-                # key-value pair in the heap, insert a new pair even if ones
-                # with the same key may already be present. Deem the old ones
-                # as stale and skip them when the minimum pair is queried.
-                dict[key] = value
-                heappush(self._heap, (value, next(self._count), key))
-                return value < old_value
-            return False
-        else:
-            dict[key] = value
-            heappush(self._heap, (value, next(self._count), key))
-            return True
+        pass

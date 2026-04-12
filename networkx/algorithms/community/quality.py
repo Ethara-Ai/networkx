@@ -49,9 +49,7 @@ def _require_partition(G, partition):
         networkx.exception.NetworkXError: `partition` is not a valid partition of the nodes of G
 
     """
-    if is_partition(G, partition):
-        return G, partition
-    raise nx.NetworkXError("`partition` is not a valid partition of the nodes of G")
+    pass
 
 
 require_partition = argmap(_require_partition, (0, 1))
@@ -72,7 +70,7 @@ def intra_community_edges(G, partition):
     in the same block of the partition.
 
     """
-    return sum(G.subgraph(block).size() for block in partition)
+    pass
 
 
 @nx._dispatchable
@@ -95,16 +93,7 @@ def inter_community_edges(G, partition):
     that may require the same amount of memory as that of `G`.
 
     """
-    # Alternate implementation that does not require constructing a new
-    # graph object (but does require constructing an affiliation
-    # dictionary):
-    #
-    #     aff = dict(chain.from_iterable(((v, block) for v in block)
-    #                                    for block in partition))
-    #     return sum(1 for u, v in G.edges() if aff[u] != aff[v])
-    #
-    MG = nx.MultiDiGraph if G.is_directed() else nx.MultiGraph
-    return nx.quotient_graph(G, partition, create_using=MG).size()
+    pass
 
 
 @nx._dispatchable
@@ -129,15 +118,7 @@ def inter_community_non_edges(G, partition):
     store `G`.
 
     """
-    # Alternate implementation that does not require constructing two
-    # new graph objects (but does require constructing an affiliation
-    # dictionary):
-    #
-    #     aff = dict(chain.from_iterable(((v, block) for v in block)
-    #                                    for block in partition))
-    #     return sum(1 for u, v in nx.non_edges(G) if aff[u] != aff[v])
-    #
-    return inter_community_edges(nx.complement(G), partition)
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -225,33 +206,7 @@ def modularity(G, communities, weight="weight", resolution=1):
        networks" J. Stat. Mech 10008, 1-12 (2008).
        https://doi.org/10.1088/1742-5468/2008/10/P10008
     """
-    if not isinstance(communities, list):
-        communities = list(communities)
-    if not is_partition(G, communities):
-        raise NotAPartition(G, communities)
-
-    directed = G.is_directed()
-    if directed:
-        out_degree = dict(G.out_degree(weight=weight))
-        in_degree = dict(G.in_degree(weight=weight))
-        m = sum(out_degree.values())
-        norm = 1 / m**2
-    else:
-        out_degree = in_degree = dict(G.degree(weight=weight))
-        deg_sum = sum(out_degree.values())
-        m = deg_sum / 2
-        norm = 1 / deg_sum**2
-
-    def community_contribution(community):
-        comm = set(community)
-        L_c = sum(wt for u, v, wt in G.edges(comm, data=weight, default=1) if v in comm)
-
-        out_degree_sum = sum(out_degree[u] for u in comm)
-        in_degree_sum = sum(in_degree[u] for u in comm) if directed else out_degree_sum
-
-        return L_c / m - resolution * out_degree_sum * in_degree_sum * norm
-
-    return sum(map(community_contribution, communities))
+    pass
 
 
 def _cpm_delta_partial_eval_remove(
@@ -279,15 +234,7 @@ def _cpm_delta_partial_eval_remove(
     q_add = _cpm_delta_partial_eval_add(G, u, B)
 
     """
-    A_prime = community - {node}
-
-    n_A_prime = sum(wt for u, wt in G.nodes(data=node_weight) if u in A_prime)
-
-    u_wt = G.nodes[node][node_weight]
-
-    E_diff = sum(wt for _, v, wt in G.edges({node}, data=weight) if v in A_prime)
-
-    return resolution * 2 * n_A_prime * u_wt - E_diff
+    pass
 
 
 def _cpm_delta_partial_eval_add(
@@ -300,14 +247,7 @@ def _cpm_delta_partial_eval_add(
 
     for more details.
     """
-    n_B = sum(wt for u, wt in G.nodes(data=node_weight) if u in community)
-
-    # could optimise by passing u_wt directly as a parameter rather than
-    # making this lookup
-    u_wt = G.nodes[node][node_weight]
-
-    E_D = sum(wt for _, v, wt in G.edges({node}, data=weight) if v in community)
-    return E_D - resolution * 2 * n_B * u_wt
+    pass
 
 
 def constant_potts_model(
@@ -397,16 +337,7 @@ def constant_potts_model(
        resolution-limit-free community detection"
        <https://arxiv.org/abs/1104.3083>
     """
-
-    def community_contribution(community):
-        comm = set(community)
-        E_c = sum(wt for u, v, wt in G.edges(comm, data=weight, default=1) if v in comm)
-
-        n_c = sum(G.nodes[node].get(node_weight, 1) for node in community)
-
-        return E_c - resolution * (n_c**2)
-
-    return sum(community_contribution(c) for c in communities)
+    pass
 
 
 @require_partition
@@ -456,46 +387,4 @@ def partition_quality(G, partition):
            *Physical Reports*, Volume 486, Issue 3--5 pp. 75--174
            <https://arxiv.org/abs/0906.0612>
     """
-
-    node_community = {}
-    for i, community in enumerate(partition):
-        for node in community:
-            node_community[node] = i
-
-    # `performance` is not defined for multigraphs
-    if not G.is_multigraph():
-        # Iterate over the communities, quadratic, to calculate `possible_inter_community_edges`
-        possible_inter_community_edges = sum(
-            len(p1) * len(p2) for p1, p2 in combinations(partition, 2)
-        )
-
-        if G.is_directed():
-            possible_inter_community_edges *= 2
-    else:
-        possible_inter_community_edges = 0
-
-    # Compute the number of edges in the complete graph -- `n` nodes,
-    # directed or undirected, depending on `G`
-    n = len(G)
-    total_pairs = n * (n - 1)
-    if not G.is_directed():
-        total_pairs //= 2
-
-    intra_community_edges = 0
-    inter_community_non_edges = possible_inter_community_edges
-
-    # Iterate over the links to count `intra_community_edges` and `inter_community_non_edges`
-    for e in G.edges():
-        if node_community[e[0]] == node_community[e[1]]:
-            intra_community_edges += 1
-        else:
-            inter_community_non_edges -= 1
-
-    coverage = intra_community_edges / len(G.edges)
-
-    if G.is_multigraph():
-        performance = -1.0
-    else:
-        performance = (intra_community_edges + inter_community_non_edges) / total_pairs
-
-    return coverage, performance
+    pass

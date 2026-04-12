@@ -85,33 +85,4 @@ def random_clustered_graph(joint_degree_sequence, create_using=None, seed=None):
     >>> G.remove_edges_from(nx.selfloop_edges(G))
 
     """
-    # In Python 3, zip() returns an iterator. Make this into a list.
-    joint_degree_sequence = list(joint_degree_sequence)
-
-    N = len(joint_degree_sequence)
-    G = nx.empty_graph(N, create_using, default=nx.MultiGraph)
-    if G.is_directed():
-        raise nx.NetworkXError("Directed Graph not supported")
-
-    ilist = []
-    tlist = []
-    for n in G:
-        degrees = joint_degree_sequence[n]
-        for icount in range(degrees[0]):
-            ilist.append(n)
-        for tcount in range(degrees[1]):
-            tlist.append(n)
-
-    if len(ilist) % 2 != 0 or len(tlist) % 3 != 0:
-        raise nx.NetworkXError("Invalid degree sequence")
-
-    seed.shuffle(ilist)
-    seed.shuffle(tlist)
-    while ilist:
-        G.add_edge(ilist.pop(), ilist.pop())
-    while tlist:
-        n1 = tlist.pop()
-        n2 = tlist.pop()
-        n3 = tlist.pop()
-        G.add_edges_from([(n1, n2), (n1, n3), (n2, n3)])
-    return G
+    pass

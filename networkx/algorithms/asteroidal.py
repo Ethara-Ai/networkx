@@ -58,29 +58,7 @@ def find_asteroidal_triple(G):
        Journal of Discrete Algorithms 2, pages 439-452, 2004.
        https://www.sciencedirect.com/science/article/pii/S157086670400019X
     """
-    V = set(G.nodes)
-
-    if len(V) < 6:
-        # An asteroidal triple cannot exist in a graph with 5 or less vertices.
-        return None
-
-    component_structure = create_component_structure(G)
-
-    for u, v in nx.non_edges(G):
-        u_neighborhood = set(G[u]).union([u])
-        v_neighborhood = set(G[v]).union([v])
-        union_of_neighborhoods = u_neighborhood.union(v_neighborhood)
-        for w in V - union_of_neighborhoods:
-            # Check for each pair of vertices whether they belong to the
-            # same connected component when the closed neighborhood of the
-            # third is removed.
-            if (
-                component_structure[u][v] == component_structure[u][w]
-                and component_structure[v][u] == component_structure[v][w]
-                and component_structure[w][u] == component_structure[w][v]
-            ):
-                return [u, v, w]
-    return None
+    pass
 
 
 @not_implemented_for("directed")
@@ -114,7 +92,7 @@ def is_at_free(G):
     >>> nx.is_at_free(G)
     False
     """
-    return find_asteroidal_triple(G) is None
+    pass
 
 
 @not_implemented_for("directed")
@@ -144,21 +122,4 @@ def create_component_structure(G):
         A dictionary of dictionaries, keyed by pairs of vertices.
 
     """
-    V = set(G.nodes)
-    component_structure = {}
-    for v in V:
-        label = 0
-        closed_neighborhood = set(G[v]).union({v})
-        row_dict = {}
-        for u in closed_neighborhood:
-            row_dict[u] = 0
-
-        G_reduced = G.subgraph(set(G.nodes) - closed_neighborhood)
-        for cc in nx.connected_components(G_reduced):
-            label += 1
-            for u in cc:
-                row_dict[u] = label
-
-        component_structure[v] = row_dict
-
-    return component_structure
+    pass

@@ -309,7 +309,7 @@ class NodeView(Mapping, Set):
 
     @classmethod
     def _from_iterable(cls, it):
-        return set(it)
+        pass
 
     # DataView method
     def __call__(self, data=False, default=None):
@@ -427,13 +427,7 @@ class NodeDataView(Set):
 
     @classmethod
     def _from_iterable(cls, it):
-        try:
-            return set(it)
-        except TypeError as err:
-            if "unhashable" in str(err):
-                msg = " : Could be b/c data=True or your values are unhashable"
-                raise TypeError(str(err) + msg) from err
-            raise
+        pass
 
     def __len__(self):
         return len(self._nodes)
@@ -1162,7 +1156,7 @@ class OutEdgeView(Set, Mapping, EdgeViewABC):
 
     @classmethod
     def _from_iterable(cls, it):
-        return set(it)
+        pass
 
     dataview = OutEdgeDataView
 

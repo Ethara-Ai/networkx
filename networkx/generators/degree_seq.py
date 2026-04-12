@@ -50,7 +50,7 @@ def _to_stublist(degree_sequence):
     [0, 0, 2]
 
     """
-    return list(chaini([n] * d for n, d in enumerate(degree_sequence)))
+    pass
 
 
 def _configuration_model(
@@ -87,39 +87,7 @@ def _configuration_model(
     functions.
 
     """
-    n = len(deg_sequence)
-    G = nx.empty_graph(n, create_using)
-    # If empty, return the null graph immediately.
-    if n == 0:
-        return G
-    # Build a list of available degree-repeated nodes.  For example,
-    # for degree sequence [3, 2, 1, 1, 1], the "stub list" is
-    # initially [0, 0, 0, 1, 1, 2, 3, 4], that is, node 0 has degree
-    # 3 and thus is repeated 3 times, etc.
-    #
-    # Also, shuffle the stub list in order to get a random sequence of
-    # node pairs.
-    if directed:
-        pairs = zip_longest(deg_sequence, in_deg_sequence, fillvalue=0)
-        # Unzip the list of pairs into a pair of lists.
-        out_deg, in_deg = zip(*pairs)
-
-        out_stublist = _to_stublist(out_deg)
-        in_stublist = _to_stublist(in_deg)
-
-        seed.shuffle(out_stublist)
-        seed.shuffle(in_stublist)
-    else:
-        stublist = _to_stublist(deg_sequence)
-        # Choose a random balanced bipartition of the stublist, which
-        # gives a random pairing of nodes. In this implementation, we
-        # shuffle the list and then split it in half.
-        n = len(stublist)
-        half = n // 2
-        seed.shuffle(stublist)
-        out_stublist, in_stublist = stublist[:half], stublist[half:]
-    G.add_edges_from(zip(out_stublist, in_stublist))
-    return G
+    pass
 
 
 @py_random_state(2)
@@ -212,17 +180,7 @@ def configuration_model(deg_sequence, create_using=None, seed=None):
     >>> G.remove_edges_from(nx.selfloop_edges(G))
 
     """
-    if sum(deg_sequence) % 2 != 0:
-        msg = "Invalid degree sequence: sum of degrees must be even, not odd"
-        raise nx.NetworkXError(msg)
-
-    G = nx.empty_graph(0, create_using, default=nx.MultiGraph)
-    if G.is_directed():
-        raise nx.NetworkXNotImplemented("not implemented for directed graphs")
-
-    G = _configuration_model(deg_sequence, G, seed=seed)
-
-    return G
+    pass
 
 
 @py_random_state(3)
@@ -309,23 +267,7 @@ def directed_configuration_model(
     >>> D.remove_edges_from(nx.selfloop_edges(D))
 
     """
-    if sum(in_degree_sequence) != sum(out_degree_sequence):
-        msg = "Invalid degree sequences: sequences must have equal sums"
-        raise nx.NetworkXError(msg)
-
-    if create_using is None:
-        create_using = nx.MultiDiGraph
-
-    G = _configuration_model(
-        out_degree_sequence,
-        create_using,
-        directed=True,
-        in_deg_sequence=in_degree_sequence,
-        seed=seed,
-    )
-
-    name = "directed configuration_model {} nodes {} edges"
-    return G
+    pass
 
 
 @py_random_state(1)
@@ -402,40 +344,7 @@ def expected_degree_graph(w, seed=None, selfloops=True):
        Alan Frieze, Paul Horn, and Paweł Prałat (Eds), LNCS 6732,
        pp. 115-126, 2011.
     """
-    n = len(w)
-    G = nx.empty_graph(n)
-
-    # If there are no nodes are no edges in the graph, return the empty graph.
-    if n == 0 or max(w) == 0:
-        return G
-
-    rho = 1 / sum(w)
-    # Sort the weights in decreasing order. The original order of the
-    # weights dictates the order of the (integer) node labels, so we
-    # need to remember the permutation applied in the sorting.
-    order = sorted(enumerate(w), key=itemgetter(1), reverse=True)
-    mapping = {c: u for c, (u, v) in enumerate(order)}
-    seq = [v for u, v in order]
-    last = n
-    if not selfloops:
-        last -= 1
-    for u in range(last):
-        v = u
-        if not selfloops:
-            v += 1
-        factor = seq[u] * rho
-        p = min(seq[v] * factor, 1)
-        while v < n and p > 0:
-            if p != 1:
-                r = seed.random()
-                v += math.floor(math.log(r, 1 - p))
-            if v < n:
-                q = min(seq[v] * factor, 1)
-                if seed.random() < q / p:
-                    G.add_edge(mapping[u], mapping[v])
-                v += 1
-                p = q
-    return G
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -478,57 +387,7 @@ def havel_hakimi_graph(deg_sequence, create_using=None):
        Algorithms for Constructing Graphs and Digraphs with Given Valences
        and Factors  Discrete Mathematics, 6(1), pp. 79-88 (1973)
     """
-    if not nx.is_graphical(deg_sequence):
-        raise nx.NetworkXError("Invalid degree sequence")
-
-    p = len(deg_sequence)
-    G = nx.empty_graph(p, create_using)
-    if G.is_directed():
-        raise nx.NetworkXError("Directed graphs are not supported")
-    num_degs = [[] for i in range(p)]
-    dmax, dsum, n = 0, 0, 0
-    for d in deg_sequence:
-        # Process only the non-zero integers
-        if d > 0:
-            num_degs[d].append(n)
-            dmax, dsum, n = max(dmax, d), dsum + d, n + 1
-    # Return graph if no edges
-    if n == 0:
-        return G
-
-    modstubs = [(0, 0)] * (dmax + 1)
-    # Successively reduce degree sequence by removing the maximum degree
-    while n > 0:
-        # Retrieve the maximum degree in the sequence
-        while len(num_degs[dmax]) == 0:
-            dmax -= 1
-        # If there are not enough stubs to connect to, then the sequence is
-        # not graphical
-        if dmax > n - 1:
-            raise nx.NetworkXError("Non-graphical integer sequence")
-
-        # Remove largest stub in list
-        source = num_degs[dmax].pop()
-        n -= 1
-        # Reduce the next dmax largest stubs
-        mslen = 0
-        k = dmax
-        for i in range(dmax):
-            while len(num_degs[k]) == 0:
-                k -= 1
-            target = num_degs[k].pop()
-            G.add_edge(source, target)
-            n -= 1
-            if k > 1:
-                modstubs[mslen] = (k - 1, target)
-                mslen += 1
-        # Add back to the list any nonzero stubs that were removed
-        for i in range(mslen):
-            (stubval, stubtarget) = modstubs[i]
-            num_degs[stubval].append(stubtarget)
-            n += 1
-
-    return G
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -677,35 +536,7 @@ def degree_sequence_tree(deg_sequence, create_using=None):
     --------
     random_degree_sequence_graph
     """
-    deg_sequence = list(deg_sequence)
-    valid, reason = nx.utils.is_valid_tree_degree_sequence(deg_sequence)
-    if not valid:
-        raise nx.NetworkXError(reason)
-
-    G = nx.empty_graph(0, create_using)
-    if G.is_directed():
-        raise nx.NetworkXError("Directed Graph not supported")
-
-    if deg_sequence == [0]:
-        G.add_node(0)
-        return G
-
-    # Sort all degrees greater than 1 in decreasing order.
-    #
-    # TODO Does this need to be sorted in reverse order?
-    deg = sorted((s for s in deg_sequence if s > 1), reverse=True)
-
-    # make path graph as backbone
-    n = len(deg) + 2
-    nx.add_path(G, range(n))
-    last = n
-
-    # add the leaves
-    for source in range(1, n - 1):
-        nedges = deg.pop() - 2
-        G.add_edges_from((source, target) for target in range(last, last + nedges))
-        last += nedges
-    return G
+    pass
 
 
 @py_random_state(1)
@@ -763,13 +594,7 @@ def random_degree_sequence_graph(sequence, seed=None, tries=10):
     >>> sorted(d for n, d in G.degree())
     [1, 2, 2, 3]
     """
-    DSRG = DegreeSequenceRandomGraph(sequence, seed)
-    for try_n in range(tries):
-        try:
-            return DSRG.generate()
-        except nx.NetworkXUnfeasible:
-            pass
-    raise nx.NetworkXError(f"failed to generate graph in {tries} tries")
+    pass
 
 
 class DegreeSequenceRandomGraph:
@@ -789,98 +614,35 @@ class DegreeSequenceRandomGraph:
 
     def generate(self):
         # remaining_degree is mapping from int->remaining degree
-        self.remaining_degree = dict(enumerate(self.degree))
-        # add all nodes to make sure we get isolated nodes
-        self.graph = nx.Graph()
-        self.graph.add_nodes_from(self.remaining_degree)
-        # remove zero degree nodes
-        for n, d in list(self.remaining_degree.items()):
-            if d == 0:
-                del self.remaining_degree[n]
-        if len(self.remaining_degree) > 0:
-            # build graph in three phases according to how many unmatched edges
-            self.phase1()
-            self.phase2()
-            self.phase3()
-        return self.graph
+        pass
 
     def update_remaining(self, u, v, aux_graph=None):
         # decrement remaining nodes, modify auxiliary graph if in phase3
-        if aux_graph is not None:
-            # remove edges from auxiliary graph
-            aux_graph.remove_edge(u, v)
-        if self.remaining_degree[u] == 1:
-            del self.remaining_degree[u]
-            if aux_graph is not None:
-                aux_graph.remove_node(u)
-        else:
-            self.remaining_degree[u] -= 1
-        if self.remaining_degree[v] == 1:
-            del self.remaining_degree[v]
-            if aux_graph is not None:
-                aux_graph.remove_node(v)
-        else:
-            self.remaining_degree[v] -= 1
+        pass
 
     def p(self, u, v):
         # degree probability
-        return 1 - self.degree[u] * self.degree[v] / (4.0 * self.m)
+        pass
 
     def q(self, u, v):
         # remaining degree probability
-        norm = max(self.remaining_degree.values()) ** 2
-        return self.remaining_degree[u] * self.remaining_degree[v] / norm
+        pass
 
     def suitable_edge(self):
         """Returns True if and only if an arbitrary remaining node can
         potentially be joined with some other remaining node.
 
         """
-        nodes = iter(self.remaining_degree)
-        u = next(nodes)
-        return any(v not in self.graph[u] for v in nodes)
+        pass
 
     def phase1(self):
         # choose node pairs from (degree) weighted distribution
-        rem_deg = self.remaining_degree
-        while sum(rem_deg.values()) >= 2 * self.dmax**2:
-            u, v = sorted(random_weighted_sample(rem_deg, 2, self.rng))
-            if self.graph.has_edge(u, v):
-                continue
-            if self.rng.random() < self.p(u, v):  # accept edge
-                self.graph.add_edge(u, v)
-                self.update_remaining(u, v)
+        pass
 
     def phase2(self):
         # choose remaining nodes uniformly at random and use rejection sampling
-        remaining_deg = self.remaining_degree
-        rng = self.rng
-        while len(remaining_deg) >= 2 * self.dmax:
-            while True:
-                u, v = sorted(rng.sample(list(remaining_deg.keys()), 2))
-                if self.graph.has_edge(u, v):
-                    continue
-                if rng.random() < self.q(u, v):
-                    break
-            if rng.random() < self.p(u, v):  # accept edge
-                self.graph.add_edge(u, v)
-                self.update_remaining(u, v)
+        pass
 
     def phase3(self):
         # build potential remaining edges and choose with rejection sampling
-        potential_edges = combinations(self.remaining_degree, 2)
-        # build auxiliary graph of potential edges not already in graph
-        H = nx.Graph(
-            [(u, v) for (u, v) in potential_edges if not self.graph.has_edge(u, v)]
-        )
-        rng = self.rng
-        while self.remaining_degree:
-            if not self.suitable_edge():
-                raise nx.NetworkXUnfeasible("no suitable edges left")
-            while True:
-                u, v = sorted(rng.choice(list(H.edges())))
-                if rng.random() < self.q(u, v):
-                    break
-            if rng.random() < self.p(u, v):  # accept edge
-                self.graph.add_edge(u, v)
-                self.update_remaining(u, v, aux_graph=H)
+        pass

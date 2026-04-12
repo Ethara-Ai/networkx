@@ -325,7 +325,7 @@ class Graph:
         If you subclass the base classes, use this to designate
         what directed class to use for `to_directed()` copies.
         """
-        return nx.DiGraph
+        pass
 
     def to_undirected_class(self):
         """Returns the class to use for empty undirected copies.
@@ -333,7 +333,7 @@ class Graph:
         If you subclass the base classes, use this to designate
         what directed class to use for `to_directed()` copies.
         """
-        return Graph
+        pass
 
     # This __new__ method just does what Python itself does automatically.
     # We include it here as part of the dispatchable/backend interface.
@@ -406,7 +406,7 @@ class Graph:
 
         For directed graphs, `G.adj` holds outgoing (successor) info.
         """
-        return AdjacencyView(self._adj)
+        pass
 
     @property
     def name(self):
@@ -416,12 +416,11 @@ class Graph:
         keyed by the string `"name"`. as well as an attribute (technically
         a property) `G.name`. This is entirely user controlled.
         """
-        return self.graph.get("name", "")
+        pass
 
     @name.setter
     def name(self, s):
-        self.graph["name"] = s
-        nx._clear_cache(self)
+        pass
 
     def __str__(self):
         """Returns a short summary of the graph.
@@ -570,15 +569,7 @@ class Graph:
         NetworkX Graphs, though one should be careful that the hash
         doesn't change on mutables.
         """
-        if node_for_adding not in self._node:
-            if node_for_adding is None:
-                raise ValueError("None cannot be a node")
-            self._adj[node_for_adding] = self.adjlist_inner_dict_factory()
-            attr_dict = self._node[node_for_adding] = self.node_attr_dict_factory()
-            attr_dict.update(attr)
-        else:  # update attr even if node already exists
-            self._node[node_for_adding].update(attr)
-        nx._clear_cache(self)
+        pass
 
     def add_nodes_from(self, nodes_for_adding, **attr):
         """Add multiple nodes.
@@ -688,16 +679,7 @@ class Graph:
         []
 
         """
-        adj = self._adj
-        try:
-            nbrs = list(adj[n])  # list handles self-loops (allows mutation)
-            del self._node[n]
-        except KeyError as err:  # NetworkXError if n not in self
-            raise nx.NetworkXError(f"The node {n} is not in the graph.") from err
-        for u in nbrs:
-            del adj[u][n]  # remove all edges n-u in graph
-        del adj[n]  # now remove node
-        nx._clear_cache(self)
+        pass
 
     def remove_nodes_from(self, nodes):
         """Remove multiple nodes.
@@ -741,16 +723,7 @@ class Graph:
         >>> # this command will work, since the dictionary underlying graph is not modified
         >>> G.remove_nodes_from(list(n for n in G.nodes if n < 2))
         """
-        adj = self._adj
-        for n in nodes:
-            try:
-                del self._node[n]
-                for u in list(adj[n]):  # list handles self-loops
-                    del adj[u][n]  # (allows mutation of dict in loop)
-                del adj[n]
-            except KeyError:
-                pass
-        nx._clear_cache(self)
+        pass
 
     @cached_property
     def nodes(self):
@@ -843,7 +816,7 @@ class Graph:
             {0: 1, 1: 2, 2: 3}
 
         """
-        return NodeView(self)
+        pass
 
     def number_of_nodes(self):
         """Returns the number of nodes in the graph.
@@ -864,7 +837,7 @@ class Graph:
         >>> G.number_of_nodes()
         3
         """
-        return len(self._node)
+        pass
 
     def order(self):
         """Returns the number of nodes in the graph.
@@ -885,7 +858,7 @@ class Graph:
         >>> G.order()
         3
         """
-        return len(self._node)
+        pass
 
     def has_node(self, n):
         """Returns True if the graph contains the node n.
@@ -908,10 +881,7 @@ class Graph:
         True
 
         """
-        try:
-            return n in self._node
-        except TypeError:
-            return False
+        pass
 
     def add_edge(self, u_of_edge, v_of_edge, **attr):
         """Add an edge between u and v.
@@ -1111,8 +1081,7 @@ class Graph:
         >>> # correct way - note that there will be no self-edge for node 5
         >>> G.add_weighted_edges_from(list((5, n, weight) for n in G.nodes))
         """
-        self.add_edges_from(((u, v, {weight: d}) for u, v, d in ebunch_to_add), **attr)
-        nx._clear_cache(self)
+        pass
 
     def remove_edge(self, u, v):
         """Remove the edge between u and v.
@@ -1140,13 +1109,7 @@ class Graph:
         >>> e = (2, 3, {"weight": 7})  # an edge with attribute data
         >>> G.remove_edge(*e[:2])  # select first part of edge tuple
         """
-        try:
-            del self._adj[u][v]
-            if u != v:  # self-loop needs only one entry removed
-                del self._adj[v][u]
-        except KeyError as err:
-            raise nx.NetworkXError(f"The edge {u}-{v} is not in the graph") from err
-        nx._clear_cache(self)
+        pass
 
     def remove_edges_from(self, ebunch):
         """Remove all edges specified in ebunch.
@@ -1174,14 +1137,7 @@ class Graph:
         >>> ebunch = [(1, 2), (2, 3)]
         >>> G.remove_edges_from(ebunch)
         """
-        adj = self._adj
-        for e in ebunch:
-            u, v = e[:2]  # ignore edge data if present
-            if u in adj and v in adj[u]:
-                del adj[u][v]
-                if u != v:  # self loop needs only one entry removed
-                    del adj[v][u]
-        nx._clear_cache(self)
+        pass
 
     def update(self, edges=None, nodes=None):
         """Update the graph using nodes/edges/graphs as input.
@@ -1378,10 +1334,7 @@ class Graph:
         >>> [n for n in G[0]]
         [1]
         """
-        try:
-            return iter(self._adj[n])
-        except KeyError as err:
-            raise nx.NetworkXError(f"The node {n} is not in the graph.") from err
+        pass
 
     @cached_property
     def edges(self):
@@ -1481,10 +1434,7 @@ class Graph:
         >>> G.get_edge_data("a", "b", default=0)  # edge not in graph, return 0
         0
         """
-        try:
-            return self._adj[u][v]
-        except KeyError:
-            return default
+        pass
 
     def adjacency(self):
         """Returns an iterator over (node, adjacency dict) tuples for all nodes.
@@ -1504,7 +1454,7 @@ class Graph:
         [(0, {1: {}}), (1, {0: {}, 2: {}}), (2, {1: {}, 3: {}}), (3, {2: {}})]
 
         """
-        return iter(self._adj.items())
+        pass
 
     @cached_property
     def degree(self):
@@ -1542,7 +1492,7 @@ class Graph:
         >>> dict(G.degree([0, 1, 2]))
         {0: 1, 1: 2, 2: 2}
         """
-        return DegreeView(self)
+        pass
 
     def clear(self):
         """Remove all nodes and edges from the graph.
@@ -1576,9 +1526,7 @@ class Graph:
         >>> list(G.edges)
         []
         """
-        for nbr_dict in self._adj.values():
-            nbr_dict.clear()
-        nx._clear_cache(self)
+        pass
 
     def is_multigraph(self):
         """Returns True if graph is a multigraph, False otherwise."""
@@ -1719,19 +1667,7 @@ class Graph:
         >>> list(H.edges)
         [(0, 1)]
         """
-        graph_class = self.to_directed_class()
-        if as_view is True:
-            return nx.graphviews.generic_graph_view(self, graph_class)
-        # deepcopy when not a view
-        G = graph_class()
-        G.graph.update(deepcopy(self.graph))
-        G.add_nodes_from((n, deepcopy(d)) for n, d in self._node.items())
-        G.add_edges_from(
-            (u, v, deepcopy(data))
-            for u, nbrs in self._adj.items()
-            for v, data in nbrs.items()
-        )
-        return G
+        pass
 
     def to_undirected(self, as_view=False):
         """Returns an undirected copy of the graph.
@@ -1776,19 +1712,7 @@ class Graph:
         >>> list(G2.edges)
         [(0, 1)]
         """
-        graph_class = self.to_undirected_class()
-        if as_view is True:
-            return nx.graphviews.generic_graph_view(self, graph_class)
-        # deepcopy when not a view
-        G = graph_class()
-        G.graph.update(deepcopy(self.graph))
-        G.add_nodes_from((n, deepcopy(d)) for n, d in self._node.items())
-        G.add_edges_from(
-            (u, v, deepcopy(d))
-            for u, nbrs in self._adj.items()
-            for v, d in nbrs.items()
-        )
-        return G
+        pass
 
     def subgraph(self, nodes):
         """Returns a SubGraph view of the subgraph induced on `nodes`.
@@ -1865,14 +1789,7 @@ class Graph:
         >>> list(H.edges)
         [(0, 1), (1, 2)]
         """
-        induced_nodes = nx.filters.show_nodes(self.nbunch_iter(nodes))
-        # if already a subgraph, don't make a chain
-        subgraph = nx.subgraph_view
-        if hasattr(self, "_NODE_OK"):
-            return subgraph(
-                self._graph, filter_node=induced_nodes, filter_edge=self._EDGE_OK
-            )
-        return subgraph(self, filter_node=induced_nodes)
+        pass
 
     def edge_subgraph(self, edges):
         """Returns the subgraph induced by the specified edges.
@@ -1912,7 +1829,7 @@ class Graph:
         [(0, 1), (3, 4)]
 
         """
-        return nx.edge_subgraph(self, edges)
+        pass
 
     def size(self, weight=None):
         """Returns the number of edges or total of all edge weights.
@@ -1950,12 +1867,7 @@ class Graph:
         >>> G.size(weight="weight")
         6.0
         """
-        s = sum(d for v, d in self.degree(weight=weight))
-        # If `weight` is None, the sum of the degrees is guaranteed to be
-        # even, so we can perform integer division and hence return an
-        # integer. Otherwise, the sum of the weighted degrees is not
-        # guaranteed to be an integer, so we perform "real" division.
-        return s // 2 if weight is None else s / 2
+        pass
 
     def number_of_edges(self, u=None, v=None):
         """Returns the number of edges between two nodes.
@@ -2003,11 +1915,7 @@ class Graph:
         1
 
         """
-        if u is None:
-            return int(self.size())
-        if v in self._adj[u]:
-            return 1
-        return 0
+        pass
 
     def nbunch_iter(self, nbunch=None):
         """Returns an iterator over nodes contained in nbunch that are
@@ -2049,33 +1957,4 @@ class Graph:
         or None, a :exc:`NetworkXError` is raised.  Also, if any object in
         nbunch is not hashable, a :exc:`NetworkXError` is raised.
         """
-        if nbunch is None:  # include all nodes via iterator
-            bunch = iter(self._adj)
-        elif nbunch in self:  # if nbunch is a single node
-            bunch = iter([nbunch])
-        else:  # if nbunch is a sequence of nodes
-
-            def bunch_iter(nlist, adj):
-                try:
-                    for n in nlist:
-                        if n in adj:
-                            yield n
-                except TypeError as err:
-                    exc, message = err, err.args[0]
-                    # capture error for non-sequence/iterator nbunch.
-                    if "iter" in message:
-                        exc = nx.NetworkXError(
-                            "nbunch is not a node or a sequence of nodes."
-                        )
-                    # capture single nodes that are not in the graph.
-                    if "object is not iterable" in message:
-                        exc = nx.NetworkXError(f"Node {nbunch} is not in the graph.")
-                    # capture error for unhashable node.
-                    if "hashable" in message:
-                        exc = nx.NetworkXError(
-                            f"Node {n} in sequence nbunch is not a valid node."
-                        )
-                    raise exc
-
-            bunch = bunch_iter(nbunch, self._adj)
-        return bunch
+        pass

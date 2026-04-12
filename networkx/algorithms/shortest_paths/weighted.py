@@ -68,14 +68,7 @@ def _weight_function(G, weight):
     have weight one.
 
     """
-    if callable(weight):
-        return weight
-    # If the weight keyword argument is not callable, we assume it is a
-    # string representing the edge attribute containing the weight of
-    # the edge.
-    if G.is_multigraph():
-        return lambda u, v, d: min(attr.get(weight, 1) for attr in d.values())
-    return lambda u, v, data: data.get(weight, 1)
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -168,8 +161,7 @@ def dijkstra_path(G, source, target, weight="weight"):
     bellman_ford_path
     single_source_dijkstra
     """
-    (length, path) = single_source_dijkstra(G, source, target=target, weight=weight)
-    return path
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -240,16 +232,7 @@ def dijkstra_path_length(G, source, target, weight="weight"):
     single_source_dijkstra
 
     """
-    if source not in G:
-        raise nx.NodeNotFound(f"Node {source} not found in graph")
-    if source == target:
-        return 0
-    weight = _weight_function(G, weight)
-    length = _dijkstra(G, source, weight, target=target)
-    try:
-        return length[target]
-    except KeyError as err:
-        raise nx.NetworkXNoPath(f"Node {target} not reachable from {source}") from err
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -314,7 +297,7 @@ def single_source_dijkstra_path(G, source, cutoff=None, weight="weight"):
     single_source_dijkstra, single_source_bellman_ford
 
     """
-    return multi_source_dijkstra_path(G, {source}, cutoff=cutoff, weight=weight)
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -386,7 +369,7 @@ def single_source_dijkstra_path_length(G, source, cutoff=None, weight="weight"):
     single_source_dijkstra, single_source_bellman_ford_path_length
 
     """
-    return multi_source_dijkstra_path_length(G, {source}, cutoff=cutoff, weight=weight)
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -486,9 +469,7 @@ def single_source_dijkstra(G, source, target=None, cutoff=None, weight="weight")
     single_source_dijkstra_path_length
     single_source_bellman_ford
     """
-    return multi_source_dijkstra(
-        G, {source}, cutoff=cutoff, target=target, weight=weight
-    )
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -561,8 +542,7 @@ def multi_source_dijkstra_path(G, sources, cutoff=None, weight="weight"):
     multi_source_dijkstra, multi_source_bellman_ford
 
     """
-    length, path = multi_source_dijkstra(G, sources, cutoff=cutoff, weight=weight)
-    return path
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -638,13 +618,7 @@ def multi_source_dijkstra_path_length(G, sources, cutoff=None, weight="weight"):
     multi_source_dijkstra
 
     """
-    if not sources:
-        raise ValueError("sources must not be empty")
-    for s in sources:
-        if s not in G:
-            raise nx.NodeNotFound(f"Node {s} not found in graph")
-    weight = _weight_function(G, weight)
-    return _dijkstra_multisource(G, sources, weight, cutoff=cutoff)
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -747,24 +721,7 @@ def multi_source_dijkstra(G, sources, target=None, cutoff=None, weight="weight")
     multi_source_dijkstra_path_length
 
     """
-    if not sources:
-        raise ValueError("sources must not be empty")
-    for s in sources:
-        if s not in G:
-            raise nx.NodeNotFound(f"Node {s} not found in graph")
-    if target in sources:
-        return (0, [target])
-    weight = _weight_function(G, weight)
-    paths = {source: [source] for source in sources}  # dictionary of paths
-    dist = _dijkstra_multisource(
-        G, sources, weight, paths=paths, cutoff=cutoff, target=target
-    )
-    if target is None:
-        return (dist, paths)
-    try:
-        return (dist[target], paths[target])
-    except KeyError as err:
-        raise nx.NetworkXNoPath(f"No path to {target}.") from err
+    pass
 
 
 def _dijkstra(G, source, weight, pred=None, paths=None, cutoff=None, target=None):
@@ -776,9 +733,7 @@ def _dijkstra(G, source, weight, pred=None, paths=None, cutoff=None, target=None
     `sources` set to ``[source]``.
 
     """
-    return _dijkstra_multisource(
-        G, [source], weight, pred=pred, paths=paths, cutoff=cutoff, target=target
-    )
+    pass
 
 
 def _dijkstra_multisource(
@@ -834,77 +789,7 @@ def _dijkstra_multisource(
     as arguments. No need to explicitly return pred or paths.
 
     """
-    # If `paths` is specified, we use a temporary internal dictionary (`pred_dict`) to
-    # store predecessors, used to reconstruct paths. However, if the caller
-    # passed in a `pred` dictionary, we must compute *all* predecessors, since the caller
-    # expects the full predecessor structure.
-    pred_dict = pred if paths is None or pred is not None else {}
-
-    G_succ = G._adj  # For speed-up (and works for both directed and undirected graphs)
-
-    dist = {}  # dictionary of final distances
-    seen = {}
-    # fringe is heapq with 3-tuples (distance,c,node)
-    # use the count c to avoid comparing nodes (may not be able to)
-    c = count()
-    fringe = []
-    for source in sources:
-        seen[source] = 0
-        heappush(fringe, (0, next(c), source))
-    number_of_sources = len(seen)
-    while fringe:
-        (dist_v, _, v) = heappop(fringe)
-        if v in dist:
-            continue  # already searched this node.
-        dist[v] = dist_v
-        if v == target:
-            break
-        for u, e in G_succ[v].items():
-            cost = weight(v, u, e)
-            if cost is None:
-                continue
-            vu_dist = dist_v + cost
-            if cutoff is not None and vu_dist > cutoff:
-                continue
-            if u in dist:
-                u_dist = dist[u]
-                if vu_dist < u_dist:
-                    raise ValueError("Contradictory paths found:", "negative weights?")
-                elif pred is not None and vu_dist == u_dist:
-                    # Found another shortest path to u with equal distance (including zero-weight edges).
-                    # We must store *all* predecessors because `pred` was provided by the caller.
-                    pred_dict[u].append(v)
-            elif u not in seen or vu_dist < seen[u]:
-                seen[u] = vu_dist
-                heappush(fringe, (vu_dist, next(c), u))
-                if pred_dict is not None:
-                    pred_dict[u] = [v]
-            elif pred is not None and vu_dist == seen[u]:
-                # Found another shortest path to u
-                # We must store *all* predecessors because `pred` was provided by the caller.
-                pred_dict[u].append(v)
-
-    if paths is not None:
-        # Reconstruct the path from source to target using the predecessor dictionary.
-        if target is None:
-            # Since `dist` is in increasing distance order, each predecessor's path is
-            # already computed by the time we process `v`. We skip the first
-            # `number_of_sources` entries because sources already have their paths defined.
-            for v in islice(dist, number_of_sources, None):
-                # `v` must be in `pred_dict`: any node with a distance (and not a source)
-                # has a predecessor.
-                paths[v] = paths[pred_dict[v][0]] + [v]
-        else:
-            # Caller requested the path to a specific target node.
-            path = paths[target] = [target]
-            while (current_preds := pred_dict.get(path[-1])) is not None:
-                path.append(current_preds[0])
-            # The path was built in reverse order, so reverse it at the end.
-            path.reverse()
-
-    # The optional predecessor and path dictionaries can be accessed
-    # by the caller via the pred and paths objects passed as arguments.
-    return dist
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -973,11 +858,7 @@ def dijkstra_predecessor_and_distance(G, source, cutoff=None, weight="weight"):
     >>> sorted(dist.items())
     [(0, 0), (1, 1)]
     """
-    if source not in G:
-        raise nx.NodeNotFound(f"Node {source} is not found in the graph")
-    weight = _weight_function(G, weight)
-    pred = {source: []}  # dictionary of predecessors
-    return (pred, _dijkstra(G, source, weight, pred=pred, cutoff=cutoff))
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -1044,9 +925,7 @@ def all_pairs_dijkstra(G, cutoff=None, weight="weight"):
 
     The yielded dicts only have keys for reachable nodes.
     """
-    for n in G:
-        dist, path = single_source_dijkstra(G, n, cutoff=cutoff, weight=weight)
-        yield (n, (dist, path))
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -1103,9 +982,7 @@ def all_pairs_dijkstra_path_length(G, cutoff=None, weight="weight"):
 
     The dictionary returned only has keys for reachable node pairs.
     """
-    length = single_source_dijkstra_path_length
-    for n in G:
-        yield (n, length(G, n, cutoff=cutoff, weight=weight))
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -1156,10 +1033,7 @@ def all_pairs_dijkstra_path(G, cutoff=None, weight="weight"):
     floyd_warshall, all_pairs_bellman_ford_path
 
     """
-    path = single_source_dijkstra_path
-    # TODO This can be trivially parallelized.
-    for n in G:
-        yield (n, path(G, n, cutoff=cutoff, weight=weight))
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -1265,31 +1139,7 @@ def bellman_ford_predecessor_and_distance(
     In NetworkX v2.1 and prior, the source node had predecessor `[None]`.
     In NetworkX v2.2 this changed to the source node having predecessor `[]`
     """
-    if source not in G:
-        raise nx.NodeNotFound(f"Node {source} is not found in the graph")
-    weight = _weight_function(G, weight)
-    if G.is_multigraph():
-        if any(
-            weight(u, v, {k: d}) < 0
-            for u, v, k, d in nx.selfloop_edges(G, keys=True, data=True)
-        ):
-            raise nx.NetworkXUnbounded("Negative cycle detected.")
-    else:
-        if any(weight(u, v, d) < 0 for u, v, d in nx.selfloop_edges(G, data=True)):
-            raise nx.NetworkXUnbounded("Negative cycle detected.")
-
-    dist = {source: 0}
-    pred = {source: []}
-
-    if len(G) == 1:
-        return pred, dist
-
-    weight = _weight_function(G, weight)
-
-    dist = _bellman_ford(
-        G, [source], weight, pred=pred, dist=dist, target=target, heuristic=heuristic
-    )
-    return (pred, dist)
+    pass
 
 
 def _bellman_ford(
@@ -1359,31 +1209,7 @@ def _bellman_ford(
         negative (di)cycle.  Note: any negative weight edge in an
         undirected graph is a negative cycle
     """
-    if pred is None:
-        pred = {v: [] for v in source}
-
-    if dist is None:
-        dist = {v: 0 for v in source}
-
-    negative_cycle_found = _inner_bellman_ford(
-        G,
-        source,
-        weight,
-        pred,
-        dist,
-        heuristic,
-    )
-    if negative_cycle_found is not None:
-        raise nx.NetworkXUnbounded("Negative cycle detected.")
-
-    if paths is not None:
-        sources = set(source)
-        dsts = [target] if target is not None else pred
-        for dst in dsts:
-            gen = _build_paths_from_predecessors(sources, dst, pred)
-            paths[dst] = next(gen)
-
-    return dist
+    pass
 
 
 def _inner_bellman_ford(
@@ -1436,78 +1262,7 @@ def _inner_bellman_ford(
     NodeNotFound
         If any of `source` is not in `G`.
     """
-    for s in sources:
-        if s not in G:
-            raise nx.NodeNotFound(f"Source {s} not in G")
-
-    if pred is None:
-        pred = {v: [] for v in sources}
-
-    if dist is None:
-        dist = {v: 0 for v in sources}
-
-    # Heuristic Storage setup. Note: use None because nodes cannot be None
-    nonexistent_edge = (None, None)
-    pred_edge = {v: None for v in sources}
-    recent_update = {v: nonexistent_edge for v in sources}
-
-    G_succ = G._adj  # For speed-up (and works for both directed and undirected graphs)
-    inf = float("inf")
-    n = len(G)
-
-    count = {}
-    q = deque(sources)
-    in_q = set(sources)
-    while q:
-        u = q.popleft()
-        in_q.remove(u)
-
-        # Skip relaxations if any of the predecessors of u is in the queue.
-        if all(pred_u not in in_q for pred_u in pred[u]):
-            dist_u = dist[u]
-            for v, e in G_succ[u].items():
-                dist_v = dist_u + weight(u, v, e)
-
-                if dist_v < dist.get(v, inf):
-                    # In this conditional branch we are updating the path with v.
-                    # If it happens that some earlier update also added node v
-                    # that implies the existence of a negative cycle since
-                    # after the update node v would lie on the update path twice.
-                    # The update path is stored up to one of the source nodes,
-                    # therefore u is always in the dict recent_update
-                    if heuristic:
-                        if v in recent_update[u]:
-                            # Negative cycle found!
-                            pred[v].append(u)
-                            return v
-
-                        # Transfer the recent update info from u to v if the
-                        # same source node is the head of the update path.
-                        # If the source node is responsible for the cost update,
-                        # then clear the history and use it instead.
-                        if v in pred_edge and pred_edge[v] == u:
-                            recent_update[v] = recent_update[u]
-                        else:
-                            recent_update[v] = (u, v)
-
-                    if v not in in_q:
-                        q.append(v)
-                        in_q.add(v)
-                        count_v = count.get(v, 0) + 1
-                        if count_v == n:
-                            # Negative cycle found!
-                            return v
-
-                        count[v] = count_v
-                    dist[v] = dist_v
-                    pred[v] = [u]
-                    pred_edge[v] = u
-
-                elif dist.get(v) is not None and dist_v == dist.get(v):
-                    pred[v].append(u)
-
-    # successfully found shortest_path. No negative cycles found.
-    return None
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -1565,8 +1320,7 @@ def bellman_ford_path(G, source, target, weight="weight"):
     --------
     dijkstra_path, bellman_ford_path_length
     """
-    length, path = single_source_bellman_ford(G, source, target=target, weight=weight)
-    return path
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -1625,19 +1379,7 @@ def bellman_ford_path_length(G, source, target, weight="weight"):
     --------
     dijkstra_path_length, bellman_ford_path
     """
-    if source == target:
-        if source not in G:
-            raise nx.NodeNotFound(f"Node {source} not found in graph")
-        return 0
-
-    weight = _weight_function(G, weight)
-
-    length = _bellman_ford(G, [source], weight, target=target)
-
-    try:
-        return length[target]
-    except KeyError as err:
-        raise nx.NetworkXNoPath(f"node {target} not reachable from {source}") from err
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -1692,8 +1434,7 @@ def single_source_bellman_ford_path(G, source, weight="weight"):
     single_source_dijkstra, single_source_bellman_ford
 
     """
-    (length, path) = single_source_bellman_ford(G, source, weight=weight)
-    return path
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -1755,8 +1496,7 @@ def single_source_bellman_ford_path_length(G, source, weight="weight"):
     single_source_dijkstra, single_source_bellman_ford
 
     """
-    weight = _weight_function(G, weight)
-    return _bellman_ford(G, [source], weight)
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -1835,22 +1575,7 @@ def single_source_bellman_ford(G, source, target=None, weight="weight"):
     single_source_bellman_ford_path
     single_source_bellman_ford_path_length
     """
-    if source == target:
-        if source not in G:
-            raise nx.NodeNotFound(f"Node {source} is not found in the graph")
-        return (0, [source])
-
-    weight = _weight_function(G, weight)
-
-    paths = {source: [source]}  # dictionary of paths
-    dist = _bellman_ford(G, [source], weight, paths=paths, target=target)
-    if target is None:
-        return (dist, paths)
-    try:
-        return (dist[target], paths[target])
-    except KeyError as err:
-        msg = f"Node {target} not reachable from {source}"
-        raise nx.NetworkXNoPath(msg) from err
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -1903,9 +1628,7 @@ def all_pairs_bellman_ford_path_length(G, weight="weight"):
 
     The dictionary returned only has keys for reachable node pairs.
     """
-    length = single_source_bellman_ford_path_length
-    for n in G:
-        yield (n, dict(length(G, n, weight=weight)))
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -1952,9 +1675,7 @@ def all_pairs_bellman_ford_path(G, weight="weight"):
     floyd_warshall, all_pairs_dijkstra_path
 
     """
-    path = single_source_bellman_ford_path
-    for n in G:
-        yield (n, path(G, n, weight=weight))
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -2038,106 +1759,7 @@ def goldberg_radzik(G, source, weight="weight"):
     will not be detected.
 
     """
-    if source not in G:
-        raise nx.NodeNotFound(f"Node {source} is not found in the graph")
-    weight = _weight_function(G, weight)
-    if G.is_multigraph():
-        if any(
-            weight(u, v, {k: d}) < 0
-            for u, v, k, d in nx.selfloop_edges(G, keys=True, data=True)
-        ):
-            raise nx.NetworkXUnbounded("Negative cycle detected.")
-    else:
-        if any(weight(u, v, d) < 0 for u, v, d in nx.selfloop_edges(G, data=True)):
-            raise nx.NetworkXUnbounded("Negative cycle detected.")
-
-    if len(G) == 1:
-        return {source: None}, {source: 0}
-
-    G_succ = G._adj  # For speed-up (and works for both directed and undirected graphs)
-
-    inf = float("inf")
-    d = {u: inf for u in G}
-    d[source] = 0
-    pred = {source: None}
-
-    def topo_sort(relabeled):
-        """Topologically sort nodes relabeled in the previous round and detect
-        negative cycles.
-        """
-        # List of nodes to scan in this round. Denoted by A in Goldberg and
-        # Radzik's paper.
-        to_scan = []
-        # In the DFS in the loop below, neg_count records for each node the
-        # number of edges of negative reduced costs on the path from a DFS root
-        # to the node in the DFS forest. The reduced cost of an edge (u, v) is
-        # defined as d[u] + weight[u][v] - d[v].
-        #
-        # neg_count also doubles as the DFS visit marker array.
-        neg_count = {}
-        for u in relabeled - neg_count.keys():
-            d_u = d[u]
-            # Skip nodes without out-edges of negative reduced costs.
-            if all(d_u + weight(u, v, e) >= d[v] for v, e in G_succ[u].items()):
-                continue
-            # Nonrecursive DFS that inserts nodes reachable from u via edges of
-            # nonpositive reduced costs into to_scan in (reverse) topological
-            # order.
-            stack = [(u, iter(G_succ[u].items()))]
-            in_stack = {u}
-            neg_count[u] = 0
-            while stack:
-                u, it = stack[-1]
-                try:
-                    v, e = next(it)
-                except StopIteration:
-                    to_scan.append(u)
-                    stack.pop()
-                    in_stack.remove(u)
-                    continue
-                t = d[u] + weight(u, v, e)
-                d_v = d[v]
-                if t < d_v:
-                    d[v] = t
-                    pred[v] = u
-                    if v not in neg_count:
-                        neg_count[v] = neg_count[u] + 1
-                        stack.append((v, iter(G_succ[v].items())))
-                        in_stack.add(v)
-                    elif v in in_stack and neg_count[u] + 1 > neg_count[v]:
-                        # (u, v) is a back edge, and the cycle formed by the
-                        # path v to u and (u, v) contains at least one edge of
-                        # negative reduced cost. The cycle must be of negative
-                        # cost.
-                        raise nx.NetworkXUnbounded("Negative cycle detected.")
-        to_scan.reverse()
-        return to_scan
-
-    def relax(to_scan):
-        """Relax out-edges of relabeled nodes."""
-        relabeled = set()
-        # Scan nodes in to_scan in topological order and relax incident
-        # out-edges. Add the relabeled nodes to labeled.
-        for u in to_scan:
-            d_u = d[u]
-            for v, e in G_succ[u].items():
-                w_e = weight(u, v, e)
-                if d_u + w_e < d[v]:
-                    d[v] = d_u + w_e
-                    pred[v] = u
-                    relabeled.add(v)
-        return relabeled
-
-    # Set of nodes relabeled in the last round of scan operations. Denoted by B
-    # in Goldberg and Radzik's paper.
-    relabeled = {source}
-
-    while relabeled:
-        to_scan = topo_sort(relabeled)
-        relabeled = relax(to_scan)
-
-    d = {u: d[u] for u in pred}
-    return pred, d
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -2190,25 +1812,7 @@ def negative_edge_cycle(G, weight="weight", heuristic=True):
     every node, and starting bellman_ford_predecessor_and_distance on that
     node.  It then removes that extra node.
     """
-    if G.size() == 0:
-        return False
-
-    # find unused node to use temporarily
-    newnode = -1
-    while newnode in G:
-        newnode -= 1
-    # connect it to all nodes
-    G.add_edges_from([(newnode, n) for n in G])
-
-    try:
-        bellman_ford_predecessor_and_distance(
-            G, newnode, weight=weight, heuristic=heuristic
-        )
-    except nx.NetworkXUnbounded:
-        return True
-    finally:
-        G.remove_node(newnode)
-    return False
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -2267,43 +1871,7 @@ def find_negative_cycle(G, source, weight="weight"):
     NetworkXError
         If no negative cycle is found.
     """
-    weight = _weight_function(G, weight)
-    pred = {source: []}
-
-    v = _inner_bellman_ford(G, [source], weight, pred=pred)
-    if v is None:
-        raise nx.NetworkXError("No negative cycles detected.")
-
-    # negative cycle detected... find it
-    neg_cycle = []
-    stack = [(v, list(pred[v]))]
-    seen = {v}
-    while stack:
-        node, preds = stack[-1]
-        if v in preds:
-            # found the cycle
-            neg_cycle.extend([node, v])
-            neg_cycle = list(reversed(neg_cycle))
-            return neg_cycle
-
-        if preds:
-            nbr = preds.pop()
-            if nbr not in seen:
-                stack.append((nbr, list(pred[nbr])))
-                neg_cycle.append(node)
-                seen.add(nbr)
-        else:
-            stack.pop()
-            if neg_cycle:
-                neg_cycle.pop()
-            else:
-                if v in G[v] and weight(G, v, v) < 0:
-                    return [v, v]
-                # should not reach here
-                raise nx.NetworkXError("Negative cycle is detected but not found")
-    # should not get here...
-    msg = "negative cycle detected but not identified"
-    raise nx.NetworkXUnbounded(msg)
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -2384,79 +1952,7 @@ def bidirectional_dijkstra(G, source, target, weight="weight"):
     shortest_path
     shortest_path_length
     """
-    if source not in G:
-        raise nx.NodeNotFound(f"Source {source} is not in G")
-
-    if target not in G:
-        raise nx.NodeNotFound(f"Target {target} is not in G")
-
-    if source == target:
-        return (0, [source])
-
-    weight = _weight_function(G, weight)
-    # Init:  [Forward, Backward]
-    dists = [{}, {}]  # dictionary of final distances
-    preds = [{source: None}, {target: None}]  # dictionary of preds
-
-    def path(curr, direction):
-        ret = []
-        while curr is not None:
-            ret.append(curr)
-            curr = preds[direction][curr]
-        return list(reversed(ret)) if direction == 0 else ret
-
-    fringe = [[], []]  # heap of (distance, node) for choosing node to expand
-    seen = [{source: 0}, {target: 0}]  # dict of distances to seen nodes
-    c = count()
-    # initialize fringe heap
-    heappush(fringe[0], (0, next(c), source))
-    heappush(fringe[1], (0, next(c), target))
-    # neighbors for extracting correct neighbor information
-    if G.is_directed():
-        neighbors = [G._succ, G._pred]
-    else:
-        neighbors = [G._adj, G._adj]
-    # variables to hold shortest discovered path
-    finaldist = None
-    meetnode = None
-    direction = 1
-    while fringe[0] and fringe[1]:
-        # choose direction
-        # direction == 0 is forward direction and direction == 1 is back
-        direction = 1 - direction
-        # extract closest to expand
-        (dist, _, v) = heappop(fringe[direction])
-        if v in dists[direction]:
-            # Shortest path to v has already been found
-            continue
-        # update distance
-        dists[direction][v] = dist  # equal to seen[direction][v]
-        if v in dists[1 - direction]:
-            # if we have scanned v in both directions we are done
-            # we have now discovered the shortest path
-            return (finaldist, path(meetnode, 0) + path(preds[1][meetnode], 1))
-
-        for w, d in neighbors[direction][v].items():
-            # weight(v, w, d) for forward and weight(w, v, d) for back direction
-            cost = weight(v, w, d) if direction == 0 else weight(w, v, d)
-            if cost is None:
-                continue
-            vwLength = dist + cost
-            if w in dists[direction]:
-                if vwLength < dists[direction][w]:
-                    raise ValueError("Contradictory paths found: negative weights?")
-            elif w not in seen[direction] or vwLength < seen[direction][w]:
-                # relaxing
-                seen[direction][w] = vwLength
-                heappush(fringe[direction], (vwLength, next(c), w))
-                preds[direction][w] = v
-                if w in seen[1 - direction]:
-                    # see if this path is better than the already
-                    # discovered shortest path
-                    finaldist_w = vwLength + seen[1 - direction][w]
-                    if finaldist is None or finaldist > finaldist_w:
-                        finaldist, meetnode = finaldist_w, w
-    raise nx.NetworkXNoPath(f"No path between {source} and {target}.")
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -2522,21 +2018,4 @@ def johnson(G, weight="weight"):
     all_pairs_bellman_ford_path_length
 
     """
-    dist = {v: 0 for v in G}
-    pred = {v: [] for v in G}
-    weight = _weight_function(G, weight)
-
-    # Calculate distance of shortest paths
-    dist_bellman = _bellman_ford(G, list(G), weight, pred=pred, dist=dist)
-
-    # Update the weight function to take into account the Bellman--Ford
-    # relaxation distances.
-    def new_weight(u, v, d):
-        return weight(u, v, d) + dist_bellman[u] - dist_bellman[v]
-
-    def dist_path(v):
-        paths = {v: [v]}
-        _dijkstra(G, v, new_weight, paths=paths)
-        return paths
-
-    return {v: dist_path(v) for v in G}
+    pass

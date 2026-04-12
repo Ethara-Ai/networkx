@@ -91,33 +91,7 @@ def current_flow_betweenness_centrality_subset(
     .. [2] A measure of betweenness centrality based on random walks,
        M. E. J. Newman, Social Networks 27, 39-54 (2005).
     """
-    import numpy as np
-
-    from networkx.utils import reverse_cuthill_mckee_ordering
-
-    if not nx.is_connected(G):
-        raise nx.NetworkXError("Graph not connected.")
-    N = G.number_of_nodes()
-    ordering = list(reverse_cuthill_mckee_ordering(G))
-    # make a copy with integer labels according to rcm ordering
-    # this could be done without a copy if we really wanted to
-    mapping = dict(zip(ordering, range(N)))
-    H = nx.relabel_nodes(G, mapping)
-    betweenness = dict.fromkeys(H, 0.0)  # b[n]=0 for n in H
-    for row, (s, t) in flow_matrix_row(H, weight=weight, dtype=dtype, solver=solver):
-        for ss in sources:
-            i = mapping[ss]
-            for tt in targets:
-                j = mapping[tt]
-                betweenness[s] += 0.5 * abs(row.item(i) - row.item(j))
-                betweenness[t] += 0.5 * abs(row.item(i) - row.item(j))
-    if normalized:
-        nb = (N - 1.0) * (N - 2.0)  # normalization factor
-    else:
-        nb = 2.0
-    for node in H:
-        betweenness[node] = betweenness[node] / nb + 1.0 / (2 - N)
-    return {ordering[node]: value for node, value in betweenness.items()}
+    pass
 
 
 @not_implemented_for("directed")
@@ -201,27 +175,4 @@ def edge_current_flow_betweenness_centrality_subset(
     .. [2] A measure of betweenness centrality based on random walks,
        M. E. J. Newman, Social Networks 27, 39-54 (2005).
     """
-    import numpy as np
-
-    if not nx.is_connected(G):
-        raise nx.NetworkXError("Graph not connected.")
-    N = G.number_of_nodes()
-    ordering = list(reverse_cuthill_mckee_ordering(G))
-    # make a copy with integer labels according to rcm ordering
-    # this could be done without a copy if we really wanted to
-    mapping = dict(zip(ordering, range(N)))
-    H = nx.relabel_nodes(G, mapping)
-    edges = (tuple(sorted((u, v))) for u, v in H.edges())
-    betweenness = dict.fromkeys(edges, 0.0)
-    if normalized:
-        nb = (N - 1.0) * (N - 2.0)  # normalization factor
-    else:
-        nb = 2.0
-    for row, (e) in flow_matrix_row(H, weight=weight, dtype=dtype, solver=solver):
-        for ss in sources:
-            i = mapping[ss]
-            for tt in targets:
-                j = mapping[tt]
-                betweenness[e] += 0.5 * abs(row.item(i) - row.item(j))
-        betweenness[e] /= nb
-    return {(ordering[s], ordering[t]): value for (s, t), value in betweenness.items()}
+    pass

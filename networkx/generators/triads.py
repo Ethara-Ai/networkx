@@ -83,12 +83,4 @@ def triad_graph(triad_name):
     triadic_census
 
     """
-    if triad_name not in TRIAD_EDGES:
-        raise ValueError(
-            f'unknown triad name "{triad_name}"; use one of the triad names'
-            " in the TRIAD_NAMES constant"
-        )
-    G = DiGraph()
-    G.add_nodes_from("abc")
-    G.add_edges_from(TRIAD_EDGES[triad_name])
-    return G
+    pass

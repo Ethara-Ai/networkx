@@ -37,7 +37,7 @@ def is_isolate(G, n):
     >>> nx.is_isolate(G, 3)
     True
     """
-    return G.degree(n) == 0
+    pass
 
 
 @nx._dispatchable
@@ -83,7 +83,7 @@ def isolates(G):
     [3]
 
     """
-    return (n for n, d in G.degree() if d == 0)
+    pass
 
 
 @nx._dispatchable
@@ -104,4 +104,4 @@ def number_of_isolates(G):
         The number of degree zero nodes in the graph `G`.
 
     """
-    return sum(1 for v in isolates(G))
+    pass

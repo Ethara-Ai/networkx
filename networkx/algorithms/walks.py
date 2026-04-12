@@ -64,18 +64,7 @@ def number_of_walks(G, walk_length):
     1
 
     """
-    import scipy as sp
-
-    if walk_length < 0:
-        raise ValueError(f"`walk_length` cannot be negative: {walk_length}")
-
-    A = nx.adjacency_matrix(G, weight=None)
-    power = sp.sparse.linalg.matrix_power(A, walk_length).tocsr()
-    result = {
-        u: {v: power[u_idx, v_idx].item() for v_idx, v in enumerate(G)}
-        for u_idx, u in enumerate(G)
-    }
-    return result
+    pass
 
 
 @not_implemented_for("multigraph")
@@ -211,20 +200,4 @@ def random_walk(G, *, start, weight=None, seed=None):
     >>> list(itertools.islice(nx.random_walk(G, start=0), 5))
     [0, 0, 0, 0, 0]
     """
-    if start not in G:
-        raise nx.NodeNotFound(start)
-
-    node = start
-    yield node
-    while nbrs := G._adj[node]:
-        if weight is None:
-            node = seed.choice(list(nbrs))
-        else:
-            wts = [nbr.get(weight, 1) for nbr in nbrs.values()]
-            if any(w < 0 for w in wts):
-                raise ValueError("random_walk doesn't support negative weights")
-            if sum(wts) == 0:
-                return
-            node = seed.choices(list(nbrs), weights=wts, k=1)[0]
-
-        yield node
+    pass

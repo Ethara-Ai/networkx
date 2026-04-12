@@ -72,18 +72,7 @@ def geometric_edges(G, radius, p=2, *, pos_name="pos"):
     >>> nx.geometric_edges(G, radius=9)
     [(0, 1), (0, 2), (1, 2)]
     """
-    # Input validation - every node must have a "pos" attribute
-    for n, pos in G.nodes(data=pos_name):
-        if pos is None:
-            raise nx.NetworkXError(
-                f"Node {n} (and all nodes) must have a '{pos_name}' attribute."
-            )
-
-    # NOTE: See _geometric_edges for the actual implementation. The reason this
-    # is split into two functions is to avoid the overhead of input validation
-    # every time the function is called internally in one of the other
-    # geometric generators
-    return _geometric_edges(G, radius, p, pos_name)
+    pass
 
 
 def _geometric_edges(G, radius, p, pos_name):
@@ -91,24 +80,7 @@ def _geometric_edges(G, radius, p, pos_name):
     Implements `geometric_edges` without input validation. See `geometric_edges`
     for complete docstring.
     """
-    nodes_pos = G.nodes(data=pos_name)
-    try:
-        import scipy as sp
-    except ImportError:
-        # no scipy KDTree so compute by for-loop
-        radius_p = radius**p
-        edges = [
-            (u, v)
-            for (u, pu), (v, pv) in combinations(nodes_pos, 2)
-            if sum(abs(a - b) ** p for a, b in zip(pu, pv)) <= radius_p
-        ]
-        return edges
-    # scipy KDTree is available
-    nodes, coords = list(zip(*nodes_pos))
-    kdtree = sp.spatial.cKDTree(coords)  # Cannot provide generator.
-    edge_indexes = kdtree.query_pairs(radius, p)
-    edges = [(nodes[u], nodes[v]) for u, v in sorted(edge_indexes)]
-    return edges
+    pass
 
 
 @py_random_state(5)
@@ -187,22 +159,7 @@ def random_geometric_graph(
            Oxford Studies in Probability, 5, 2003.
 
     """
-    # TODO Is this function just a special case of the geographical
-    # threshold graph?
-    #
-    #     half_radius = {v: radius / 2 for v in n}
-    #     return geographical_threshold_graph(nodes, theta=1, alpha=1,
-    #                                         weight=half_radius)
-    #
-    G = nx.empty_graph(n)
-    # If no positions are provided, choose uniformly random vectors in
-    # Euclidean space of the specified dimension.
-    if pos is None:
-        pos = {v: [seed.random() for i in range(dim)] for v in G}
-    nx.set_node_attributes(G, pos, pos_name)
-
-    G.add_edges_from(_geometric_edges(G, radius, p, pos_name))
-    return G
+    pass
 
 
 @py_random_state(6)
@@ -305,28 +262,7 @@ def soft_random_geometric_graph(
     >>> G = nx.soft_random_geometric_graph(n, 0.2, pos=pos, p_dist=p_dist)
 
     """
-    G = nx.empty_graph(n)
-    G.name = f"soft_random_geometric_graph({n}, {radius}, {dim})"
-    # If no positions are provided, choose uniformly random vectors in
-    # Euclidean space of the specified dimension.
-    if pos is None:
-        pos = {v: [seed.random() for i in range(dim)] for v in G}
-    nx.set_node_attributes(G, pos, pos_name)
-
-    # if p_dist function not supplied the default function is an exponential
-    # distribution with rate parameter :math:`\lambda=1`.
-    if p_dist is None:
-
-        def p_dist(dist):
-            return math.exp(-dist)
-
-    def should_join(edge):
-        u, v = edge
-        dist = (sum(abs(a - b) ** p for a, b in zip(pos[u], pos[v]))) ** (1 / p)
-        return seed.random() < p_dist(dist)
-
-    G.add_edges_from(filter(should_join, _geometric_edges(G, radius, p, pos_name)))
-    return G
+    pass
 
 
 @py_random_state(7)
@@ -462,38 +398,7 @@ def geographical_threshold_graph(
        in Algorithms and Models for the Web-Graph (WAW 2007),
        Antony Bonato and Fan Chung (Eds), pp. 209--216, 2007
     """
-    G = nx.empty_graph(n)
-    # If no weights are provided, choose them from an exponential
-    # distribution.
-    if weight is None:
-        weight = {v: seed.expovariate(1) for v in G}
-    # If no positions are provided, choose uniformly random vectors in
-    # Euclidean space of the specified dimension.
-    if pos is None:
-        pos = {v: [seed.random() for i in range(dim)] for v in G}
-    # If no distance metric is provided, use Euclidean distance.
-    if metric is None:
-        metric = math.dist
-    nx.set_node_attributes(G, weight, weight_name)
-    nx.set_node_attributes(G, pos, pos_name)
-
-    # if p_dist is not supplied, use default r^-2
-    if p_dist is None:
-
-        def p_dist(r):
-            return r**-2
-
-    # Returns ``True`` if and only if the nodes whose attributes are
-    # ``du`` and ``dv`` should be joined, according to the threshold
-    # condition.
-    def should_join(pair):
-        u, v = pair
-        u_pos, v_pos = pos[u], pos[v]
-        u_weight, v_weight = weight[u], weight[v]
-        return (u_weight + v_weight) * p_dist(metric(u_pos, v_pos)) >= theta
-
-    G.add_edges_from(filter(should_join, combinations(G, 2)))
-    return G
+    pass
 
 
 @py_random_state(6)
@@ -596,37 +501,7 @@ def waxman_graph(
     .. [1]  B. M. Waxman, *Routing of multipoint connections*.
        IEEE J. Select. Areas Commun. 6(9),(1988) 1617--1622.
     """
-    G = nx.empty_graph(n)
-    (xmin, ymin, xmax, ymax) = domain
-    # Each node gets a uniformly random position in the given rectangle.
-    pos = {v: (seed.uniform(xmin, xmax), seed.uniform(ymin, ymax)) for v in G}
-    nx.set_node_attributes(G, pos, pos_name)
-    # If no distance metric is provided, use Euclidean distance.
-    if metric is None:
-        metric = math.dist
-    # If the maximum distance L is not specified (that is, we are in the
-    # Waxman-1 model), then find the maximum distance between any pair
-    # of nodes.
-    #
-    # In the Waxman-1 model, join nodes randomly based on distance. In
-    # the Waxman-2 model, join randomly based on random l.
-    if L is None:
-        L = max(metric(x, y) for x, y in combinations(pos.values(), 2))
-
-        def dist(u, v):
-            return metric(pos[u], pos[v])
-
-    else:
-
-        def dist(u, v):
-            return seed.random() * L
-
-    # `pair` is the pair of nodes to decide whether to join.
-    def should_join(pair):
-        return seed.random() < beta * math.exp(-dist(*pair) / (alpha * L))
-
-    G.add_edges_from(filter(should_join, combinations(G, 2)))
-    return G
+    pass
 
 
 @py_random_state(5)
@@ -677,29 +552,7 @@ def navigable_small_world_graph(n, p=1, q=1, r=2, dim=2, seed=None):
     .. [1] J. Kleinberg. The small-world phenomenon: An algorithmic
        perspective. Proc. 32nd ACM Symposium on Theory of Computing, 2000.
     """
-    if p < 1:
-        raise nx.NetworkXException("p must be >= 1")
-    if q < 0:
-        raise nx.NetworkXException("q must be >= 0")
-    if r < 0:
-        raise nx.NetworkXException("r must be >= 0")
-
-    G = nx.DiGraph()
-    nodes = list(product(range(n), repeat=dim))
-    for p1 in nodes:
-        probs = [0]
-        for p2 in nodes:
-            if p1 == p2:
-                continue
-            d = sum((abs(b - a) for a, b in zip(p1, p2)))
-            if d <= p:
-                G.add_edge(p1, p2)
-            probs.append(d**-r)
-        cdf = list(accumulate(probs))
-        for _ in range(q):
-            target = nodes[bisect_left(cdf, seed.uniform(0, cdf[-1]))]
-            G.add_edge(p1, target)
-    return G
+    pass
 
 
 @py_random_state(7)
@@ -814,27 +667,7 @@ def thresholded_random_geometric_graph(
     >>> G = nx.thresholded_random_geometric_graph(n, 0.2, 0.1, 2, pos, w)
 
     """
-    G = nx.empty_graph(n)
-    G.name = f"thresholded_random_geometric_graph({n}, {radius}, {theta}, {dim})"
-    # If no weights are provided, choose them from an exponential
-    # distribution.
-    if weight is None:
-        weight = {v: seed.expovariate(1) for v in G}
-    # If no positions are provided, choose uniformly random vectors in
-    # Euclidean space of the specified dimension.
-    if pos is None:
-        pos = {v: [seed.random() for i in range(dim)] for v in G}
-    # If no distance metric is provided, use Euclidean distance.
-    nx.set_node_attributes(G, weight, weight_name)
-    nx.set_node_attributes(G, pos, pos_name)
-
-    edges = (
-        (u, v)
-        for u, v in _geometric_edges(G, radius, p, pos_name)
-        if weight[u] + weight[v] >= theta
-    )
-    G.add_edges_from(edges)
-    return G
+    pass
 
 
 @py_random_state(5)
@@ -972,66 +805,4 @@ def geometric_soft_configuration_graph(
        Hyperbolic geometry of complex networks. Physical Review E, 82(3), 036106.
 
     """
-    if beta <= 0:
-        raise nx.NetworkXError("The parameter beta cannot be smaller or equal to 0.")
-
-    if kappas is not None:
-        if not all((n is None, gamma is None, mean_degree is None)):
-            raise nx.NetworkXError(
-                "When kappas is input, n, gamma and mean_degree must not be."
-            )
-
-        n = len(kappas)
-        mean_degree = sum(kappas) / len(kappas)
-    else:
-        if any((n is None, gamma is None, mean_degree is None)):
-            raise nx.NetworkXError(
-                "Please provide either kappas, or all 3 of: n, gamma and mean_degree."
-            )
-
-        # Generate `n` hidden degrees from a powerlaw distribution
-        # with given exponent `gamma` and mean value `mean_degree`
-        gam_ratio = (gamma - 2) / (gamma - 1)
-        kappa_0 = mean_degree * gam_ratio * (1 - 1 / n) / (1 - 1 / n**gam_ratio)
-        base = 1 - 1 / n
-        power = 1 / (1 - gamma)
-        kappas = {i: kappa_0 * (1 - seed.random() * base) ** power for i in range(n)}
-
-    G = nx.Graph()
-    R = n / (2 * math.pi)
-
-    # Approximate values for mu in the thermodynamic limit (when n -> infinity)
-    if beta > 1:
-        mu = beta * math.sin(math.pi / beta) / (2 * math.pi * mean_degree)
-    elif beta == 1:
-        mu = 1 / (2 * mean_degree * math.log(n))
-    else:
-        mu = (1 - beta) / (2**beta * mean_degree * n ** (1 - beta))
-
-    # Generate random positions on a circle
-    thetas = {k: seed.uniform(0, 2 * math.pi) for k in kappas}
-
-    for u in kappas:
-        for v in list(G):
-            angle = math.pi - math.fabs(math.pi - math.fabs(thetas[u] - thetas[v]))
-            dij = math.pow(R * angle, beta)
-            mu_kappas = math.pow(mu * kappas[u] * kappas[v], max(1, beta))
-            p_ij = 1 / (1 + dij / mu_kappas)
-
-            # Create an edge with a certain connection probability
-            if seed.random() < p_ij:
-                G.add_edge(u, v)
-        G.add_node(u)
-
-    nx.set_node_attributes(G, thetas, "theta")
-    nx.set_node_attributes(G, kappas, "kappa")
-
-    # Map hidden degrees into the radial coordinates
-    zeta = 1 if beta > 1 else 1 / beta
-    kappa_min = min(kappas.values())
-    R_c = 2 * max(1, beta) / (beta * zeta)
-    R_hat = (2 / zeta) * math.log(n / math.pi) - R_c * math.log(mu * kappa_min)
-    radii = {node: R_hat - R_c * math.log(kappa) for node, kappa in kappas.items()}
-    nx.set_node_attributes(G, radii, "radius")
-
-    return G
+    pass

@@ -59,32 +59,7 @@ def center(G):
     >>> nx.tree.center(G)
     [2]
     """
-    center_candidates_degree = dict(G.degree)
-    leaves = {node for node, degree in center_candidates_degree.items() if degree == 1}
-
-    # It's better to fail than an infinite loop, so check leaves to ensure progress.
-    while len(center_candidates_degree) > 2 and leaves:
-        new_leaves = set()
-        for leaf in leaves:
-            del center_candidates_degree[leaf]
-            for neighbor in G.neighbors(leaf):
-                if neighbor not in center_candidates_degree:
-                    continue
-                center_candidates_degree[neighbor] -= 1
-                if (cddn := center_candidates_degree[neighbor]) == 1:
-                    new_leaves.add(neighbor)
-                elif cddn == 0 and len(center_candidates_degree) != 1:
-                    raise nx.NotATree("input graph is not a tree")
-        leaves = new_leaves
-
-    n = len(center_candidates_degree)
-    # check disconnected or cyclic
-    if (n == 2 and not leaves) or n not in {1, 2}:
-        # We have detected graph is not a tree. This check does not cover all cases.
-        # For example, `nx.Graph([(0, 0)])` will not raise an error.
-        raise nx.NotATree("input graph is not a tree")
-
-    return list(center_candidates_degree)
+    pass
 
 
 def _subtree_sizes(G, root):
@@ -119,17 +94,7 @@ def _subtree_sizes(G, root):
     {2: 4, 1: 2, 0: 1, 3: 1}
 
     """
-    sizes = {root: 1}
-    stack = [root]
-    for parent, child in nx.dfs_edges(G, root):
-        while stack[-1] != parent:
-            descendant = stack.pop()
-            sizes[stack[-1]] += sizes[descendant]
-        stack.append(child)
-        sizes[child] = 1
-    for child, parent in nx.utils.pairwise(reversed(stack)):
-        sizes[parent] += sizes[child]
-    return sizes
+    pass
 
 
 @nx.utils.not_implemented_for("directed")
@@ -198,22 +163,4 @@ def centroid(G):
     :func:`~networkx.algorithms.distance_measures.center`
     center : tree center
     """
-    if not nx.is_tree(G):
-        raise nx.NotATree("provided graph is not a tree")
-    prev, root = None, nx.utils.arbitrary_element(G)
-    sizes = _subtree_sizes(G, root)
-    total_size = G.number_of_nodes()
-
-    def _heaviest_child(prev, root):
-        return max(
-            (x for x in G.neighbors(root) if x != prev), key=sizes.get, default=None
-        )
-
-    hc = _heaviest_child(prev, root)
-    while max(total_size - sizes[root], sizes.get(hc, 0)) > total_size / 2:
-        prev, root = root, hc
-        hc = _heaviest_child(prev, root)
-
-    return [root] + [
-        x for x in G.neighbors(root) if x != prev and sizes[x] == total_size / 2
-    ]
+    pass

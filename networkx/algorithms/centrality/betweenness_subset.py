@@ -100,18 +100,7 @@ def betweenness_centrality_subset(G, sources, targets, normalized=False, weight=
        Social Networks 30(2):136-145, 2008.
        https://doi.org/10.1016/j.socnet.2007.11.001
     """
-    b = dict.fromkeys(G, 0.0)  # b[v]=0 for v in G
-    for s in sources:
-        # single source shortest paths
-        if weight is None:  # use BFS
-            S, P, sigma, _ = shortest_path(G, s)
-        else:  # use Dijkstra's algorithm
-            S, P, sigma, _ = dijkstra(G, s, weight)
-        b = _accumulate_subset(b, S, P, sigma, s, targets)
-    b = _rescale(
-        b, len(G), normalized=normalized, directed=G.is_directed(), endpoints=False
-    )
-    return b
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -186,55 +175,13 @@ def edge_betweenness_centrality_subset(
        Social Networks 30(2):136-145, 2008.
        https://doi.org/10.1016/j.socnet.2007.11.001
     """
-    b = dict.fromkeys(G, 0.0)  # b[v]=0 for v in G
-    b.update(dict.fromkeys(G.edges(), 0.0))  # b[e] for e in G.edges()
-    for s in sources:
-        # single source shortest paths
-        if weight is None:  # use BFS
-            S, P, sigma, _ = shortest_path(G, s)
-        else:  # use Dijkstra's algorithm
-            S, P, sigma, _ = dijkstra(G, s, weight)
-        b = _accumulate_edges_subset(b, S, P, sigma, s, targets)
-    for n in G:  # remove nodes to only return edges
-        del b[n]
-    b = _rescale(b, len(G), normalized=normalized, directed=G.is_directed())
-    if G.is_multigraph():
-        b = _add_edge_keys(G, b, weight=weight)
-    return b
+    pass
 
 
 def _accumulate_subset(betweenness, S, P, sigma, s, targets):
-    delta = dict.fromkeys(S, 0.0)
-    target_set = set(targets) - {s}
-    while S:
-        w = S.pop()
-        if w in target_set:
-            coeff = (delta[w] + 1.0) / sigma[w]
-        else:
-            coeff = delta[w] / sigma[w]
-        for v in P[w]:
-            delta[v] += sigma[v] * coeff
-        if w != s:
-            betweenness[w] += delta[w]
-    return betweenness
+    pass
 
 
 def _accumulate_edges_subset(betweenness, S, P, sigma, s, targets):
     """edge_betweenness_centrality_subset helper."""
-    delta = dict.fromkeys(S, 0)
-    target_set = set(targets)
-    while S:
-        w = S.pop()
-        for v in P[w]:
-            if w in target_set:
-                c = (sigma[v] / sigma[w]) * (1.0 + delta[w])
-            else:
-                c = delta[w] / len(P[w])
-            if (v, w) not in betweenness:
-                betweenness[(w, v)] += c
-            else:
-                betweenness[(v, w)] += c
-            delta[v] += c
-        if w != s:
-            betweenness[w] += delta[w]
-    return betweenness
+    pass

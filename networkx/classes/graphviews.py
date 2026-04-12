@@ -203,34 +203,7 @@ def subgraph_view(G, *, filter_node=no_filter, filter_edge=no_filter):
     >>> view.edges()
     EdgeView([(0, 1), (1, 2), (2, 3)])
     """
-    newG = nx.freeze(G.__class__())
-    newG._NODE_OK = filter_node
-    newG._EDGE_OK = filter_edge
-
-    # create view by assigning attributes from G
-    newG._graph = G
-    newG.graph = G.graph
-
-    newG._node = FilterAtlas(G._node, filter_node)
-    if G.is_multigraph():
-        Adj = FilterMultiAdjacency
-
-        def reverse_edge(u, v, k=None):
-            return filter_edge(v, u, k)
-
-    else:
-        Adj = FilterAdjacency
-
-        def reverse_edge(u, v, k=None):
-            return filter_edge(v, u)
-
-    if G.is_directed():
-        newG._succ = Adj(G._succ, filter_node, filter_edge)
-        newG._pred = Adj(G._pred, filter_node, reverse_edge)
-        # newG._adj is synced with _succ
-    else:
-        newG._adj = Adj(G._adj, filter_node, filter_edge)
-    return newG
+    pass
 
 
 @not_implemented_for("undirected")
@@ -262,7 +235,4 @@ def reverse_view(G):
     >>> view.edges()
     OutEdgeView([(2, 1), (3, 2)])
     """
-    newG = generic_graph_view(G)
-    newG._succ, newG._pred = G._pred, G._succ
-    # newG._adj is synced with _succ
-    return newG
+    pass

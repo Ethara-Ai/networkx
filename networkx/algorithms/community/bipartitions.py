@@ -19,37 +19,7 @@ def _kernighan_lin_sweep(edge_info, side):
     time, alternating between sides to keep the bisection balanced.  We keep
     two min-heaps of swap costs to make optimal-next-move selection fast.
     """
-    heap0, heap1 = cost_heaps = nx.utils.BinaryHeap(), nx.utils.BinaryHeap()
-    # we use heap methods insert, pop, and get
-    for u, nbrs in edge_info.items():
-        cost_u = sum(wt if side[v] else -wt for v, wt in nbrs.items())
-        if side[u]:
-            heap1.insert(u, cost_u)
-        else:
-            heap0.insert(u, -cost_u)
-
-    def _update_heap_values(node):
-        side_node = side[node]
-        for nbr, wt in edge_info[node].items():
-            side_nbr = side[nbr]
-            if side_nbr == side_node:
-                wt = -wt
-            heap_nbr = cost_heaps[side_nbr]
-            if nbr in heap_nbr:
-                cost_nbr = heap_nbr.get(nbr) + 2 * wt
-                # allow_increase lets us update a value already on the heap
-                heap_nbr.insert(nbr, cost_nbr, allow_increase=True)
-
-    i = 0
-    totcost = 0
-    while heap0 and heap1:
-        u, cost_u = heap0.pop()
-        _update_heap_values(u)
-        v, cost_v = heap1.pop()
-        _update_heap_values(v)
-        totcost += cost_u + cost_v
-        i += 1
-        yield totcost, i, (u, v)
+    pass
 
 
 @nx.utils.not_implemented_for("directed")
@@ -124,50 +94,7 @@ def kernighan_lin_bisection(G, partition=None, max_iter=10, weight="weight", see
        https://doi.org/10.1073/pnas.0601602103
 
     """
-    nodes = list(G)
-
-    if partition is None:
-        seed.shuffle(nodes)
-        mid = len(nodes) // 2
-        A, B = nodes[:mid], nodes[mid:]
-    else:
-        try:
-            A, B = partition
-        except (TypeError, ValueError) as err:
-            raise nx.NetworkXError("partition must be two sets") from err
-        if not nx.community.is_partition(G, [A, B]):
-            raise nx.NetworkXError("partition invalid")
-
-    side = {node: (node in A) for node in nodes}
-
-    # ruff: noqa: E731   skips check for no lambda functions
-    # Using shortest_paths _weight_function with sum instead of min on multiedges
-    if callable(weight):
-        sum_weight = weight
-    elif G.is_multigraph():
-        sum_weight = lambda u, v, d: sum(dd.get(weight, 1) for dd in d.values())
-    else:
-        sum_weight = lambda u, v, d: d.get(weight, 1)
-
-    edge_info = {
-        u: {v: wt for v, d in nbrs.items() if (wt := sum_weight(u, v, d)) is not None}
-        for u, nbrs in G._adj.items()
-    }
-
-    for i in range(max_iter):
-        costs = list(_kernighan_lin_sweep(edge_info, side))
-        # find out how many edges to update: min_i
-        min_cost, min_i, _ = min(costs)
-        if min_cost >= 0:
-            break
-
-        for _, _, (u, v) in costs[:min_i]:
-            side[u] = 1
-            side[v] = 0
-
-    part1 = {u for u, s in side.items() if s == 0}
-    part2 = {u for u, s in side.items() if s == 1}
-    return part1, part2
+    pass
 
 
 @nx.utils.not_implemented_for("directed")
@@ -220,19 +147,7 @@ def spectral_modularity_bipartition(G):
        https://doi.org/10.1073/pnas.0601602103
 
     """
-    import numpy as np
-
-    B = nx.linalg.modularity_matrix(G)
-    eigenvalues, eigenvectors = np.linalg.eig(B)
-    index = np.argsort(eigenvalues)[-1]
-    v2 = zip(np.real(eigenvectors[:, index]), G)
-    left, right = set(), set()
-    for u, n in v2:
-        if u < 0:
-            left.add(n)
-        else:
-            right.add(n)
-    return left, right
+    pass
 
 
 @nx.utils.not_implemented_for("multigraph")
@@ -290,65 +205,4 @@ def greedy_node_swap_bipartition(G, *, init_split=None, max_iter=10):
        Oxford University Press 2011.
 
     """
-    if init_split is None:
-        m1 = len(G) // 2
-        m2 = len(G) - m1
-        some_nodes = set(random.sample(list(G), m1))
-        other_nodes = {n for n in G if n not in some_nodes}
-        best_split_so_far = (some_nodes, other_nodes)
-    else:
-        if not nx.community.is_partition(G, init_split):
-            raise nx.NetworkXError("init_split is not a partition of G")
-        if not len(init_split) == 2:
-            raise nx.NetworkXError("init_split must be a bipartition")
-        best_split_so_far = deepcopy(init_split)
-
-    best_mod = nx.community.modularity(G, best_split_so_far)
-
-    max_split, max_mod = best_split_so_far, best_mod
-    its = 0
-    m = G.number_of_edges()
-    G_degree = dict(G.degree)
-
-    while max_mod >= best_mod and its < max_iter:
-        best_split_so_far = max_split
-        best_mod = max_mod
-        next_split = deepcopy(max_split)
-        next_mod = max_mod
-        nodes = set(G)
-        while nodes:
-            max_swap = -1
-            max_node = None
-            max_node_comm = None
-            left, right = next_split
-            leftd = sum(G_degree[n] for n in left)
-            rightd = sum(G_degree[n] for n in right)
-            for n in nodes:
-                if n in left:
-                    in_comm, out_comm = left, right
-                    in_deg, out_deg = leftd, rightd
-                else:
-                    in_comm, out_comm = right, left
-                    in_deg, out_deg = rightd, leftd
-
-                d_eii = -len(G[n].keys() & in_comm) / m
-                d_ejj = len(G[n].keys() & out_comm) / m
-                deg = G_degree[n]
-                d_sum_ai = (deg / (2 * m**2)) * (in_deg - out_deg - deg)
-                swap_change = d_eii + d_ejj + d_sum_ai
-
-                if swap_change > max_swap:
-                    max_swap = swap_change
-                    max_node = n
-                    max_node_comm = in_comm
-                    non_max_node_comm = out_comm
-            # swap the node from one comm to the other
-            max_node_comm.remove(max_node)
-            non_max_node_comm.add(max_node)
-            next_mod += max_swap
-            # deepcopy next_split each time it reaches a high (might go lower later)
-            if next_mod > max_mod:
-                max_split, max_mod = deepcopy(next_split), next_mod
-            nodes.remove(max_node)
-        its += 1
-    return best_split_so_far
+    pass

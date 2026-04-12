@@ -66,7 +66,7 @@ def descendants(G, source):
     --------
     ancestors
     """
-    return {child for parent, child in nx.bfs_edges(G, source)}
+    pass
 
 
 @nx._dispatchable
@@ -103,7 +103,7 @@ def ancestors(G, source):
     --------
     descendants
     """
-    return {child for parent, child in nx.bfs_edges(G, source, reverse=True)}
+    pass
 
 
 @nx._dispatchable
@@ -122,13 +122,7 @@ def has_cycle(G):
     See Also
     --------
     is_directed_acyclic_graph"""
-    try:
-        # Feed the entire iterator into a zero-length deque.
-        deque(topological_sort(G), maxlen=0)
-    except nx.NetworkXUnfeasible:
-        return True
-    else:
-        return False
+    pass
 
 
 @nx._dispatchable
@@ -169,7 +163,7 @@ def is_directed_acyclic_graph(G):
     --------
     topological_sort
     """
-    return G.is_directed() and not has_cycle(G)
+    pass
 
 
 @nx._dispatchable
@@ -226,33 +220,7 @@ def topological_generations(G):
     --------
     topological_sort
     """
-    if not G.is_directed():
-        raise nx.NetworkXError("Topological sort not defined on undirected graphs.")
-
-    multigraph = G.is_multigraph()
-    indegree_map = {v: d for v, d in G.in_degree() if d > 0}
-    zero_indegree = [v for v, d in G.in_degree() if d == 0]
-
-    while zero_indegree:
-        this_generation = zero_indegree
-        zero_indegree = []
-        for node in this_generation:
-            if node not in G:
-                raise RuntimeError("Graph changed during iteration")
-            for child in G.neighbors(node):
-                try:
-                    indegree_map[child] -= len(G[node][child]) if multigraph else 1
-                except KeyError as err:
-                    raise RuntimeError("Graph changed during iteration") from err
-                if indegree_map[child] == 0:
-                    zero_indegree.append(child)
-                    del indegree_map[child]
-        yield this_generation
-
-    if indegree_map:
-        raise nx.NetworkXUnfeasible(
-            "Graph contains a cycle or graph changed during iteration"
-        )
+    pass
 
 
 @nx._dispatchable
@@ -325,8 +293,7 @@ def topological_sort(G):
     .. [1] Manber, U. (1989).
        *Introduction to Algorithms - A Creative Approach.* Addison-Wesley.
     """
-    for generation in nx.topological_generations(G):
-        yield from generation
+    pass
 
 
 @nx._dispatchable
@@ -426,49 +393,7 @@ def lexicographical_topological_sort(G, key=None):
     .. [1] Manber, U. (1989).
        *Introduction to Algorithms - A Creative Approach.* Addison-Wesley.
     """
-    if not G.is_directed():
-        msg = "Topological sort not defined on undirected graphs."
-        raise nx.NetworkXError(msg)
-
-    if key is None:
-
-        def key(node):
-            return node
-
-    nodeid_map = {n: i for i, n in enumerate(G)}
-
-    def create_tuple(node):
-        return key(node), nodeid_map[node], node
-
-    indegree_map = {v: d for v, d in G.in_degree() if d > 0}
-    # These nodes have zero indegree and ready to be returned.
-    zero_indegree = [create_tuple(v) for v, d in G.in_degree() if d == 0]
-    heapq.heapify(zero_indegree)
-
-    while zero_indegree:
-        _, _, node = heapq.heappop(zero_indegree)
-
-        if node not in G:
-            raise RuntimeError("Graph changed during iteration")
-        for _, child in G.edges(node):
-            try:
-                indegree_map[child] -= 1
-            except KeyError as err:
-                raise RuntimeError("Graph changed during iteration") from err
-            if indegree_map[child] == 0:
-                try:
-                    heapq.heappush(zero_indegree, create_tuple(child))
-                except TypeError as err:
-                    raise TypeError(
-                        f"{err}\nConsider using `key=` parameter to resolve ambiguities in the sort order."
-                    )
-                del indegree_map[child]
-
-        yield node
-
-    if indegree_map:
-        msg = "Graph contains a cycle or graph changed during iteration"
-        raise nx.NetworkXUnfeasible(msg)
+    pass
 
 
 @not_implemented_for("undirected")
@@ -518,77 +443,7 @@ def all_topological_sorts(G):
        https://doi.org/10.1016/0020-0190(74)90001-5.
        Elsevier (North-Holland), Amsterdam
     """
-    if not G.is_directed():
-        raise nx.NetworkXError("Topological sort not defined on undirected graphs.")
-
-    # the names of count and D are chosen to match the global variables in [1]
-    # number of edges originating in a vertex v
-    count = dict(G.in_degree())
-    # vertices with indegree 0
-    D = deque([v for v, d in G.in_degree() if d == 0])
-    # stack of first value chosen at a position k in the topological sort
-    bases = []
-    current_sort = []
-
-    # do-while construct
-    while True:
-        assert all(count[v] == 0 for v in D)
-
-        if len(current_sort) == len(G):
-            yield list(current_sort)
-
-            # clean-up stack
-            while len(current_sort) > 0:
-                assert len(bases) == len(current_sort)
-                q = current_sort.pop()
-
-                # "restores" all edges (q, x)
-                # NOTE: it is important to iterate over edges instead
-                # of successors, so count is updated correctly in multigraphs
-                for _, j in G.out_edges(q):
-                    count[j] += 1
-                    assert count[j] >= 0
-                # remove entries from D
-                while len(D) > 0 and count[D[-1]] > 0:
-                    D.pop()
-
-                # corresponds to a circular shift of the values in D
-                # if the first value chosen (the base) is in the first
-                # position of D again, we are done and need to consider the
-                # previous condition
-                D.appendleft(q)
-                if D[-1] == bases[-1]:
-                    # all possible values have been chosen at current position
-                    # remove corresponding marker
-                    bases.pop()
-                else:
-                    # there are still elements that have not been fixed
-                    # at the current position in the topological sort
-                    # stop removing elements, escape inner loop
-                    break
-
-        else:
-            if len(D) == 0:
-                raise nx.NetworkXUnfeasible("Graph contains a cycle.")
-
-            # choose next node
-            q = D.pop()
-            # "erase" all edges (q, x)
-            # NOTE: it is important to iterate over edges instead
-            # of successors, so count is updated correctly in multigraphs
-            for _, j in G.out_edges(q):
-                count[j] -= 1
-                assert count[j] >= 0
-                if count[j] == 0:
-                    D.append(j)
-            current_sort.append(q)
-
-            # base for current position might _not_ be fixed yet
-            if len(bases) < len(current_sort):
-                bases.append(q)
-
-        if len(bases) == 0:
-            break
+    pass
 
 
 @not_implemented_for("undirected")
@@ -710,26 +565,7 @@ def is_aperiodic(G):
        in Shier, D. R.; Wallenius, K. T., Applied Mathematical Modeling:
        A Multidisciplinary Approach, CRC Press.
     """
-    if len(G) == 0:
-        raise nx.NetworkXPointlessConcept("Graph has no nodes.")
-    if not nx.is_strongly_connected(G):
-        raise nx.NetworkXError("Graph is not strongly connected.")
-
-    s = nx.utils.arbitrary_element(G)
-    levels = {s: 0}
-    g = 0
-    # There are 3 relevant possible edge types in `dfs_labeled_edges`:
-    # "forward", "reverse", and "nontree".
-    for u, v, d in nx.dfs_labeled_edges(G, s):
-        if d == "forward":
-            # "forward" edges indicate a new node.
-            levels[v] = levels[u] + 1
-        elif d == "nontree" and (g := gcd(g, levels[u] - levels[v] + 1)) == 1:
-            # "nontree" edges indicate a previously explored node.
-            # Check whether this affects the common factor of cycle lengths.
-            return True
-        # "reverse" edges indicate backtracking in DFS and can be ignored.
-    return False
+    pass
 
 
 @nx._dispatchable(preserve_all_attrs=True, returns_graph=True)
@@ -806,22 +642,7 @@ def transitive_closure(G, reflexive=False):
     ----------
     .. [1] https://www.ics.uci.edu/~eppstein/PADS/PartialOrder.py
     """
-    TC = G.copy()
-
-    if reflexive not in {None, True, False}:
-        raise nx.NetworkXError("Incorrect value for the parameter `reflexive`")
-
-    for v in G:
-        if reflexive is None:
-            TC.add_edges_from((v, u) for u in nx.descendants(G, v) if u not in TC[v])
-        elif reflexive is True:
-            TC.add_edges_from(
-                (v, u) for u in nx.descendants(G, v) | {v} if u not in TC[v]
-            )
-        elif reflexive is False:
-            TC.add_edges_from((v, e[1]) for e in nx.edge_bfs(G, v) if e[1] not in TC[v])
-
-    return TC
+    pass
 
 
 @not_implemented_for("undirected")
@@ -868,17 +689,7 @@ def transitive_closure_dag(G, topo_order=None):
     This algorithm is probably simple enough to be well-known but I didn't find
     a mention in the literature.
     """
-    if topo_order is None:
-        topo_order = list(topological_sort(G))
-
-    TC = G.copy()
-
-    # idea: traverse vertices following a reverse topological order, connecting
-    # each vertex to its descendants at distance 2 as we go
-    for v in reversed(topo_order):
-        TC.add_edges_from((v, u) for u in nx.descendants_at_distance(TC, v, 2))
-
-    return TC
+    pass
 
 
 @not_implemented_for("undirected")
@@ -932,26 +743,7 @@ def transitive_reduction(G):
     https://en.wikipedia.org/wiki/Transitive_reduction
 
     """
-    if not is_directed_acyclic_graph(G):
-        msg = "Directed Acyclic Graph required for transitive_reduction"
-        raise nx.NetworkXError(msg)
-    TR = nx.DiGraph()
-    TR.add_nodes_from(G.nodes())
-    descendants = {}
-    # count before removing set stored in descendants
-    check_count = dict(G.in_degree)
-    for u in G:
-        u_nbrs = set(G[u])
-        for v in G[u]:
-            if v in u_nbrs:
-                if v not in descendants:
-                    descendants[v] = {y for x, y in nx.dfs_edges(G, v)}
-                u_nbrs -= descendants[v]
-            check_count[v] -= 1
-            if check_count[v] == 0:
-                del descendants[v]
-        TR.add_edges_from((u, v) for v in u_nbrs)
-    return TR
+    pass
 
 
 @not_implemented_for("undirected")
@@ -1002,23 +794,7 @@ def antichains(G, topo_order=None):
     .. [1] Free Lattices, by R. Freese, J. Jezek and J. B. Nation,
        AMS, Vol 42, 1995, p. 226.
     """
-    if topo_order is None:
-        topo_order = list(nx.topological_sort(G))
-
-    TC = nx.transitive_closure_dag(G, topo_order)
-    antichains_stacks = [([], list(reversed(topo_order)))]
-
-    while antichains_stacks:
-        (antichain, stack) = antichains_stacks.pop()
-        # Invariant:
-        #  - the elements of antichain are independent
-        #  - the elements of stack are independent from those of antichain
-        yield antichain
-        while stack:
-            x = stack.pop()
-            new_antichain = antichain + [x]
-            new_stack = [t for t in stack if not ((t in TC[x]) or (x in TC[t]))]
-            antichains_stacks.append((new_antichain, new_stack))
+    pass
 
 
 @not_implemented_for("undirected")
@@ -1081,42 +857,7 @@ def dag_longest_path(G, weight="weight", default_weight=1, topo_order=None):
     dag_longest_path_length
 
     """
-    if not G:
-        return []
-
-    if topo_order is None:
-        topo_order = nx.topological_sort(G)
-
-    dist = {}  # stores {v : (length, u)}
-    for v in topo_order:
-        us = [
-            (
-                dist[u][0]
-                + (
-                    max(data.values(), key=lambda x: x.get(weight, default_weight))
-                    if G.is_multigraph()
-                    else data
-                ).get(weight, default_weight),
-                u,
-            )
-            for u, data in G.pred[v].items()
-        ]
-
-        # Use the best predecessor if there is one and its distance is
-        # non-negative, otherwise terminate.
-        maxu = max(us, key=lambda x: x[0]) if us else (0, v)
-        dist[v] = maxu if maxu[0] >= 0 else (0, v)
-
-    u = None
-    v = max(dist, key=lambda x: dist[x][0])
-    path = []
-    while u != v:
-        path.append(v)
-        u = v
-        v = dist[v][1]
-
-    path.reverse()
-    return path
+    pass
 
 
 @not_implemented_for("undirected")
@@ -1161,17 +902,7 @@ def dag_longest_path_length(G, weight="weight", default_weight=1):
     --------
     dag_longest_path
     """
-    path = nx.dag_longest_path(G, weight, default_weight)
-    path_length = 0
-    if G.is_multigraph():
-        for u, v in pairwise(path):
-            i = max(G[u][v], key=lambda x: G[u][v][x].get(weight, default_weight))
-            path_length += G[u][v][i].get(weight, default_weight)
-    else:
-        for u, v in pairwise(path):
-            path_length += G[u][v].get(weight, default_weight)
-
-    return path_length
+    pass
 
 
 @nx._dispatchable
@@ -1186,11 +917,7 @@ def root_to_leaf_paths(G):
     any leaf. A path is a list of nodes.
 
     """
-    roots = (v for v, d in G.in_degree() if d == 0)
-    leaves = (v for v, d in G.out_degree() if d == 0)
-
-    for root, leaf in product(roots, leaves):
-        yield from nx.all_simple_paths(G, root, leaf)
+    pass
 
 
 @not_implemented_for("multigraph")
@@ -1281,15 +1008,7 @@ def dag_to_branching(G):
     that function.
 
     """
-    if has_cycle(G):
-        msg = "dag_to_branching is only defined for acyclic graphs"
-        raise nx.HasACycle(msg)
-    paths = root_to_leaf_paths(G)
-    B = nx.prefix_tree(paths)
-    # Remove the synthetic `root`(0) and `NIL`(-1) nodes from the tree
-    B.remove_node(0)
-    B.remove_node(-1)
-    return B
+    pass
 
 
 @not_implemented_for("undirected")
@@ -1346,9 +1065,7 @@ def v_structures(G):
            Conference on Uncertainty in Artificial Intelligence, pg 301–310,
            `doi:10.5555/3023638.3023669 <https://dl.acm.org/doi/10.5555/3023638.3023669>`_
     """
-    for p1, c, p2 in colliders(G):
-        if not (G.has_edge(p1, p2) or G.has_edge(p2, p1)):
-            yield (p1, c, p2)
+    pass
 
 
 @not_implemented_for("undirected")
@@ -1405,6 +1122,4 @@ def colliders(G):
            Conference on Uncertainty in Artificial Intelligence, pg 301–310,
            `doi:10.5555/3023638.3023669 <https://dl.acm.org/doi/10.5555/3023638.3023669>`_
     """
-    for node in G.nodes:
-        for p1, p2 in combinations(G.predecessors(node), 2):
-            yield (p1, node, p2)
+    pass

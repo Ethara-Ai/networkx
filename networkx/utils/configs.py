@@ -97,7 +97,7 @@ class Config:
 
     def _on_setattr(self, key, value):
         """Process config value and check whether it is valid. Useful for subclasses."""
-        return value
+        pass
 
     def _on_delattr(self, key):
         """Callback for when a config item is being deleted. Useful for subclasses."""
@@ -183,7 +183,7 @@ class Config:
 
     @staticmethod
     def _deserialize(cls, kwargs):
-        return cls(**kwargs)
+        pass
 
     # Allow to be used as context manager
     def __call__(self, **kwargs):
@@ -214,11 +214,7 @@ class Config:
 
 
 def _flexible_repr(self):
-    return (
-        f"{self.__class__.__qualname__}("
-        + ", ".join(f"{key}={val!r}" for key, val in self.__dict__.items())
-        + ")"
-    )
+    pass
 
 
 # Register, b/c `Mapping.__subclasshook__` returns `NotImplemented`
@@ -250,28 +246,10 @@ class BackendPriorities(Config, strict=False):
     classes: list[str]
 
     def _on_setattr(self, key, value):
-        from .backends import _registered_algorithms, backend_info
-
-        if key in {"algos", "generators", "classes"}:
-            pass
-        elif key not in _registered_algorithms:
-            raise AttributeError(
-                f"Invalid config name: {key!r}. Expected 'algos', 'generators', "
-                "'classes', or a name of a dispatchable function "
-                "(e.g. `.name` attribute of the function)."
-            )
-        if not (isinstance(value, list) and all(isinstance(x, str) for x in value)):
-            raise TypeError(
-                f"{key!r} config must be a list of backend names; got {value!r}"
-            )
-        if missing := {x for x in value if x not in backend_info}:
-            missing = ", ".join(map(repr, sorted(missing)))
-            raise ValueError(f"Unknown backend when setting {key!r}: {missing}")
-        return value
+        pass
 
     def _on_delattr(self, key):
-        if key in {"algos", "generators", "classes"}:
-            raise TypeError(f"{key!r} configuration item can't be deleted.")
+        pass
 
 
 class NetworkXConfig(Config):
@@ -346,51 +324,4 @@ class NetworkXConfig(Config):
     warnings_to_ignore: set[str]
 
     def _on_setattr(self, key, value):
-        from .backends import backend_info
-
-        if key == "backend_priority":
-            if isinstance(value, list):
-                # `config.backend_priority = [backend]` sets `backend_priority.algos`
-                value = BackendPriorities(
-                    **dict(
-                        self.backend_priority,
-                        algos=self.backend_priority._on_setattr("algos", value),
-                    )
-                )
-            elif isinstance(value, dict):
-                kwargs = value
-                value = BackendPriorities(algos=[], generators=[], classes=[])
-                for key, val in kwargs.items():
-                    setattr(value, key, val)
-            elif not isinstance(value, BackendPriorities):
-                raise TypeError(
-                    f"{key!r} config must be a dict of lists of backend names; got {value!r}"
-                )
-        elif key == "backends":
-            if not (
-                isinstance(value, Config)
-                and all(isinstance(key, str) for key in value)
-                and all(isinstance(val, Config) for val in value.values())
-            ):
-                raise TypeError(
-                    f"{key!r} config must be a Config of backend configs; got {value!r}"
-                )
-            if missing := {x for x in value if x not in backend_info}:
-                missing = ", ".join(map(repr, sorted(missing)))
-                raise ValueError(f"Unknown backend when setting {key!r}: {missing}")
-        elif key in {"cache_converted_graphs", "fallback_to_nx"}:
-            if not isinstance(value, bool):
-                raise TypeError(f"{key!r} config must be True or False; got {value!r}")
-        elif key == "warnings_to_ignore":
-            if not (isinstance(value, set) and all(isinstance(x, str) for x in value)):
-                raise TypeError(
-                    f"{key!r} config must be a set of warning names; got {value!r}"
-                )
-            known_warnings = {"cache"}
-            if missing := {x for x in value if x not in known_warnings}:
-                missing = ", ".join(map(repr, sorted(missing)))
-                raise ValueError(
-                    f"Unknown warning when setting {key!r}: {missing}. Valid entries: "
-                    + ", ".join(sorted(known_warnings))
-                )
-        return value
+        pass

@@ -107,9 +107,7 @@ def pagerank(
        http://dbpubs.stanford.edu:8090/pub/showDoc.Fulltext?lang=en&doc=1999-66&format=pdf
 
     """
-    return _pagerank_scipy(
-        G, alpha, personalization, max_iter, tol, nstart, weight, dangling
-    )
+    pass
 
 
 def _pagerank_python(
@@ -122,54 +120,7 @@ def _pagerank_python(
     weight="weight",
     dangling=None,
 ):
-    if len(G) == 0:
-        return {}
-
-    D = G.to_directed()
-
-    # Create a copy in (right) stochastic form
-    W = nx.stochastic_graph(D, weight=weight)
-    N = W.number_of_nodes()
-
-    # Choose fixed starting vector if not given
-    if nstart is None:
-        x = dict.fromkeys(W, 1.0 / N)
-    else:
-        # Normalized nstart vector
-        s = sum(nstart.values())
-        x = {k: v / s for k, v in nstart.items()}
-
-    if personalization is None:
-        # Assign uniform personalization vector if not given
-        p = dict.fromkeys(W, 1.0 / N)
-    else:
-        s = sum(personalization.values())
-        p = {k: v / s for k, v in personalization.items()}
-
-    if dangling is None:
-        # Use personalization vector if dangling vector not specified
-        dangling_weights = p
-    else:
-        s = sum(dangling.values())
-        dangling_weights = {k: v / s for k, v in dangling.items()}
-    dangling_nodes = [n for n in W if W.out_degree(n, weight=weight) == 0.0]
-
-    # power iteration: make up to max_iter iterations
-    for _ in range(max_iter):
-        xlast = x
-        x = dict.fromkeys(xlast.keys(), 0)
-        danglesum = alpha * sum(xlast[n] for n in dangling_nodes)
-        for n in x:
-            # this matrix multiply looks odd because it is
-            # doing a left multiply x^T=xlast^T*W
-            for _, nbr, wt in W.edges(n, data=weight):
-                x[nbr] += alpha * xlast[n] * wt
-            x[n] += danglesum * dangling_weights.get(n, 0) + (1.0 - alpha) * p.get(n, 0)
-        # check convergence, l1 norm
-        err = sum(abs(x[n] - xlast[n]) for n in x)
-        if err < N * tol:
-            return x
-    raise nx.PowerIterationFailedConvergence(max_iter)
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -232,40 +183,7 @@ def google_matrix(
     --------
     pagerank
     """
-    import numpy as np
-
-    if nodelist is None:
-        nodelist = list(G)
-
-    A = nx.to_numpy_array(G, nodelist=nodelist, weight=weight)
-    N = len(G)
-    if N == 0:
-        return A
-
-    # Personalization vector
-    if personalization is None:
-        p = np.repeat(1.0 / N, N)
-    else:
-        p = np.array([personalization.get(n, 0) for n in nodelist], dtype=float)
-        if p.sum() == 0:
-            raise ZeroDivisionError
-        p /= p.sum()
-
-    # Dangling nodes
-    if dangling is None:
-        dangling_weights = p
-    else:
-        # Convert the dangling dictionary into an array in nodelist order
-        dangling_weights = np.array([dangling.get(n, 0) for n in nodelist], dtype=float)
-        dangling_weights /= dangling_weights.sum()
-    dangling_nodes = np.where(A.sum(axis=1) == 0)[0]
-
-    # Assign dangling_weights to any dangling nodes (nodes with no out links)
-    A[dangling_nodes] = dangling_weights
-
-    A /= A.sum(axis=1)[:, np.newaxis]  # Normalize rows to sum to 1
-
-    return alpha * A + (1 - alpha) * p
+    pass
 
 
 def _pagerank_numpy(
@@ -339,20 +257,7 @@ def _pagerank_numpy(
        The PageRank citation ranking: Bringing order to the Web. 1999
        http://dbpubs.stanford.edu:8090/pub/showDoc.Fulltext?lang=en&doc=1999-66&format=pdf
     """
-    import numpy as np
-
-    if len(G) == 0:
-        return {}
-    M = google_matrix(
-        G, alpha, personalization=personalization, weight=weight, dangling=dangling
-    )
-    # use numpy LAPACK solver
-    eigenvalues, eigenvectors = np.linalg.eig(M.T)
-    ind = np.argmax(eigenvalues)
-    # eigenvector of largest eigenvalue is at ind, normalized
-    largest = np.array(eigenvectors[:, ind]).flatten().real
-    norm = largest.sum()
-    return dict(zip(G, map(float, largest / norm)))
+    pass
 
 
 def _pagerank_scipy(
@@ -449,53 +354,4 @@ def _pagerank_scipy(
        The PageRank citation ranking: Bringing order to the Web. 1999
        http://dbpubs.stanford.edu:8090/pub/showDoc.Fulltext?lang=en&doc=1999-66&format=pdf
     """
-    import numpy as np
-    import scipy as sp
-
-    N = len(G)
-    if N == 0:
-        return {}
-
-    nodelist = list(G)
-    A = nx.to_scipy_sparse_array(G, nodelist=nodelist, weight=weight, dtype=float)
-    S = A.sum(axis=1)
-    dangling_nodes = S == 0
-    S[~dangling_nodes] = 1.0 / S[~dangling_nodes]
-    Q = sp.sparse.dia_array((S, 0), shape=A.shape).tocsr()
-    A = Q @ A
-
-    # initial vector
-    if nstart is None:
-        x = np.repeat(1.0 / N, N)
-    else:
-        x = np.array([nstart.get(n, 0) for n in nodelist], dtype=float)
-        x /= x.sum()
-
-    # Personalization vector
-    if personalization is None:
-        p = np.repeat(1.0 / N, N)
-    else:
-        p = np.array([personalization.get(n, 0) for n in nodelist], dtype=float)
-        if p.sum() == 0:
-            raise ZeroDivisionError
-        p /= p.sum()
-    # Dangling nodes
-    if dangling is None:
-        dangling_weights = p
-    else:
-        # Convert the dangling dictionary into an array in nodelist order
-        dangling_weights = np.array([dangling.get(n, 0) for n in nodelist], dtype=float)
-        dangling_weights /= dangling_weights.sum()
-
-    # power iteration: make up to max_iter iterations
-    for _ in range(max_iter):
-        xlast = x
-        x = (
-            alpha * (x @ A + np.sum(x[dangling_nodes]) * dangling_weights)
-            + (1 - alpha) * p
-        )
-        # check convergence, l1 norm
-        err = np.absolute(x - xlast).sum()
-        if err < N * tol:
-            return dict(zip(nodelist, map(float, x)))
-    raise nx.PowerIterationFailedConvergence(max_iter)
+    pass

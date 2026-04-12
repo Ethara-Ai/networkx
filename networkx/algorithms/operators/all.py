@@ -65,49 +65,7 @@ def union_all(graphs, rename=()):
     union
     disjoint_union_all
     """
-    R = None
-    seen_nodes = set()
-
-    # rename graph to obtain disjoint node labels
-    def add_prefix(graph, prefix):
-        if prefix is None:
-            return graph
-
-        def label(x):
-            return f"{prefix}{x}"
-
-        return nx.relabel_nodes(graph, label)
-
-    rename = chain(rename, repeat(None))
-    graphs = (add_prefix(G, name) for G, name in zip(graphs, rename))
-
-    for i, G in enumerate(graphs):
-        G_nodes_set = set(G.nodes)
-        if i == 0:
-            # Union is the same type as first graph
-            R = G.__class__()
-        elif G.is_directed() != R.is_directed():
-            raise nx.NetworkXError("All graphs must be directed or undirected.")
-        elif G.is_multigraph() != R.is_multigraph():
-            raise nx.NetworkXError("All graphs must be graphs or multigraphs.")
-        elif not seen_nodes.isdisjoint(G_nodes_set):
-            raise nx.NetworkXError(
-                "The node sets of the graphs are not disjoint.\n"
-                "Use `rename` to specify prefixes for the graphs or use\n"
-                "disjoint_union(G1, G2, ..., GN)."
-            )
-
-        seen_nodes |= G_nodes_set
-        R.graph.update(G.graph)
-        R.add_nodes_from(G.nodes(data=True))
-        R.add_edges_from(
-            G.edges(keys=True, data=True) if G.is_multigraph() else G.edges(data=True)
-        )
-
-    if R is None:
-        raise ValueError("cannot apply union_all to an empty list")
-
-    return R
+    pass
 
 
 @nx._dispatchable(graphs="[graphs]", preserve_all_attrs=True, returns_graph=True)
@@ -152,16 +110,7 @@ def disjoint_union_all(graphs):
     If a graph attribute is present in multiple graphs, then the value
     from the last graph in the list with that attribute is used.
     """
-
-    def yield_relabeled(graphs):
-        first_label = 0
-        for G in graphs:
-            yield nx.convert_node_labels_to_integers(G, first_label=first_label)
-            first_label += len(G)
-
-    R = union_all(yield_relabeled(graphs))
-
-    return R
+    pass
 
 
 @nx._dispatchable(graphs="[graphs]", preserve_all_attrs=True, returns_graph=True)
@@ -206,28 +155,7 @@ def compose_all(graphs):
     If a graph attribute is present in multiple graphs, then the value
     from the last graph in the list with that attribute is used.
     """
-    R = None
-
-    # add graph attributes, H attributes take precedent over G attributes
-    for i, G in enumerate(graphs):
-        if i == 0:
-            # create new graph
-            R = G.__class__()
-        elif G.is_directed() != R.is_directed():
-            raise nx.NetworkXError("All graphs must be directed or undirected.")
-        elif G.is_multigraph() != R.is_multigraph():
-            raise nx.NetworkXError("All graphs must be graphs or multigraphs.")
-
-        R.graph.update(G.graph)
-        R.add_nodes_from(G.nodes(data=True))
-        R.add_edges_from(
-            G.edges(keys=True, data=True) if G.is_multigraph() else G.edges(data=True)
-        )
-
-    if R is None:
-        raise ValueError("cannot apply compose_all to an empty list")
-
-    return R
+    pass
 
 
 @nx._dispatchable(graphs="[graphs]", returns_graph=True)
@@ -292,33 +220,4 @@ def intersection_all(graphs):
     [(2, 3)]
 
     """
-    R = None
-
-    for i, G in enumerate(graphs):
-        G_nodes_set = set(G.nodes)
-        G_edges_set = set(G.edges)
-        if not G.is_directed():
-            if G.is_multigraph():
-                G_edges_set.update((v, u, k) for u, v, k in list(G_edges_set))
-            else:
-                G_edges_set.update((v, u) for u, v in list(G_edges_set))
-        if i == 0:
-            # create new graph
-            R = G.__class__()
-            node_intersection = G_nodes_set
-            edge_intersection = G_edges_set
-        elif G.is_directed() != R.is_directed():
-            raise nx.NetworkXError("All graphs must be directed or undirected.")
-        elif G.is_multigraph() != R.is_multigraph():
-            raise nx.NetworkXError("All graphs must be graphs or multigraphs.")
-        else:
-            node_intersection &= G_nodes_set
-            edge_intersection &= G_edges_set
-
-    if R is None:
-        raise ValueError("cannot apply intersection_all to an empty list")
-
-    R.add_nodes_from(node_intersection)
-    R.add_edges_from(edge_intersection)
-
-    return R
+    pass

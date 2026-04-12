@@ -50,25 +50,7 @@ def dominating_set(G, start_with=None):
         http://www.cse.msu.edu/~cse835/Papers/Graph_connectivity_revised.pdf
 
     """
-    all_nodes = set(G)
-    if start_with is None:
-        start_with = nx.utils.arbitrary_element(all_nodes)
-    if start_with not in G:
-        raise nx.NetworkXError(f"node {start_with} is not in G")
-    dominating_set = {start_with}
-    dominated_nodes = set(G[start_with])
-    remaining_nodes = all_nodes - dominated_nodes - dominating_set
-    while remaining_nodes:
-        # Choose an arbitrary node and determine its undominated neighbors.
-        v = remaining_nodes.pop()
-        undominated_nbrs = set(G[v]) - dominating_set
-        # Add the node to the dominating set and the neighbors to the
-        # dominated set. Finally, remove all of those nodes from the set
-        # of remaining nodes.
-        dominating_set.add(v)
-        dominated_nodes |= undominated_nbrs
-        remaining_nodes -= undominated_nbrs
-    return dominating_set
+    pass
 
 
 @nx._dispatchable
@@ -100,9 +82,7 @@ def is_dominating_set(G, nbunch):
     .. [1] https://en.wikipedia.org/wiki/Dominating_set
 
     """
-    testset = {n for n in nbunch if n in G}
-    nbrs = set(chain.from_iterable(G[n] for n in testset))
-    return len(set(G) - testset - nbrs) == 0
+    pass
 
 
 @nx.utils.not_implemented_for("directed")
@@ -184,55 +164,7 @@ def connected_dominating_set(G):
            Algorithmica, 20, 374-387, 1998.
 
     """
-    if len(G) == 0:
-        return set()
-
-    if not nx.is_connected(G):
-        raise nx.NetworkXError("G must be a connected graph")
-
-    if len(G) == 1:
-        return set(G)
-
-    G_succ = G._adj  # For speed-up
-
-    # Use the count c to avoid comparing nodes
-    c = count()
-
-    # Keep track of the number of unseen nodes adjacent to each node
-    unseen_degree = dict(G.degree)
-
-    # Find node with highest degree and update its neighbors
-    (max_deg_node, max_deg) = max(unseen_degree.items(), key=lambda x: x[1])
-    for nbr in G_succ[max_deg_node]:
-        unseen_degree[nbr] -= 1
-
-    # Initially all nodes except max_deg_node are unseen
-    unseen = set(G) - {max_deg_node}
-
-    # We want a max-heap of the unseen-degree using heapq, which is a min-heap
-    # So we store the negative of the unseen-degree
-    seen = [(-max_deg, next(c), max_deg_node)]
-
-    connected_dominating_set = set()
-
-    # Main loop
-    while unseen:
-        (neg_deg, cnt, u) = heappop(seen)
-        # Check if u's unseen-degree changed while in the heap
-        if -neg_deg > unseen_degree[u]:
-            heappush(seen, (-unseen_degree[u], cnt, u))
-            continue
-        # Mark all u's unseen neighbors as seen and add them to the heap
-        for v in G_succ[u]:
-            if v in unseen:
-                unseen.remove(v)
-                for nbr in G_succ[v]:
-                    unseen_degree[nbr] -= 1
-                heappush(seen, (-unseen_degree[v], next(c), v))
-        # Add u to the dominating set
-        connected_dominating_set.add(u)
-
-    return connected_dominating_set
+    pass
 
 
 @nx.utils.not_implemented_for("directed")
@@ -264,4 +196,4 @@ def is_connected_dominating_set(G, nbunch):
     .. [2] https://en.wikipedia.org/wiki/Connected_dominating_set
 
     """
-    return nx.is_dominating_set(G, nbunch) and nx.is_connected(nx.subgraph(G, nbunch))
+    pass

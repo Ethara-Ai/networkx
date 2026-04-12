@@ -45,16 +45,7 @@ __all__ = [
 
 def flatten(obj, result=None):
     """Return flattened version of (possibly nested) iterable object."""
-    if not isinstance(obj, Iterable | Sized) or isinstance(obj, str):
-        return obj
-    if result is None:
-        result = []
-    for item in obj:
-        if not isinstance(item, Iterable | Sized) or isinstance(item, str):
-            result.append(item)
-        else:
-            flatten(item, result)
-    return tuple(result)
+    pass
 
 
 def make_list_of_ints(sequence):
@@ -96,12 +87,7 @@ def make_list_of_ints(sequence):
 def dict_to_numpy_array(d, mapping=None):
     """Convert a dictionary of dictionaries to a numpy array
     with optional mapping."""
-    try:
-        return _dict_to_numpy_array2(d, mapping)
-    except (AttributeError, TypeError):
-        # AttributeError is when no mapping was provided and v.keys() fails.
-        # TypeError is when a mapping was provided and d[k1][k2] fails.
-        return _dict_to_numpy_array1(d, mapping)
+    pass
 
 
 def _dict_to_numpy_array2(d, mapping=None):
@@ -109,37 +95,12 @@ def _dict_to_numpy_array2(d, mapping=None):
     with optional mapping.
 
     """
-    import numpy as np
-
-    if mapping is None:
-        s = set(d.keys())
-        for k, v in d.items():
-            s.update(v.keys())
-        mapping = dict(zip(s, range(len(s))))
-    n = len(mapping)
-    a = np.zeros((n, n))
-    for k1, i in mapping.items():
-        for k2, j in mapping.items():
-            try:
-                a[i, j] = d[k1][k2]
-            except KeyError:
-                pass
-    return a
+    pass
 
 
 def _dict_to_numpy_array1(d, mapping=None):
     """Convert a dictionary of numbers to a 1d numpy array with optional mapping."""
-    import numpy as np
-
-    if mapping is None:
-        s = set(d.keys())
-        mapping = dict(zip(s, range(len(s))))
-    n = len(mapping)
-    a = np.zeros(n)
-    for k1, i in mapping.items():
-        i = mapping[k1]
-        a[i] = d[k1]
-    return a
+    pass
 
 
 def arbitrary_element(iterable):
@@ -205,10 +166,7 @@ def arbitrary_element(iterable):
         1
 
     """
-    if isinstance(iterable, Iterator):
-        raise ValueError("cannot return an arbitrary item from an iterator")
-    # Another possible implementation is ``for x in iterable: return x``.
-    return next(iter(iterable))
+    pass
 
 
 def pairwise(iterable, cyclic=False):
@@ -262,10 +220,7 @@ def groups(many_to_one):
     >>> groups(many_to_one)  # doctest: +SKIP
     {1: {'a', 'b'}, 2: {'c'}, 3: {'e', 'd'}}
     """
-    one_to_many = defaultdict(set)
-    for v, k in many_to_one.items():
-        one_to_many[k].add(v)
-    return dict(one_to_many)
+    pass
 
 
 def create_random_state(random_state=None):
@@ -281,21 +236,7 @@ def create_random_state(random_state=None):
         if None or numpy.random, return the global random number generator used
         by numpy.random.
     """
-    import numpy as np
-
-    if random_state is None or random_state is np.random:
-        return np.random.mtrand._rand
-    if isinstance(random_state, np.random.RandomState):
-        return random_state
-    if isinstance(random_state, int):
-        return np.random.RandomState(random_state)
-    if isinstance(random_state, np.random.Generator):
-        return random_state
-    msg = (
-        f"{random_state} cannot be used to create a numpy.random.RandomState or\n"
-        "numpy.random.Generator instance"
-    )
-    raise ValueError(msg)
+    pass
 
 
 class PythonRandomViaNumpyBits(random.Random):
@@ -338,17 +279,13 @@ class PythonRandomViaNumpyBits(random.Random):
 
     def getrandbits(self, k):
         """getrandbits(k) -> x.  Generates an int with k random bits."""
-        if k < 0:
-            raise ValueError("number of bits must be non-negative")
-        numbytes = (k + 7) // 8  # bits / 8 and rounded up
-        x = int.from_bytes(self._rng.bytes(numbytes), "big")
-        return x >> (numbytes * 8 - k)  # trim excess bits
+        pass
 
     def getstate(self):
-        return self._rng.__getstate__()
+        pass
 
     def setstate(self, state):
-        self._rng.__setstate__(state)
+        pass
 
     def seed(self, *args, **kwds):
         "Do nothing override method."
@@ -380,20 +317,10 @@ class PythonRandomInterface:
         return self._rng.random()
 
     def uniform(self, a, b):
-        return a + (b - a) * self._rng.random()
+        pass
 
     def randrange(self, a, b=None):
-        import numpy as np
-
-        if b is None:
-            a, b = 0, a
-        if b > 9223372036854775807:  # from np.iinfo(np.int64).max
-            tmp_rng = PythonRandomViaNumpyBits(self._rng)
-            return tmp_rng.randrange(a, b)
-
-        if isinstance(self._rng, np.random.Generator):
-            return self._rng.integers(a, b)
-        return self._rng.randint(a, b)
+        pass
 
     # NOTE: the numpy implementations of `choice` don't support strings, so
     # this cannot be replaced with self._rng.choice
@@ -407,16 +334,16 @@ class PythonRandomInterface:
         return seq[idx]
 
     def gauss(self, mu, sigma):
-        return self._rng.normal(mu, sigma)
+        pass
 
     def shuffle(self, seq):
-        return self._rng.shuffle(seq)
+        pass
 
     #    Some methods don't match API for numpy RandomState.
     #    Commented out versions are not used by NetworkX
 
     def sample(self, seq, k):
-        return self._rng.choice(list(seq), size=(k,), replace=False)
+        pass
 
     def randint(self, a, b):
         import numpy as np
@@ -431,11 +358,11 @@ class PythonRandomInterface:
 
     #    exponential as expovariate with 1/argument,
     def expovariate(self, scale):
-        return self._rng.exponential(1 / scale)
+        pass
 
     #    pareto as paretovariate with argument,
     def paretovariate(self, shape):
-        return self._rng.pareto(shape)
+        pass
 
     def __getattr__(self, name):
         if hasattr(random.Random, name):
@@ -496,33 +423,7 @@ def create_py_random_state(random_state=None):
       wrapper as well. We use it only used if passed a (non-default) `np.RandomState`
       instance pre-initialized from a seed. Otherwise the newer wrapper is used.
     """
-    if random_state is None or random_state is random:
-        return random._inst
-    if isinstance(random_state, random.Random):
-        return random_state
-    if isinstance(random_state, int):
-        return random.Random(random_state)
-
-    try:
-        import numpy as np
-    except ImportError:
-        pass
-    else:
-        if isinstance(random_state, PythonRandomInterface | PythonRandomViaNumpyBits):
-            return random_state
-        if isinstance(random_state, np.random.Generator):
-            return PythonRandomViaNumpyBits(random_state)
-        if random_state is np.random:
-            return PythonRandomViaNumpyBits(np.random.mtrand._rand)
-
-        if isinstance(random_state, np.random.RandomState):
-            if random_state is np.random.mtrand._rand:
-                return PythonRandomViaNumpyBits(random_state)
-            # Only need older interface if specially constructed RandomState used
-            return PythonRandomInterface(random_state)
-
-    msg = f"{random_state} cannot be used to generate a random.Random instance"
-    raise ValueError(msg)
+    pass
 
 
 def nodes_equal(nodes1, nodes2):
@@ -541,15 +442,7 @@ def nodes_equal(nodes1, nodes2):
     bool
         True if nodes are equal, False otherwise.
     """
-    nlist1 = list(nodes1)
-    nlist2 = list(nodes2)
-    try:
-        d1 = dict(nlist1)
-        d2 = dict(nlist2)
-    except (ValueError, TypeError):
-        d1 = dict.fromkeys(nlist1)
-        d2 = dict.fromkeys(nlist2)
-    return d1 == d2
+    pass
 
 
 def edges_equal(edges1, edges2, *, directed=False):
@@ -617,20 +510,7 @@ def edges_equal(edges1, edges2, *, directed=False):
     >>> edges_equal(DG1.edges, DG2.edges, directed=True)
     False
     """
-    d1 = defaultdict(list)
-    d2 = defaultdict(list)
-
-    for e1, e2 in zip_longest(edges1, edges2, fillvalue=None):
-        if e1 is None or e2 is None:
-            return False  # One is longer.
-        for e, d in [(e1, d1), (e2, d2)]:
-            u, v, *data = e
-            d[u, v].append(data)
-            if not directed:
-                d[v, u].append(data)
-
-    # Can check one direction because lengths are the same.
-    return all(d1[e].count(data) == d2[e].count(data) for e in d1 for data in d1[e])
+    pass
 
 
 def graphs_equal(graph1, graph2):
@@ -648,11 +528,7 @@ def graphs_equal(graph1, graph2):
     bool
         True if graphs are equal, False otherwise.
     """
-    return (
-        graph1.adj == graph2.adj
-        and graph1.nodes == graph2.nodes
-        and graph1.graph == graph2.graph
-    )
+    pass
 
 
 def _clear_cache(G):
@@ -695,22 +571,4 @@ def check_create_using(create_using, *, directed=None, multigraph=None, default=
         When `create_using` doesn't match the properties specified by `directed`
         or `multigraph` parameters.
     """
-    if default is None:
-        default = nx.Graph
-    G = create_using if create_using is not None else default
-
-    G_directed = G.is_directed(None) if isinstance(G, type) else G.is_directed()
-    G_multigraph = G.is_multigraph(None) if isinstance(G, type) else G.is_multigraph()
-
-    if directed is not None:
-        if directed and not G_directed:
-            raise nx.NetworkXError("create_using must be directed")
-        if not directed and G_directed:
-            raise nx.NetworkXError("create_using must not be directed")
-
-    if multigraph is not None:
-        if multigraph and not G_multigraph:
-            raise nx.NetworkXError("create_using must be a multi-graph")
-        if not multigraph and G_multigraph:
-            raise nx.NetworkXError("create_using must not be a multi-graph")
-    return G
+    pass

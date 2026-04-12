@@ -59,35 +59,7 @@ def immediate_dominators(G, start):
            ACM Transactions on Programming Languages and Systems. 1 (1): 121--141.
            https://dl.acm.org/doi/10.1145/357062.357071
     """
-    if start not in G:
-        raise nx.NetworkXError("start is not in G")
-
-    idom = {start: None}
-
-    order = list(nx.dfs_postorder_nodes(G, start))
-    dfn = {u: i for i, u in enumerate(order)}
-    order.pop()
-    order.reverse()
-
-    def intersect(u, v):
-        while u != v:
-            while dfn[u] < dfn[v]:
-                u = idom[u]
-            while dfn[u] > dfn[v]:
-                v = idom[v]
-        return u
-
-    changed = True
-    while changed:
-        changed = False
-        for u in order:
-            new_idom = reduce(intersect, (v for v in G.pred[u] if v in idom))
-            if u not in idom or idom[u] != new_idom:
-                idom[u] = new_idom
-                changed = True
-
-    del idom[start]
-    return idom
+    pass
 
 
 @not_implemented_for("undirected")
@@ -129,14 +101,4 @@ def dominance_frontiers(G, start):
            "A simple, fast dominance algorithm." (2006).
            https://hdl.handle.net/1911/96345
     """
-    idom = nx.immediate_dominators(G, start) | {start: None}
-
-    df = {u: set() for u in idom}
-    for u in idom:
-        if u == start or len(G.pred[u]) >= 2:
-            for v in G.pred[u]:
-                if v in idom:
-                    while v != idom[u]:
-                        df[v].add(u)
-                        v = idom[v]
-    return df
+    pass

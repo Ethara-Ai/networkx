@@ -92,20 +92,7 @@ def subgraph_centrality_exp(G, *, normalized=False):
        https://arxiv.org/abs/cond-mat/0504730
 
     """
-    # alternative implementation that calculates the matrix exponential
-    import scipy as sp
-
-    nodelist = list(G)  # ordering of nodes in matrix
-    A = nx.to_numpy_array(G, nodelist)
-    # convert to 0-1 matrix
-    A[A != 0.0] = 1
-    expA = sp.linalg.expm(A)
-    values = map(float, expA.diagonal())
-    if normalized:
-        values = values / values.max()
-    # convert diagonal to dictionary keyed by node
-    sc = dict(zip(nodelist, values))
-    return sc
+    pass
 
 
 @not_implemented_for("directed")
@@ -191,22 +178,7 @@ def subgraph_centrality(G, *, normalized=False):
        https://arxiv.org/abs/cond-mat/0504730
 
     """
-    import numpy as np
-
-    nodelist = list(G)  # ordering of nodes in matrix
-    A = nx.to_numpy_array(G, nodelist)
-    # convert to 0-1 matrix
-    A[np.nonzero(A)] = 1
-    w, v = np.linalg.eigh(A)
-    vsquare = np.array(v) ** 2
-    if normalized:
-        expw = np.exp(w - w.max())
-    else:
-        expw = np.exp(w)
-    xg = vsquare @ expw
-    # convert vector dictionary keyed by node
-    sc = dict(zip(nodelist, map(float, xg)))
-    return sc
+    pass
 
 
 @not_implemented_for("directed")
@@ -277,39 +249,7 @@ def communicability_betweenness_centrality(G):
     >>> print([f"{node} {cbc[node]:0.2f}" for node in sorted(cbc)])
     ['0 0.03', '1 0.45', '2 0.51', '3 0.45', '4 0.40', '5 0.19', '6 0.03']
     """
-    import numpy as np
-    import scipy as sp
-
-    nodelist = list(G)  # ordering of nodes in matrix
-    n = len(nodelist)
-    A = nx.to_numpy_array(G, nodelist)
-    # convert to 0-1 matrix
-    A[np.nonzero(A)] = 1
-    expA = sp.linalg.expm(A)
-    mapping = dict(zip(nodelist, range(n)))
-    cbc = {}
-    for v in G:
-        # remove row and col of node v
-        i = mapping[v]
-        row = A[i, :].copy()
-        col = A[:, i].copy()
-        A[i, :] = 0
-        A[:, i] = 0
-        B = (expA - sp.linalg.expm(A)) / expA
-        # sum with row/col of node v and diag set to zero
-        B[i, :] = 0
-        B[:, i] = 0
-        B -= np.diag(np.diag(B))
-        cbc[v] = float(B.sum())
-        # put row and col back
-        A[i, :] = row
-        A[:, i] = col
-    # rescale when more than two nodes
-    order = len(cbc)
-    if order > 2:
-        scale = 1.0 / ((order - 1.0) ** 2 - (order - 1.0))
-        cbc = {node: value * scale for node, value in cbc.items()}
-    return cbc
+    pass
 
 
 @nx._dispatchable
@@ -358,4 +298,4 @@ def estrada_index(G):
     >>> print(f"{ei:0.5}")
     20.55
     """
-    return sum(subgraph_centrality(G).values())
+    pass

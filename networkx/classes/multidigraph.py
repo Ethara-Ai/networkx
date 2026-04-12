@@ -389,7 +389,7 @@ class MultiDiGraph(MultiGraph, DiGraph):
 
         For directed graphs, `G.adj` holds outgoing (successor) info.
         """
-        return MultiAdjacencyView(self._succ)
+        pass
 
     @cached_property
     def succ(self):
@@ -408,7 +408,7 @@ class MultiDiGraph(MultiGraph, DiGraph):
 
         For directed graphs, `G.succ` is identical to `G.adj`.
         """
-        return MultiAdjacencyView(self._succ)
+        pass
 
     @cached_property
     def pred(self):
@@ -422,7 +422,7 @@ class MultiDiGraph(MultiGraph, DiGraph):
         Iterating over G.adj behaves like a dict. Useful idioms include
         `for nbr, datadict in G.adj[n].items():`.
         """
-        return MultiAdjacencyView(self._pred)
+        pass
 
     def add_edge(self, u_for_edge, v_for_edge, key=None, **attr):
         """Add an edge between u and v.
@@ -578,24 +578,7 @@ class MultiDiGraph(MultiGraph, DiGraph):
         OutMultiEdgeView([(1, 2, 'second')])
 
         """
-        try:
-            d = self._adj[u][v]
-        except KeyError as err:
-            raise nx.NetworkXError(f"The edge {u}-{v} is not in the graph.") from err
-        # remove the edge with specified data
-        if key is None:
-            d.popitem()
-        else:
-            try:
-                del d[key]
-            except KeyError as err:
-                msg = f"The edge {u}-{v} with key {key} is not in the graph."
-                raise nx.NetworkXError(msg) from err
-        if len(d) == 0:
-            # remove the key entries if last edge
-            del self._succ[u][v]
-            del self._pred[v][u]
-        nx._clear_cache(self)
+        pass
 
     @cached_property
     def edges(self):
@@ -681,7 +664,7 @@ class MultiDiGraph(MultiGraph, DiGraph):
     # alias out_edges to edges
     @cached_property
     def out_edges(self):
-        return OutMultiEdgeView(self)
+        pass
 
     out_edges.__doc__ = edges.__doc__
 
@@ -717,7 +700,7 @@ class MultiDiGraph(MultiGraph, DiGraph):
         --------
         edges
         """
-        return InMultiEdgeView(self)
+        pass
 
     @cached_property
     def degree(self):
@@ -765,7 +748,7 @@ class MultiDiGraph(MultiGraph, DiGraph):
         {0: 2, 1: 3, 2: 2}
 
         """
-        return DiMultiDegreeView(self)
+        pass
 
     @cached_property
     def in_degree(self):
@@ -816,7 +799,7 @@ class MultiDiGraph(MultiGraph, DiGraph):
         {0: 0, 1: 2, 2: 1}
 
         """
-        return InMultiDegreeView(self)
+        pass
 
     @cached_property
     def out_degree(self):
@@ -866,7 +849,7 @@ class MultiDiGraph(MultiGraph, DiGraph):
         {0: 2, 1: 1, 2: 1}
 
         """
-        return OutMultiDegreeView(self)
+        pass
 
     def is_multigraph(self):
         """Returns True if graph is a multigraph, False otherwise."""
@@ -927,29 +910,7 @@ class MultiDiGraph(MultiGraph, DiGraph):
         >>> list(G2.edges)
         [(0, 1)]
         """
-        graph_class = self.to_undirected_class()
-        if as_view is True:
-            return nx.graphviews.generic_graph_view(self, graph_class)
-        # deepcopy when not a view
-        G = graph_class()
-        G.graph.update(deepcopy(self.graph))
-        G.add_nodes_from((n, deepcopy(d)) for n, d in self._node.items())
-        if reciprocal is True:
-            G.add_edges_from(
-                (u, v, key, deepcopy(data))
-                for u, nbrs in self._adj.items()
-                for v, keydict in nbrs.items()
-                for key, data in keydict.items()
-                if v in self._pred[u] and key in self._pred[u][v]
-            )
-        else:
-            G.add_edges_from(
-                (u, v, key, deepcopy(data))
-                for u, nbrs in self._adj.items()
-                for v, keydict in nbrs.items()
-                for key, data in keydict.items()
-            )
-        return G
+        pass
 
     def reverse(self, copy=True):
         """Returns the reverse of the graph.
@@ -964,13 +925,4 @@ class MultiDiGraph(MultiGraph, DiGraph):
             If False, the reverse graph is created using a view of
             the original graph.
         """
-        if copy:
-            H = self.__class__()
-            H.graph.update(deepcopy(self.graph))
-            H.add_nodes_from((n, deepcopy(d)) for n, d in self._node.items())
-            H.add_edges_from(
-                (v, u, k, deepcopy(d))
-                for u, v, k, d in self.edges(keys=True, data=True)
-            )
-            return H
-        return nx.reverse_view(self)
+        pass

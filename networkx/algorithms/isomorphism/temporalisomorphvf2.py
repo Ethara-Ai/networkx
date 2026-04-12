@@ -102,27 +102,13 @@ class TimeRespectingGraphMatcher(GraphMatcher):
         Edges one hop out from a node in the mapping should be
         time-respecting with respect to each other.
         """
-        dates = []
-        for n in neighbors:
-            if isinstance(Gx, nx.Graph):  # Graph G[u][v] returns the data dictionary.
-                dates.append(Gx[Gx_node][n][self.temporal_attribute_name])
-            else:  # MultiGraph G[u][v] returns a dictionary of key -> data dictionary.
-                for edge in Gx[Gx_node][
-                    n
-                ].values():  # Iterates all edges between node pair.
-                    dates.append(edge[self.temporal_attribute_name])
-        if any(x is None for x in dates):
-            raise ValueError("Datetime not supplied for at least one edge.")
-        return not dates or max(dates) - min(dates) <= self.delta
+        pass
 
     def two_hop(self, Gx, core_x, Gx_node, neighbors):
         """
         Paths of length 2 from Gx_node should be time-respecting.
         """
-        return all(
-            self.one_hop(Gx, v, [n for n in Gx[v] if n in core_x] + [Gx_node])
-            for v in neighbors
-        )
+        pass
 
     def semantic_feasibility(self, G1_node, G2_node):
         """Returns True if adding (G1_node, G2_node) is semantically
@@ -132,13 +118,7 @@ class TimeRespectingGraphMatcher(GraphMatcher):
         maintain the self.tests if needed, to keep the match() method
         functional. Implementations should consider multigraphs.
         """
-        neighbors = [n for n in self.G1[G1_node] if n in self.core_1]
-        if not self.one_hop(self.G1, G1_node, neighbors):  # Fail fast on first node.
-            return False
-        if not self.two_hop(self.G1, self.core_1, G1_node, neighbors):
-            return False
-        # Otherwise, this node is semantically feasible!
-        return True
+        pass
 
 
 class TimeRespectingDiGraphMatcher(DiGraphMatcher):
@@ -170,85 +150,37 @@ class TimeRespectingDiGraphMatcher(DiGraphMatcher):
         """
         Get the dates of edges from predecessors.
         """
-        pred_dates = []
-        if isinstance(Gx, nx.DiGraph):  # Graph G[u][v] returns the data dictionary.
-            for n in pred:
-                pred_dates.append(Gx[n][Gx_node][self.temporal_attribute_name])
-        else:  # MultiGraph G[u][v] returns a dictionary of key -> data dictionary.
-            for n in pred:
-                for edge in Gx[n][
-                    Gx_node
-                ].values():  # Iterates all edge data between node pair.
-                    pred_dates.append(edge[self.temporal_attribute_name])
-        return pred_dates
+        pass
 
     def get_succ_dates(self, Gx, Gx_node, core_x, succ):
         """
         Get the dates of edges to successors.
         """
-        succ_dates = []
-        if isinstance(Gx, nx.DiGraph):  # Graph G[u][v] returns the data dictionary.
-            for n in succ:
-                succ_dates.append(Gx[Gx_node][n][self.temporal_attribute_name])
-        else:  # MultiGraph G[u][v] returns a dictionary of key -> data dictionary.
-            for n in succ:
-                for edge in Gx[Gx_node][
-                    n
-                ].values():  # Iterates all edge data between node pair.
-                    succ_dates.append(edge[self.temporal_attribute_name])
-        return succ_dates
+        pass
 
     def one_hop(self, Gx, Gx_node, core_x, pred, succ):
         """
         The ego node.
         """
-        pred_dates = self.get_pred_dates(Gx, Gx_node, core_x, pred)
-        succ_dates = self.get_succ_dates(Gx, Gx_node, core_x, succ)
-        return self.test_one(pred_dates, succ_dates) and self.test_two(
-            pred_dates, succ_dates
-        )
+        pass
 
     def two_hop_pred(self, Gx, Gx_node, core_x, pred):
         """
         The predecessors of the ego node.
         """
-        return all(
-            self.one_hop(
-                Gx,
-                p,
-                core_x,
-                self.preds(Gx, core_x, p),
-                self.succs(Gx, core_x, p, Gx_node),
-            )
-            for p in pred
-        )
+        pass
 
     def two_hop_succ(self, Gx, Gx_node, core_x, succ):
         """
         The successors of the ego node.
         """
-        return all(
-            self.one_hop(
-                Gx,
-                s,
-                core_x,
-                self.preds(Gx, core_x, s, Gx_node),
-                self.succs(Gx, core_x, s),
-            )
-            for s in succ
-        )
+        pass
 
     def preds(self, Gx, core_x, v, Gx_node=None):
-        pred = [n for n in Gx.predecessors(v) if n in core_x]
-        if Gx_node:
-            pred.append(Gx_node)
-        return pred
+        pass
 
     def succs(self, Gx, core_x, v, Gx_node=None):
-        succ = [n for n in Gx.successors(v) if n in core_x]
-        if Gx_node:
-            succ.append(Gx_node)
-        return succ
+        pass
 
     def test_one(self, pred_dates, succ_dates):
         """
@@ -256,33 +188,14 @@ class TimeRespectingDiGraphMatcher(DiGraphMatcher):
         time-respecting with respect to each other, regardless of
         direction.
         """
-        time_respecting = True
-        dates = pred_dates + succ_dates
-
-        if any(x is None for x in dates):
-            raise ValueError("Date or datetime not supplied for at least one edge.")
-
-        dates.sort()  # Small to large.
-        if 0 < len(dates) and not (dates[-1] - dates[0] <= self.delta):
-            time_respecting = False
-        return time_respecting
+        pass
 
     def test_two(self, pred_dates, succ_dates):
         """
         Edges from a dual Gx_node in the mapping should be ordered in
         a time-respecting manner.
         """
-        time_respecting = True
-        pred_dates.sort()
-        succ_dates.sort()
-        # First out before last in; negative of the necessary condition for time-respect.
-        if (
-            0 < len(succ_dates)
-            and 0 < len(pred_dates)
-            and succ_dates[0] < pred_dates[-1]
-        ):
-            time_respecting = False
-        return time_respecting
+        pass
 
     def semantic_feasibility(self, G1_node, G2_node):
         """Returns True if adding (G1_node, G2_node) is semantically
@@ -292,17 +205,4 @@ class TimeRespectingDiGraphMatcher(DiGraphMatcher):
         maintain the self.tests if needed, to keep the match() method
         functional. Implementations should consider multigraphs.
         """
-        pred, succ = (
-            [n for n in self.G1.predecessors(G1_node) if n in self.core_1],
-            [n for n in self.G1.successors(G1_node) if n in self.core_1],
-        )
-        if not self.one_hop(
-            self.G1, G1_node, self.core_1, pred, succ
-        ):  # Fail fast on first node.
-            return False
-        if not self.two_hop_pred(self.G1, G1_node, self.core_1, pred):
-            return False
-        if not self.two_hop_succ(self.G1, G1_node, self.core_1, succ):
-            return False
-        # Otherwise, this node is semantically feasible!
-        return True
+        pass

@@ -58,48 +58,7 @@ def could_be_isomorphic(G1, G2, *, properties="dtc"):
     property is slower still, but usually faster than doing a full isomorphism
     check.
     """
-
-    # Check global properties
-    if G1.order() != G2.order():
-        return False
-
-    properties_to_check = set(properties)
-    G1_props, G2_props = [], []
-
-    def _properties_consistent():
-        # Ravel the properties into a table with # nodes rows and # properties columns
-        G1_ptable = [tuple(p[n] for p in G1_props) for n in G1]
-        G2_ptable = [tuple(p[n] for p in G2_props) for n in G2]
-
-        return sorted(G1_ptable) == sorted(G2_ptable)
-
-    # The property table is built and checked as each individual property is
-    # added. The reason for this is the building/checking the property table
-    # is in general much faster than computing the properties, making it
-    # worthwhile to check multiple times to enable early termination when
-    # a subset of properties don't match
-
-    # Degree sequence
-    if "d" in properties_to_check:
-        G1_props.append(G1.degree())
-        G2_props.append(G2.degree())
-        if not _properties_consistent():
-            return False
-    # Sequence of triangles per node
-    if "t" in properties_to_check:
-        G1_props.append(nx.triangles(G1))
-        G2_props.append(nx.triangles(G2))
-        if not _properties_consistent():
-            return False
-    # Sequence of maximal cliques per node
-    if "c" in properties_to_check:
-        G1_props.append(Counter(itertools.chain.from_iterable(nx.find_cliques(G1))))
-        G2_props.append(Counter(itertools.chain.from_iterable(nx.find_cliques(G2))))
-        if not _properties_consistent():
-            return False
-
-    # All checked conditions passed
-    return True
+    pass
 
 
 @nx._dispatchable(graphs={"G1": 0, "G2": 1})
@@ -118,7 +77,7 @@ def fast_could_be_isomorphic(G1, G2):
     Checks for matching degree and triangle sequences. The triangle
     sequence contains the number of triangles each node is part of.
     """
-    return could_be_isomorphic(G1, G2, properties="dt")
+    pass
 
 
 @nx._dispatchable(graphs={"G1": 0, "G2": 1})
@@ -136,7 +95,7 @@ def faster_could_be_isomorphic(G1, G2):
     -----
     Checks for matching degree sequences.
     """
-    return could_be_isomorphic(G1, G2, properties="d")
+    pass
 
 
 @nx._dispatchable(
@@ -241,13 +200,4 @@ def is_isomorphic(G1, G2, node_match=None, edge_match=None):
        Pattern Recognition, Cuen, pp. 149-159, 2001.
        https://www.researchgate.net/publication/200034365_An_Improved_Algorithm_for_Matching_Large_Graphs
     """
-    if G1.is_directed() and G2.is_directed():
-        GM = nx.algorithms.isomorphism.DiGraphMatcher
-    elif (not G1.is_directed()) and (not G2.is_directed()):
-        GM = nx.algorithms.isomorphism.GraphMatcher
-    else:
-        raise nx.NetworkXError("Graphs G1 and G2 are not of the same type.")
-
-    gm = GM(G1, G2, node_match=node_match, edge_match=edge_match)
-
-    return gm.is_isomorphic()
+    pass

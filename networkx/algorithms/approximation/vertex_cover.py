@@ -67,17 +67,4 @@ def min_weighted_vertex_cover(G, weight=None):
        <http://www.cs.technion.ac.il/~reuven/PDF/vc_lr.pdf>
 
     """
-    cost = dict(G.nodes(data=weight, default=1))
-    # While there are uncovered edges, choose an uncovered and update
-    # the cost of the remaining edges.
-    cover = set()
-    for u, v in G.edges():
-        if u in cover or v in cover:
-            continue
-        if cost[u] <= cost[v]:
-            cover.add(u)
-            cost[v] -= cost[u]
-        else:
-            cover.add(v)
-            cost[u] -= cost[v]
-    return cover
+    pass

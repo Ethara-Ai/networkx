@@ -75,52 +75,7 @@ def all_pairs_lowest_common_ancestor(G, pairs=None):
     --------
     lowest_common_ancestor
     """
-    if not nx.is_directed_acyclic_graph(G):
-        raise nx.NetworkXError("LCA only defined on directed acyclic graphs.")
-    if len(G) == 0:
-        raise nx.NetworkXPointlessConcept("LCA meaningless on null graphs.")
-
-    if pairs is None:
-        pairs = combinations_with_replacement(G, 2)
-    else:
-        # Convert iterator to iterable, if necessary. Trim duplicates.
-        pairs = dict.fromkeys(pairs)
-        # Verify that each of the nodes in the provided pairs is in G
-        nodeset = set(G)
-        for pair in pairs:
-            if set(pair) - nodeset:
-                raise nx.NodeNotFound(
-                    f"Node(s) {set(pair) - nodeset} from pair {pair} not in G."
-                )
-
-    # Once input validation is done, construct the generator
-    def generate_lca_from_pairs(G, pairs):
-        ancestor_cache = {}
-
-        for v, w in pairs:
-            if v not in ancestor_cache:
-                ancestor_cache[v] = nx.ancestors(G, v)
-                ancestor_cache[v].add(v)
-            if w not in ancestor_cache:
-                ancestor_cache[w] = nx.ancestors(G, w)
-                ancestor_cache[w].add(w)
-
-            common_ancestors = ancestor_cache[v] & ancestor_cache[w]
-
-            if common_ancestors:
-                common_ancestor = next(iter(common_ancestors))
-                while True:
-                    successor = None
-                    for lower_ancestor in G.successors(common_ancestor):
-                        if lower_ancestor in common_ancestors:
-                            successor = lower_ancestor
-                            break
-                    if successor is None:
-                        break
-                    common_ancestor = successor
-                yield ((v, w), common_ancestor)
-
-    return generate_lca_from_pairs(G, pairs)
+    pass
 
 
 @not_implemented_for("undirected")
@@ -153,12 +108,7 @@ def lowest_common_ancestor(G, node1, node2, default=None):
     See Also
     --------
     all_pairs_lowest_common_ancestor"""
-
-    ans = list(all_pairs_lowest_common_ancestor(G, pairs=[(node1, node2)]))
-    if ans:
-        assert len(ans) == 1
-        return ans[0][1]
-    return default
+    pass
 
 
 @not_implemented_for("undirected")
@@ -221,60 +171,4 @@ def tree_all_pairs_lowest_common_ancestor(G, root=None, pairs=None):
     all_pairs_lowest_common_ancestor: similar routine for general DAGs
     lowest_common_ancestor: just a single pair for general DAGs
     """
-    if len(G) == 0:
-        raise nx.NetworkXPointlessConcept("LCA meaningless on null graphs.")
-
-    # Index pairs of interest for efficient lookup from either side.
-    if pairs is not None:
-        pair_dict = defaultdict(set)
-        # See note on all_pairs_lowest_common_ancestor.
-        if not isinstance(pairs, Mapping | Set):
-            pairs = set(pairs)
-        for u, v in pairs:
-            for n in (u, v):
-                if n not in G:
-                    msg = f"The node {str(n)} is not in the digraph."
-                    raise nx.NodeNotFound(msg)
-            pair_dict[u].add(v)
-            pair_dict[v].add(u)
-
-    # If root is not specified, find the exactly one node with in degree 0 and
-    # use it. Raise an error if none are found, or more than one is. Also check
-    # for any nodes with in degree larger than 1, which would imply G is not a
-    # tree.
-    if root is None:
-        for n, deg in G.in_degree:
-            if deg == 0:
-                if root is not None:
-                    msg = "No root specified and tree has multiple sources."
-                    raise nx.NetworkXError(msg)
-                root = n
-            # checking deg>1 is not sufficient for MultiDiGraphs
-            elif deg > 1 and len(G.pred[n]) > 1:
-                msg = "Tree LCA only defined on trees; use DAG routine."
-                raise nx.NetworkXError(msg)
-    if root is None:
-        raise nx.NetworkXError("Graph contains a cycle.")
-
-    # Iterative implementation of Tarjan's offline lca algorithm
-    # as described in CLRS on page 521 (2nd edition)/page 584 (3rd edition)
-    uf = UnionFind()
-    ancestors = {}
-    for node in G:
-        ancestors[node] = uf[node]
-
-    colors = defaultdict(bool)
-    for node in nx.dfs_postorder_nodes(G, root):
-        colors[node] = True
-        for v in pair_dict[node] if pairs is not None else G:
-            if colors[v]:
-                # If the user requested both directions of a pair, give it.
-                # Otherwise, just give one.
-                if pairs is not None and (node, v) in pairs:
-                    yield (node, v), ancestors[uf[v]]
-                if pairs is None or (v, node) in pairs:
-                    yield (v, node), ancestors[uf[v]]
-        if node != root:
-            parent = arbitrary_element(G.pred[node])
-            uf.union(parent, node)
-            ancestors[uf[parent]] = parent
+    pass

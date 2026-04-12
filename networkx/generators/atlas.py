@@ -60,31 +60,7 @@ def _generate_graphs():
     This function reads the file given in :data:`.ATLAS_FILE`.
 
     """
-    with gzip.open(ATLAS_FILE, "rb") as f:
-        line = f.readline()
-        while line and line.startswith(b"GRAPH"):
-            # The first two lines of each entry tell us the index of the
-            # graph in the list and the number of nodes in the graph.
-            # They look like this:
-            #
-            #     GRAPH 3
-            #     NODES 2
-            #
-            graph_index = int(line[6:].rstrip())
-            line = f.readline()
-            num_nodes = int(line[6:].rstrip())
-            # The remaining lines contain the edge list, until the next
-            # GRAPH line (or until the end of the file).
-            edgelist = []
-            line = f.readline()
-            while line and not line.startswith(b"GRAPH"):
-                edgelist.append(line.rstrip())
-                line = f.readline()
-            G = nx.Graph()
-            G.name = f"G{graph_index}"
-            G.add_nodes_from(range(num_nodes))
-            G.add_edges_from(tuple(map(int, e.split())) for e in edgelist)
-            yield G
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -121,9 +97,7 @@ def graph_atlas(i):
            Oxford University Press, 1998.
 
     """
-    if not (0 <= i < NUM_GRAPHS):
-        raise ValueError(f"index must be between 0 and {NUM_GRAPHS}")
-    return next(islice(_generate_graphs(), i, None))
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -224,4 +198,4 @@ def graph_atlas_g():
                Oxford University Press, 1998.
 
     """
-    return list(_generate_graphs())
+    pass

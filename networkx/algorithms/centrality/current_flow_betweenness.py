@@ -107,63 +107,7 @@ def approximate_current_flow_betweenness_centrality(
        LNCS 3404, pp. 533-544. Springer-Verlag, 2005.
        https://doi.org/10.1007/978-3-540-31856-9_44
     """
-    import numpy as np
-
-    if not nx.is_connected(G):
-        raise nx.NetworkXError("Graph not connected.")
-
-    n = G.number_of_nodes()
-
-    # For small graphs (n < 3), betweenness centrality is always 0 for all nodes
-    # since no node can be "between" any pair of other nodes
-    if n < 3:
-        return dict.fromkeys(G, 0.0)
-
-    if epsilon <= 0:
-        raise nx.NetworkXError(f"Epsilon must be positive. Got {epsilon=}.")
-
-    if sample_weight <= 0:
-        raise nx.NetworkXError(f"Sample weight must be positive. Got {sample_weight=}.")
-
-    nb = (n - 1.0) * (n - 2.0)  # normalization factor
-    cstar = n * (n - 1) / nb
-    k = int(sample_weight * np.ceil((cstar / epsilon) ** 2 * np.log(n)))
-    if k > kmax:
-        msg = f"Number random pairs k>kmax ({k}>{kmax}) "
-        raise nx.NetworkXError(msg, "Increase kmax or epsilon")
-
-    solvername = {
-        "full": FullInverseLaplacian,
-        "lu": SuperLUInverseLaplacian,
-        "cg": CGInverseLaplacian,
-    }
-    ordering = list(reverse_cuthill_mckee_ordering(G))
-    # make a copy with integer labels according to rcm ordering
-    # this could be done without a copy if we really wanted to
-    H = nx.relabel_nodes(G, dict(zip(ordering, range(n))))
-    L = nx.laplacian_matrix(H, nodelist=range(n), weight=weight).asformat("csc")
-    L = L.astype(dtype)
-    C = solvername[solver](L, dtype=dtype)  # initialize solver
-    betweenness = dict.fromkeys(H, 0.0)
-    cstar2k = cstar / (2 * k)
-    for _ in range(k):
-        s, t = pair = seed.sample(range(n), 2)
-        b = np.zeros(n, dtype=dtype)
-        b[s] = 1
-        b[t] = -1
-        p = C.solve(b)
-        for v in H:
-            if v in pair:
-                continue
-            for nbr in H[v]:
-                w = H[v][nbr].get(weight, 1.0)
-                betweenness[v] += float(w * np.abs(p[v] - p[nbr]) * cstar2k)
-    if normalized:
-        factor = 1.0
-    else:
-        factor = nb / 2.0
-    # remap to original node names and "unnormalize" if required
-    return {ordering[k]: v * factor for k, v in betweenness.items()}
+    pass
 
 
 @not_implemented_for("directed")
@@ -241,24 +185,7 @@ def current_flow_betweenness_centrality(
     .. [2] A measure of betweenness centrality based on random walks,
        M. E. J. Newman, Social Networks 27, 39-54 (2005).
     """
-    if not nx.is_connected(G):
-        raise nx.NetworkXError("Graph not connected.")
-    N = G.number_of_nodes()
-    ordering = list(reverse_cuthill_mckee_ordering(G))
-    # make a copy with integer labels according to rcm ordering
-    # this could be done without a copy if we really wanted to
-    H = nx.relabel_nodes(G, dict(zip(ordering, range(N))))
-    betweenness = dict.fromkeys(H, 0.0)  # b[n]=0 for n in H
-    for row, (s, t) in flow_matrix_row(H, weight=weight, dtype=dtype, solver=solver):
-        pos = dict(zip(row.argsort()[::-1], range(N)))
-        for i in range(N):
-            betweenness[s] += (i - pos[i]) * row.item(i)
-            betweenness[t] += (N - i - 1 - pos[i]) * row.item(i)
-    if normalized:
-        nb = (N - 1.0) * (N - 2.0)  # normalization factor
-    else:
-        nb = 2.0
-    return {ordering[n]: (b - n) * 2.0 / nb for n, b in betweenness.items()}
+    pass
 
 
 @not_implemented_for("directed")
@@ -342,23 +269,4 @@ def edge_current_flow_betweenness_centrality(
     .. [2] A measure of betweenness centrality based on random walks,
        M. E. J. Newman, Social Networks 27, 39-54 (2005).
     """
-    if not nx.is_connected(G):
-        raise nx.NetworkXError("Graph not connected.")
-    N = G.number_of_nodes()
-    ordering = list(reverse_cuthill_mckee_ordering(G))
-    # make a copy with integer labels according to rcm ordering
-    # this could be done without a copy if we really wanted to
-    H = nx.relabel_nodes(G, dict(zip(ordering, range(N))))
-    edges = (tuple(sorted((u, v))) for u, v in H.edges())
-    betweenness = dict.fromkeys(edges, 0.0)
-    if normalized:
-        nb = (N - 1.0) * (N - 2.0)  # normalization factor
-    else:
-        nb = 2.0
-    for row, (e) in flow_matrix_row(H, weight=weight, dtype=dtype, solver=solver):
-        pos = dict(zip(row.argsort()[::-1], range(1, N + 1)))
-        for i in range(N):
-            betweenness[e] += (i + 1 - pos[i]) * row.item(i)
-            betweenness[e] += (N - i - pos[i]) * row.item(i)
-        betweenness[e] /= nb
-    return {(ordering[s], ordering[t]): b for (s, t), b in betweenness.items()}
+    pass

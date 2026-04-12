@@ -136,23 +136,7 @@ def grid_graph(dim, periodic=False):
     >>> len(G)
     6
     """
-    from collections.abc import Iterable
-
-    from networkx.algorithms.operators.product import cartesian_product
-
-    if not dim:
-        return empty_graph(0)
-
-    periodic = repeat(periodic) if not isinstance(periodic, Iterable) else periodic
-    func = (cycle_graph if p else path_graph for p in periodic)
-
-    G = next(func)(dim[0])
-    for current_dim in dim[1:]:
-        Gnew = next(func)(current_dim)
-        G = cartesian_product(Gnew, G)
-    # graph G is done but has labels of the form (1, (2, (3, 1))) so relabel
-    H = relabel_nodes(G, flatten)
-    return H
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -190,9 +174,7 @@ def hypercube_graph(n):
     ----------
     .. [1] https://en.wikipedia.org/wiki/Hypercube_graph
     """
-    dim = n * [2]
-    G = grid_graph(dim)
-    return G
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -259,47 +241,7 @@ def triangular_lattice_graph(
     grid_graph, hypercube_graph :
         N-dimensional lattice graphs
     """
-    H = empty_graph(0, create_using)
-    if n == 0 or m == 0:
-        return H
-    if periodic:
-        if n < 5 or m < 3:
-            msg = f"m > 2 and n > 4 required for periodic. m={m}, n={n}"
-            raise nx.NetworkXError(msg)
-
-    N = (n + 1) // 2  # number of nodes in row
-    rows = range(m + 1)
-    cols = range(N + 1)
-    # Make grid
-    H.add_edges_from(((i, j), (i + 1, j)) for j in rows for i in cols[:N])
-    H.add_edges_from(((i, j), (i, j + 1)) for j in rows[:m] for i in cols)
-    # add diagonals
-    H.add_edges_from(((i, j), (i + 1, j + 1)) for j in rows[1:m:2] for i in cols[:N])
-    H.add_edges_from(((i + 1, j), (i, j + 1)) for j in rows[:m:2] for i in cols[:N])
-
-    # identify boundary nodes if periodic
-    if periodic is True:
-        for i in cols:
-            H = nx.contracted_nodes(H, (i, 0), (i, m), store_contraction_as=None)
-        for j in rows[:m]:
-            H = nx.contracted_nodes(H, (0, j), (N, j), store_contraction_as=None)
-    elif n % 2:
-        # remove extra nodes
-        H.remove_nodes_from((N, j) for j in rows[1::2])
-
-    # Add position node attributes
-    if with_positions:
-        ii = (i for i in cols for j in rows)
-        jj = (j for i in cols for j in rows)
-        xx = (0.5 * (j % 2) + i for i in cols for j in rows)
-        h = sqrt(3) / 2
-        if periodic:
-            yy = (h * j + 0.01 * i * i for i in cols for j in rows)
-        else:
-            yy = (h * j for i in cols for j in rows)
-        pos = {(i, j): (x, y) for i, j, x, y in zip(ii, jj, xx, yy) if (i, j) in H}
-        set_node_attributes(H, pos, "pos")
-    return H
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -359,46 +301,4 @@ def hexagonal_lattice_graph(
     grid_graph, hypercube_graph :
         N-dimensional lattice graphs
     """
-    G = empty_graph(0, create_using)
-    if m == 0 or n == 0:
-        return G
-    if periodic and (n % 2 == 1 or m < 2 or n < 2):
-        msg = "periodic hexagonal lattice needs m > 1, n > 1 and even n"
-        raise nx.NetworkXError(msg)
-
-    M = 2 * m  # twice as many nodes as hexagons vertically
-    rows = range(M + 2)
-    cols = range(n + 1)
-    # make lattice
-    col_edges = (((i, j), (i, j + 1)) for i in cols for j in rows[: M + 1])
-    row_edges = (((i, j), (i + 1, j)) for i in cols[:n] for j in rows if i % 2 == j % 2)
-    G.add_edges_from(col_edges)
-    G.add_edges_from(row_edges)
-    # Remove corner nodes with one edge
-    G.remove_node((0, M + 1))
-    G.remove_node((n, (M + 1) * (n % 2)))
-
-    # identify boundary nodes if periodic
-    if periodic:
-        for i in cols[:n]:
-            G = nx.contracted_nodes(G, (i, 0), (i, M), store_contraction_as=None)
-        for i in cols[1:]:
-            G = nx.contracted_nodes(G, (i, 1), (i, M + 1), store_contraction_as=None)
-        for j in rows[1:M]:
-            G = nx.contracted_nodes(G, (0, j), (n, j), store_contraction_as=None)
-        G.remove_node((n, M))
-
-    # calc position in embedded space
-    if with_positions:
-        ii = (i for i in cols for j in rows)
-        jj = (j for i in cols for j in rows)
-        xx = (0.5 + i + i // 2 + (j % 2) * ((i % 2) - 0.5) for i in cols for j in rows)
-        h = sqrt(3) / 2
-        if periodic:
-            yy = (h * j + 0.01 * i * i for i in cols for j in rows)
-        else:
-            yy = (h * j for i in cols for j in rows)
-        # exclude nodes not in G
-        pos = {(i, j): (x, y) for i, j, x, y in zip(ii, jj, xx, yy) if (i, j) in G}
-        set_node_attributes(G, pos, "pos")
-    return G
+    pass

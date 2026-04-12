@@ -86,36 +86,7 @@ def projected_graph(B, nodes, multigraph=False):
     overlap_weighted_projected_graph,
     generic_weighted_projected_graph
     """
-    if B.is_multigraph():
-        raise nx.NetworkXError("not defined for multigraphs")
-    if B.is_directed():
-        directed = True
-        if multigraph:
-            G = nx.MultiDiGraph()
-        else:
-            G = nx.DiGraph()
-    else:
-        directed = False
-        if multigraph:
-            G = nx.MultiGraph()
-        else:
-            G = nx.Graph()
-    G.graph.update(B.graph)
-    G.add_nodes_from((n, B.nodes[n]) for n in nodes)
-    for u in nodes:
-        nbrs2 = {v for nbr in B[u] for v in B[nbr] if v != u}
-        if multigraph:
-            for n in nbrs2:
-                if directed:
-                    links = set(B[u]) & set(B.pred[n])
-                else:
-                    links = set(B[u]) & set(B[n])
-                for l in links:
-                    if not G.has_edge(u, n, l):
-                        G.add_edge(u, n, key=l)
-        else:
-            G.add_edges_from((u, n) for n in nbrs2)
-    return G
+    pass
 
 
 @not_implemented_for("multigraph")
@@ -189,34 +160,7 @@ def weighted_projected_graph(B, nodes, ratio=False):
         Networks". In Carrington, P. and Scott, J. (eds) The Sage Handbook
         of Social Network Analysis. Sage Publications.
     """
-    if B.is_directed():
-        pred = B.pred
-        G = nx.DiGraph()
-    else:
-        pred = B.adj
-        G = nx.Graph()
-    G.graph.update(B.graph)
-    G.add_nodes_from((n, B.nodes[n]) for n in nodes)
-    n_top = len(B) - len(nodes)
-
-    if n_top < 1:
-        raise nx.NetworkXAlgorithmError(
-            f"the size of the nodes to project onto ({len(nodes)}) is >= the graph size ({len(B)}).\n"
-            "They are either not a valid bipartite partition or contain duplicates"
-        )
-
-    for u in nodes:
-        unbrs = set(B[u])
-        nbrs2 = {n for nbr in unbrs for n in B[nbr]} - {u}
-        for v in nbrs2:
-            vnbrs = set(pred[v])
-            common = unbrs & vnbrs
-            if not ratio:
-                weight = len(common)
-            else:
-                weight = len(common) / n_top
-            G.add_edge(u, v, weight=weight)
-    return G
+    pass
 
 
 @not_implemented_for("multigraph")
@@ -294,23 +238,7 @@ def collaboration_weighted_projected_graph(B, nodes):
         Shortest paths, weighted networks, and centrality,
         M. E. J. Newman, Phys. Rev. E 64, 016132 (2001).
     """
-    if B.is_directed():
-        pred = B.pred
-        G = nx.DiGraph()
-    else:
-        pred = B.adj
-        G = nx.Graph()
-    G.graph.update(B.graph)
-    G.add_nodes_from((n, B.nodes[n]) for n in nodes)
-    for u in nodes:
-        unbrs = set(B[u])
-        nbrs2 = {n for nbr in unbrs for n in B[nbr] if n != u}
-        for v in nbrs2:
-            vnbrs = set(pred[v])
-            common_degree = (len(B[n]) for n in unbrs & vnbrs)
-            weight = sum(1.0 / (deg - 1) for deg in common_degree if deg > 1)
-            G.add_edge(u, v, weight=weight)
-    return G
+    pass
 
 
 @not_implemented_for("multigraph")
@@ -392,25 +320,7 @@ def overlap_weighted_projected_graph(B, nodes, jaccard=True):
         of Social Network Analysis. Sage Publications.
 
     """
-    if B.is_directed():
-        pred = B.pred
-        G = nx.DiGraph()
-    else:
-        pred = B.adj
-        G = nx.Graph()
-    G.graph.update(B.graph)
-    G.add_nodes_from((n, B.nodes[n]) for n in nodes)
-    for u in nodes:
-        unbrs = set(B[u])
-        nbrs2 = {n for nbr in unbrs for n in B[nbr]} - {u}
-        for v in nbrs2:
-            vnbrs = set(pred[v])
-            if jaccard:
-                wt = len(unbrs & vnbrs) / len(unbrs | vnbrs)
-            else:
-                wt = len(unbrs & vnbrs) / min(len(unbrs), len(vnbrs))
-            G.add_edge(u, v, weight=wt)
-    return G
+    pass
 
 
 @not_implemented_for("multigraph")
@@ -503,23 +413,4 @@ def generic_weighted_projected_graph(B, nodes, weight_function=None):
     projected_graph
 
     """
-    if B.is_directed():
-        pred = B.pred
-        G = nx.DiGraph()
-    else:
-        pred = B.adj
-        G = nx.Graph()
-    if weight_function is None:
-
-        def weight_function(G, u, v):
-            # Notice that we use set(pred[v]) for handling the directed case.
-            return len(set(G[u]) & set(pred[v]))
-
-    G.graph.update(B.graph)
-    G.add_nodes_from((n, B.nodes[n]) for n in nodes)
-    for u in nodes:
-        nbrs2 = {n for nbr in set(B[u]) for n in B[nbr]} - {u}
-        for v in nbrs2:
-            weight = weight_function(B, u, v)
-            G.add_edge(u, v, weight=weight)
-    return G
+    pass

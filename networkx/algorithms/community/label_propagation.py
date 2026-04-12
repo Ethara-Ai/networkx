@@ -63,43 +63,7 @@ def fast_label_propagation_communities(G, *, weight=None, seed=None):
        fast label propagation." Scientific Reports 13 (2023): 2701.
        https://doi.org/10.1038/s41598-023-29610-z
     """
-
-    # Queue of nodes to be processed.
-    nodes_queue = deque(G)
-    seed.shuffle(nodes_queue)
-
-    # Set of nodes in the queue.
-    nodes_set = set(G)
-
-    # Assign unique label to each node.
-    comms = {node: i for i, node in enumerate(G)}
-
-    while nodes_queue:
-        # Remove next node from the queue to process.
-        node = nodes_queue.popleft()
-        nodes_set.remove(node)
-
-        # Isolated nodes retain their initial label.
-        if G.degree(node) > 0:
-            # Compute frequency of labels in node's neighborhood.
-            label_freqs = _fast_label_count(G, comms, node, weight)
-            max_freq = max(label_freqs.values())
-
-            # Always sample new label from most frequent labels.
-            comm = seed.choice(
-                [comm for comm in label_freqs if label_freqs[comm] == max_freq]
-            )
-
-            if comms[node] != comm:
-                comms[node] = comm
-
-                # Add neighbors that have different label to the queue.
-                for nbr in nx.all_neighbors(G, node):
-                    if comms[nbr] != comm and nbr not in nodes_set:
-                        nodes_queue.append(nbr)
-                        nodes_set.add(nbr)
-
-    yield from groups(comms).values()
+    pass
 
 
 def _fast_label_count(G, comms, node, weight=None):
@@ -107,34 +71,7 @@ def _fast_label_count(G, comms, node, weight=None):
 
     Returns a dictionary keyed by label to the frequency of that label.
     """
-
-    if weight is None:
-        # Unweighted (un)directed simple graph.
-        if not G.is_multigraph():
-            label_freqs = Counter(map(comms.get, nx.all_neighbors(G, node)))
-
-        # Unweighted (un)directed multigraph.
-        else:
-            label_freqs = defaultdict(int)
-            for nbr in G[node]:
-                label_freqs[comms[nbr]] += len(G[node][nbr])
-
-            if G.is_directed():
-                for nbr in G.pred[node]:
-                    label_freqs[comms[nbr]] += len(G.pred[node][nbr])
-
-    else:
-        # Weighted undirected simple/multigraph.
-        label_freqs = defaultdict(float)
-        for _, nbr, w in G.edges(node, data=weight, default=1):
-            label_freqs[comms[nbr]] += w
-
-        # Weighted directed simple/multigraph.
-        if G.is_directed():
-            for nbr, _, w in G.in_edges(node, data=weight, default=1):
-                label_freqs[comms[nbr]] += w
-
-    return label_freqs
+    pass
 
 
 @py_random_state(2)
@@ -188,49 +125,7 @@ def asyn_lpa_communities(G, weight=None, seed=None):
            linear time algorithm to detect community structures in large-scale
            networks." Physical Review E 76.3 (2007): 036106.
     """
-
-    labels = {n: i for i, n in enumerate(G)}
-    cont = True
-
-    while cont:
-        cont = False
-        nodes = list(G)
-        seed.shuffle(nodes)
-
-        for node in nodes:
-            if not G[node]:
-                continue
-
-            # Get label frequencies among adjacent nodes.
-            # Depending on the order they are processed in,
-            # some nodes will be in iteration t and others in t-1,
-            # making the algorithm asynchronous.
-            if weight is None:
-                # initialising a Counter from an iterator of labels is
-                # faster for getting unweighted label frequencies
-                label_freq = Counter(map(labels.get, G[node]))
-            else:
-                # updating a defaultdict is substantially faster
-                # for getting weighted label frequencies
-                label_freq = defaultdict(float)
-                for _, v, wt in G.edges(node, data=weight, default=1):
-                    label_freq[labels[v]] += wt
-
-            # Get the labels that appear with maximum frequency.
-            max_freq = max(label_freq.values())
-            best_labels = [
-                label for label, freq in label_freq.items() if freq == max_freq
-            ]
-
-            # If the node does not have one of the maximum frequency labels,
-            # randomly choose one of them and update the node's label.
-            # Continue the iteration as long as at least one node
-            # doesn't have a maximum frequency label.
-            if labels[node] not in best_labels:
-                labels[node] = seed.choice(best_labels)
-                cont = True
-
-    yield from groups(labels).values()
+    pass
 
 
 @not_implemented_for("directed")
@@ -264,19 +159,7 @@ def label_propagation_communities(G):
        Applications of Social Network Analysis (BASNA), 2010 IEEE International
        Workshop on (pp. 1-8). IEEE.
     """
-    coloring = _color_network(G)
-    # Create a unique label for each node in the graph
-    labeling = {v: k for k, v in enumerate(G)}
-    while not _labeling_complete(labeling, G):
-        # Update the labels of every node with the same color.
-        for color, nodes in coloring.items():
-            for n in nodes:
-                _update_label(n, labeling, G)
-
-    clusters = defaultdict(set)
-    for node, label in labeling.items():
-        clusters[label].add(node)
-    return clusters.values()
+    pass
 
 
 def _color_network(G):
@@ -284,14 +167,7 @@ def _color_network(G):
 
     Returns a dict keyed by color to a set of nodes with that color.
     """
-    coloring = {}  # color => set(node)
-    colors = nx.coloring.greedy_color(G)
-    for node, color in colors.items():
-        if color in coloring:
-            coloring[color].add(node)
-        else:
-            coloring[color] = {node}
-    return coloring
+    pass
 
 
 def _labeling_complete(labeling, G):
@@ -302,9 +178,7 @@ def _labeling_complete(labeling, G):
 
     Nodes with no neighbors are considered complete.
     """
-    return all(
-        labeling[v] in _most_frequent_labels(v, labeling, G) for v in G if len(G[v]) > 0
-    )
+    pass
 
 
 def _most_frequent_labels(node, labeling, G):
@@ -312,15 +186,7 @@ def _most_frequent_labels(node, labeling, G):
 
     Input `labeling` should be a dict keyed by node to labels.
     """
-    if not G[node]:
-        # Nodes with no neighbors are themselves a community and are labeled
-        # accordingly, hence the immediate if statement.
-        return {labeling[node]}
-
-    # Compute the frequencies of all neighbors of node
-    freqs = Counter(labeling[q] for q in G[node])
-    max_freq = max(freqs.values())
-    return {label for label, freq in freqs.items() if freq == max_freq}
+    pass
 
 
 def _update_label(node, labeling, G):
@@ -329,10 +195,4 @@ def _update_label(node, labeling, G):
     The algorithm is explained in: 'Community Detection via Semi-Synchronous
     Label Propagation Algorithms' Cordasco and Gargano, 2011
     """
-    high_labels = _most_frequent_labels(node, labeling, G)
-    if len(high_labels) == 1:
-        labeling[node] = high_labels.pop()
-    elif len(high_labels) > 1:
-        # Prec-Max
-        if labeling[node] not in high_labels:
-            labeling[node] = max(high_labels)
+    pass

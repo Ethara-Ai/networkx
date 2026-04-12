@@ -89,21 +89,7 @@ def generate_adjlist(G, delimiter=" "):
     NB: This option is not available for data that isn't user-generated.
 
     """
-    seen = set()
-    directed = G.is_directed()
-    multigraph = G.is_multigraph()
-    for s, nbrs in G.adjacency():
-        nodes = [str(s)]
-        for t, data in nbrs.items():
-            if t in seen:
-                continue
-            if multigraph and len(data) > 1:
-                nodes.extend((str(t),) * len(data))
-            else:
-                nodes.append(str(t))
-        if not directed:
-            seen.add(s)
-        yield delimiter.join(nodes)
+    pass
 
 
 @open_file(1, mode="wb")
@@ -152,22 +138,7 @@ def write_adjlist(G, path, comments="#", delimiter=" ", encoding="utf-8"):
     --------
     read_adjlist, generate_adjlist
     """
-    import sys
-    import time
-
-    pargs = comments + " ".join(sys.argv) + "\n"
-    header = (
-        pargs
-        + comments
-        + f" GMT {time.asctime(time.gmtime())}\n"
-        + comments
-        + f" {G.name}\n"
-    )
-    path.write(header.encode(encoding))
-
-    for line in generate_adjlist(G, delimiter):
-        line += "\n"
-        path.write(line.encode(encoding))
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -214,33 +185,7 @@ def parse_adjlist(
     read_adjlist
 
     """
-    G = nx.empty_graph(0, create_using)
-    for line in lines:
-        p = line.find(comments)
-        if p >= 0:
-            line = line[:p]
-        if not len(line):
-            continue
-        vlist = line.rstrip("\n").split(delimiter)
-        u = vlist.pop(0)
-        # convert types
-        if nodetype is not None:
-            try:
-                u = nodetype(u)
-            except BaseException as err:
-                raise TypeError(
-                    f"Failed to convert node ({u}) to type {nodetype}"
-                ) from err
-        G.add_node(u)
-        if nodetype is not None:
-            try:
-                vlist = list(map(nodetype, vlist))
-            except BaseException as err:
-                raise TypeError(
-                    f"Failed to convert nodes ({','.join(vlist)}) to type {nodetype}"
-                ) from err
-        G.add_edges_from([(u, v) for v in vlist])
-    return G
+    pass
 
 
 @open_file(0, mode="rb")
@@ -320,11 +265,4 @@ def read_adjlist(
     --------
     write_adjlist
     """
-    lines = (line.decode(encoding) for line in path)
-    return parse_adjlist(
-        lines,
-        comments=comments,
-        delimiter=delimiter,
-        create_using=create_using,
-        nodetype=nodetype,
-    )
+    pass

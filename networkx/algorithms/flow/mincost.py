@@ -96,7 +96,7 @@ def min_cost_flow_cost(G, demand="demand", capacity="capacity", weight="weight")
     >>> flowCost
     24
     """
-    return nx.network_simplex(G, demand=demand, capacity=capacity, weight=weight)[0]
+    pass
 
 
 @nx._dispatchable(
@@ -189,7 +189,7 @@ def min_cost_flow(G, demand="demand", capacity="capacity", weight="weight"):
     >>> flowDict
     {'a': {'b': 4, 'c': 1}, 'd': {}, 'b': {'d': 4}, 'c': {'d': 1}}
     """
-    return nx.network_simplex(G, demand=demand, capacity=capacity, weight=weight)[1]
+    pass
 
 
 @nx._dispatchable(edge_attrs={"weight": 0})
@@ -249,7 +249,7 @@ def cost_of_flow(G, flowDict, weight="weight"):
     >>> nx.cost_of_flow(G, flowDict)
     24
     """
-    return sum((flowDict[u][v] * d.get(weight, 0) for u, v, d in G.edges(data=True)))
+    pass
 
 
 @nx._dispatchable(edge_attrs={"capacity": float("inf"), "weight": 0})
@@ -349,8 +349,4 @@ def max_flow_min_cost(G, s, t, capacity="capacity", weight="weight"):
     True
 
     """
-    maxFlow = nx.maximum_flow_value(G, s, t, capacity=capacity)
-    H = nx.DiGraph(G)
-    H.add_node(s, demand=-maxFlow)
-    H.add_node(t, demand=maxFlow)
-    return min_cost_flow(H, capacity=capacity, weight=weight)
+    pass

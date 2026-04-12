@@ -49,17 +49,7 @@ def _raise_on_directed(func):
 
     `create_using` may be a keyword argument or the first positional argument.
     """
-
-    @wraps(func)
-    def wrapper(*args, **kwargs):
-        create_using = args[0] if args else kwargs.get("create_using")
-        if create_using is not None:
-            G = nx.empty_graph(create_using=create_using)
-            if G.is_directed():
-                raise nx.NetworkXError("Directed Graph not supported in create_using")
-        return func(*args, **kwargs)
-
-    return wrapper
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -169,12 +159,7 @@ def bull_graph(create_using=None):
     .. [1] https://en.wikipedia.org/wiki/Bull_graph.
 
     """
-    G = nx.from_dict_of_lists(
-        {0: [1, 2], 1: [0, 2, 3], 2: [0, 1, 4], 3: [1], 4: [2]},
-        create_using=create_using,
-    )
-    G.name = "Bull Graph"
-    return G
+    pass
 
 
 @_raise_on_directed
@@ -253,21 +238,7 @@ def cubical_graph(create_using=None):
     .. [1] https://en.wikipedia.org/wiki/Cube#Cubical_graph
 
     """
-    G = nx.from_dict_of_lists(
-        {
-            0: [1, 3, 4],
-            1: [0, 2, 7],
-            2: [1, 3, 6],
-            3: [0, 2, 5],
-            4: [0, 5, 7],
-            5: [3, 4, 6],
-            6: [2, 5, 7],
-            7: [1, 4, 6],
-        },
-        create_using=create_using,
-    )
-    G.name = "Platonic Cubical Graph"
-    return G
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -295,9 +266,7 @@ def desargues_graph(create_using=None):
     .. [1] https://en.wikipedia.org/wiki/Desargues_graph
     .. [2] https://mathworld.wolfram.com/DesarguesGraph.html
     """
-    G = LCF_graph(20, [5, -5, 9, -9], 5, create_using)
-    G.name = "Desargues Graph"
-    return G
+    pass
 
 
 @_raise_on_directed
@@ -360,9 +329,7 @@ def dodecahedral_graph(create_using=None):
     .. [2] https://mathworld.wolfram.com/DodecahedralGraph.html
 
     """
-    G = LCF_graph(20, [10, 7, 4, -4, -7, 10, -4, 7, -7, 4], 2, create_using)
-    G.name = "Dodecahedral Graph"
-    return G
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -391,25 +358,7 @@ def frucht_graph(create_using=None):
     .. [2] https://mathworld.wolfram.com/FruchtGraph.html
 
     """
-    G = cycle_graph(7, create_using)
-    G.add_edges_from(
-        [
-            [0, 7],
-            [1, 7],
-            [2, 8],
-            [3, 9],
-            [4, 9],
-            [5, 10],
-            [6, 10],
-            [7, 11],
-            [8, 11],
-            [8, 9],
-            [10, 11],
-        ]
-    )
-
-    G.name = "Frucht Graph"
-    return G
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -475,18 +424,7 @@ def hoffman_singleton_graph():
     .. [3] https://en.wikipedia.org/wiki/Hoffman%E2%80%93Singleton_graph
 
     """
-    G = nx.Graph()
-    for i in range(5):
-        for j in range(5):
-            G.add_edge(("pentagon", i, j), ("pentagon", i, (j - 1) % 5))
-            G.add_edge(("pentagon", i, j), ("pentagon", i, (j + 1) % 5))
-            G.add_edge(("pentagram", i, j), ("pentagram", i, (j - 2) % 5))
-            G.add_edge(("pentagram", i, j), ("pentagram", i, (j + 2) % 5))
-            for k in range(5):
-                G.add_edge(("pentagon", i, j), ("pentagram", k, (i * k + j) % 5))
-    G = nx.convert_node_labels_to_integers(G)
-    G.name = "Hoffman-Singleton Graph"
-    return G
+    pass
 
 
 @_raise_on_directed
@@ -512,12 +450,7 @@ def house_graph(create_using=None):
     ----------
     .. [1] https://mathworld.wolfram.com/HouseGraph.html
     """
-    G = nx.from_dict_of_lists(
-        {0: [1, 2], 1: [0, 3], 2: [0, 3, 4], 3: [1, 2, 4], 4: [2, 3]},
-        create_using=create_using,
-    )
-    G.name = "House Graph"
-    return G
+    pass
 
 
 @_raise_on_directed
@@ -544,10 +477,7 @@ def house_x_graph(create_using=None):
     ----------
     .. [1] https://mathworld.wolfram.com/HouseGraph.html
     """
-    G = house_graph(create_using)
-    G.add_edges_from([(0, 3), (1, 2)])
-    G.name = "House-with-X-inside Graph"
-    return G
+    pass
 
 
 @_raise_on_directed
@@ -578,23 +508,7 @@ def icosahedral_graph(create_using=None):
     ----------
     .. [1] https://mathworld.wolfram.com/IcosahedralGraph.html
     """
-    G = nx.from_dict_of_lists(
-        {
-            0: [1, 5, 7, 8, 11],
-            1: [2, 5, 6, 8],
-            2: [3, 6, 8, 9],
-            3: [4, 6, 9, 10],
-            4: [5, 6, 10, 11],
-            5: [6, 11],
-            7: [8, 9, 10, 11],
-            8: [9],
-            9: [10],
-            10: [11],
-        },
-        create_using=create_using,
-    )
-    G.name = "Platonic Icosahedral Graph"
-    return G
+    pass
 
 
 @_raise_on_directed
@@ -629,23 +543,7 @@ def krackhardt_kite_graph(create_using=None):
        35 (2): 342–369. doi:10.2307/2393394. JSTOR 2393394. June 1990.
 
     """
-    G = nx.from_dict_of_lists(
-        {
-            0: [1, 2, 3, 5],
-            1: [0, 3, 4, 6],
-            2: [0, 3, 5],
-            3: [0, 1, 2, 4, 5, 6],
-            4: [1, 3, 6],
-            5: [0, 2, 3, 6, 7],
-            6: [1, 3, 4, 5, 7],
-            7: [5, 6, 8],
-            8: [7, 9],
-            9: [8],
-        },
-        create_using=create_using,
-    )
-    G.name = "Krackhardt Kite Social Network"
-    return G
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -672,9 +570,7 @@ def moebius_kantor_graph(create_using=None):
     .. [1] https://en.wikipedia.org/wiki/M%C3%B6bius%E2%80%93Kantor_graph
 
     """
-    G = LCF_graph(16, [5, -5], 8, create_using)
-    G.name = "Moebius-Kantor Graph"
-    return G
+    pass
 
 
 @_raise_on_directed
@@ -709,12 +605,7 @@ def octahedral_graph(create_using=None):
     .. [2] https://en.wikipedia.org/wiki/Tur%C3%A1n_graph#Special_cases
 
     """
-    G = nx.from_dict_of_lists(
-        {0: [1, 2, 3, 4], 1: [2, 3, 5], 2: [4, 5], 3: [4, 5], 4: [5]},
-        create_using=create_using,
-    )
-    G.name = "Platonic Octahedral Graph"
-    return G
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -822,20 +713,7 @@ def generalized_petersen_graph(n, k, *, create_using=None):
     .. [1] https://mathworld.wolfram.com/GeneralizedPetersenGraph.html
     .. [2] https://en.wikipedia.org/wiki/Generalized_Petersen_graph
     """
-    if n <= 2:
-        raise nx.NetworkXError(f"n >= 3 required. Got {n=}")
-    if k < 1 or k > n / 2:
-        raise nx.NetworkXError(f" Got {n=} {k=}. Need 1 <= k <= n/2")
-
-    G = nx.cycle_graph(range(n), create_using=create_using)  # u-nodes
-    if G.is_directed():
-        raise nx.NetworkXError("Directed Graph not supported in create_using")
-    for i in range(n):
-        G.add_edge(i, n + i)  # add v-nodes and u to v edges
-        G.add_edge(n + i, n + (i + k) % n)  # edge from v_i to v_(i+k)%n
-
-    G.name = f"Generalized Petersen Graph GP({n}, {k})"
-    return G
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -861,14 +739,7 @@ def sedgewick_maze_graph(create_using=None):
     ----------
     .. [1] Figure 18.2, Chapter 18, Graph Algorithms (3rd Ed), Sedgewick
     """
-    G = empty_graph(0, create_using)
-    G.add_nodes_from(range(8))
-    G.add_edges_from([[0, 2], [0, 7], [0, 5]])
-    G.add_edges_from([[1, 7], [2, 6]])
-    G.add_edges_from([[3, 4], [3, 5]])
-    G.add_edges_from([[4, 5], [4, 7], [4, 6]])
-    G.name = "Sedgewick Maze"
-    return G
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -899,9 +770,7 @@ def tetrahedral_graph(create_using=None):
     .. [1] https://en.wikipedia.org/wiki/Tetrahedron#Tetrahedral_graph
 
     """
-    G = complete_graph(4, create_using)
-    G.name = "Platonic Tetrahedral Graph"
-    return G
+    pass
 
 
 @_raise_on_directed
@@ -931,36 +800,7 @@ def truncated_cube_graph(create_using=None):
     .. [2] https://www.coolmath.com/reference/polyhedra-truncated-cube
 
     """
-    G = nx.from_dict_of_lists(
-        {
-            0: [1, 2, 4],
-            1: [11, 14],
-            2: [3, 4],
-            3: [6, 8],
-            4: [5],
-            5: [16, 18],
-            6: [7, 8],
-            7: [10, 12],
-            8: [9],
-            9: [17, 20],
-            10: [11, 12],
-            11: [14],
-            12: [13],
-            13: [21, 22],
-            14: [15],
-            15: [19, 23],
-            16: [17, 18],
-            17: [20],
-            18: [19],
-            19: [23],
-            20: [21],
-            21: [22],
-            22: [23],
-        },
-        create_using=create_using,
-    )
-    G.name = "Truncated Cube Graph"
-    return G
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -987,10 +827,7 @@ def truncated_tetrahedron_graph(create_using=None):
     .. [1] https://en.wikipedia.org/wiki/Truncated_tetrahedron
 
     """
-    G = path_graph(12, create_using)
-    G.add_edges_from([(0, 2), (0, 9), (1, 6), (3, 11), (4, 11), (5, 7), (8, 10)])
-    G.name = "Truncated Tetrahedron Graph"
-    return G
+    pass
 
 
 @_raise_on_directed

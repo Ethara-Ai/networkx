@@ -55,14 +55,4 @@ def random_cograph(n, seed=None):
        Discrete Applied Mathematics, Volume 3, Issue 3, 1981, Pages 163-174,
        ISSN 0166-218X.
     """
-    R = nx.empty_graph(1)
-
-    for i in range(n):
-        RR = nx.relabel_nodes(R.copy(), lambda x: x + len(R))
-
-        if seed.randint(0, 1) == 0:
-            R = nx.full_join(R, RR)
-        else:
-            R = nx.disjoint_union(R, RR)
-
-    return R
+    pass

@@ -49,19 +49,7 @@ def index_satisfying(iterable, condition):
     function raises :exc:`ValueError`.
 
     """
-    # Pre-condition: iterable must not be empty.
-    for i, x in enumerate(iterable):
-        if condition(x):
-            return i
-    # If we reach the end of the iterable without finding an element
-    # that satisfies the condition, return the length of the iterable,
-    # which is one greater than the index of its last element. If the
-    # iterable was empty, `i` will not be defined, so we raise an
-    # exception.
-    try:
-        return i + 1
-    except NameError as err:
-        raise ValueError("iterable must be non-empty") from err
+    pass
 
 
 @not_implemented_for("undirected")
@@ -96,11 +84,7 @@ def is_tournament(G):
     the convention used here.
 
     """
-    # In a tournament, there is exactly one directed edge joining each pair.
-    return (
-        all((v in G[u]) ^ (u in G[v]) for u, v in combinations(G, 2))
-        and nx.number_of_selfloops(G) == 0
-    )
+    pass
 
 
 @not_implemented_for("undirected")
@@ -138,17 +122,7 @@ def hamiltonian_path(G):
     $n$ is the number of nodes in the graph.
 
     """
-    if len(G) == 0:
-        return []
-    if len(G) == 1:
-        return [arbitrary_element(G)]
-    v = arbitrary_element(G)
-    hampath = hamiltonian_path(G.subgraph(set(G) - {v}))
-    # Get the index of the first node in the path that does *not* have
-    # an edge to `v`, then insert `v` before that node.
-    index = index_satisfying(hampath, lambda u: v not in G[u])
-    hampath.insert(index, v)
-    return hampath
+    pass
 
 
 @py_random_state(1)
@@ -178,11 +152,7 @@ def random_tournament(n, seed=None):
     graph.
 
     """
-    # Flip an unbiased coin for each pair of distinct nodes.
-    coins = (seed.random() for i in range((n * (n - 1)) // 2))
-    pairs = combinations(range(n), 2)
-    edges = ((u, v) if r < 0.5 else (v, u) for (u, v), r in zip(pairs, coins))
-    return nx.DiGraph(edges)
+    pass
 
 
 @not_implemented_for("undirected")
@@ -213,7 +183,7 @@ def score_sequence(G):
     [1, 1, 2, 2]
 
     """
-    return sorted(d for v, d in G.out_degree())
+    pass
 
 
 @not_implemented_for("undirected")
@@ -255,8 +225,7 @@ def tournament_matrix(G):
         If SciPy is not available.
 
     """
-    A = nx.adjacency_matrix(G)
-    return A - A.T
+    pass
 
 
 @not_implemented_for("undirected")
@@ -316,36 +285,7 @@ def is_reachable(G, s, t):
            *Electronic Colloquium on Computational Complexity*. 2001.
            <http://eccc.hpi-web.de/report/2001/092/>
     """
-
-    def two_neighborhood(G, v):
-        """Returns the set of nodes at distance at most two from `v`.
-
-        `G` must be a graph and `v` a node in that graph.
-
-        The returned set includes the nodes at distance zero (that is,
-        the node `v` itself), the nodes at distance one (that is, the
-        out-neighbors of `v`), and the nodes at distance two.
-
-        """
-        v_adj = G._adj[v]
-        return {
-            x
-            for x, x_pred in G._pred.items()
-            if x == v or x in v_adj or any(z in v_adj for z in x_pred)
-        }
-
-    def is_closed(G, S):
-        """Decides whether the given set of nodes is closed.
-
-        A set *S* of nodes is *closed* if for each node *u* in the graph
-        not in *S* and for each node *v* in *S*, there is an edge from
-        *u* to *v*.
-
-        """
-        return all(u in S or all(v in unbrs for v in S) for u, unbrs in G._adj.items())
-
-    neighborhoods = (two_neighborhood(G, v) for v in G)
-    return not any(s in S and t not in S and is_closed(G, S) for S in neighborhoods)
+    pass
 
 
 @not_implemented_for("undirected")
@@ -403,4 +343,4 @@ def is_strongly_connected(G):
            <http://eccc.hpi-web.de/report/2001/092/>
 
     """
-    return all(is_reachable(G, u, v) for u in G for v in G)
+    pass

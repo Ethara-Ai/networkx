@@ -163,28 +163,14 @@ class MappedQueue:
 
     def _heapify(self):
         """Restore heap invariant and recalculate map."""
-        heapq.heapify(self.heap)
-        self.position = {elt: pos for pos, elt in enumerate(self.heap)}
-        if len(self.heap) != len(self.position):
-            raise AssertionError("Heap contains duplicate elements")
+        pass
 
     def __len__(self):
         return len(self.heap)
 
     def push(self, elt, priority=None):
         """Add an element to the queue."""
-        if priority is not None:
-            elt = _HeapElement(priority, elt)
-        # If element is already in queue, do nothing
-        if elt in self.position:
-            return False
-        # Add element to heap and dict
-        pos = len(self.heap)
-        self.heap.append(elt)
-        self.position[elt] = pos
-        # Restore invariant by sifting down
-        self._siftdown(0, pos)
-        return True
+        pass
 
     def pop(self):
         """Remove and return the smallest element in the queue."""
@@ -281,17 +267,4 @@ class MappedQueue:
         Built to mimic code for heapq._siftdown
         only updating position dict too.
         """
-        heap, position = self.heap, self.position
-        newitem = heap[pos]
-        # Follow the path to the root, moving parents down until finding a place
-        # newitem fits.
-        while pos > start_pos:
-            parent_pos = (pos - 1) >> 1
-            parent = heap[parent_pos]
-            if not newitem < parent:
-                break
-            heap[pos] = parent
-            position[parent] = pos
-            pos = parent_pos
-        heap[pos] = newitem
-        position[newitem] = pos
+        pass

@@ -58,13 +58,7 @@ def weakly_connected_components(G):
     For directed graphs only.
 
     """
-    seen = set()
-    n = len(G)  # must be outside the loop to avoid performance hit with graph views
-    for v in G:
-        if v not in seen:
-            c = _plain_bfs(G, n - len(seen), v)
-            seen.update(c)
-            yield c
+    pass
 
 
 @not_implemented_for("undirected")
@@ -104,7 +98,7 @@ def number_weakly_connected_components(G):
     For directed graphs only.
 
     """
-    return sum(1 for _ in weakly_connected_components(G))
+    pass
 
 
 @not_implemented_for("undirected")
@@ -157,13 +151,7 @@ def is_weakly_connected(G):
     For directed graphs only.
 
     """
-    n = len(G)
-    if n == 0:
-        raise nx.NetworkXPointlessConcept(
-            """Connectivity is undefined for the null graph."""
-        )
-
-    return len(next(weakly_connected_components(G))) == n
+    pass
 
 
 def _plain_bfs(G, n, source):
@@ -174,23 +162,4 @@ def _plain_bfs(G, n, source):
     For directed graphs only.
 
     """
-    Gsucc = G._succ
-    Gpred = G._pred
-    seen = {source}
-    nextlevel = [source]
-
-    while nextlevel:
-        thislevel = nextlevel
-        nextlevel = []
-        for v in thislevel:
-            for w in Gsucc[v]:
-                if w not in seen:
-                    seen.add(w)
-                    nextlevel.append(w)
-            for w in Gpred[v]:
-                if w not in seen:
-                    seen.add(w)
-                    nextlevel.append(w)
-            if len(seen) == n:
-                return seen
-    return seen
+    pass

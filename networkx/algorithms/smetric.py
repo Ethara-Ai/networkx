@@ -27,4 +27,4 @@ def s_metric(G):
            Definition, Properties, and  Implications (Extended Version), 2005.
            https://arxiv.org/abs/cond-mat/0501169
     """
-    return float(sum(G.degree(u) * G.degree(v) for (u, v) in G.edges()))
+    pass

@@ -41,23 +41,7 @@ __all__ = [
 
 def _process_params(G, center, dim):
     # Some boilerplate code.
-    import numpy as np
-
-    if not isinstance(G, nx.Graph):
-        empty_graph = nx.Graph()
-        empty_graph.add_nodes_from(G)
-        G = empty_graph
-
-    if center is None:
-        center = np.zeros(dim)
-    else:
-        center = np.asarray(center)
-
-    if len(center) != dim:
-        msg = "length of center coordinates must match dimension of layout"
-        raise ValueError(msg)
-
-    return G, center
+    pass
 
 
 @np_random_state(3)
@@ -114,16 +98,7 @@ def random_layout(G, center=None, dim=2, seed=None, store_pos_as=None):
      5: array([0.02058449, 0.96990985], dtype=float32),
      6: array([0.83244264, 0.21233912], dtype=float32)}
     """
-    import numpy as np
-
-    G, center = _process_params(G, center, dim)
-    pos = seed.rand(len(G), dim) + center
-    pos = pos.astype(np.float32)
-    pos = dict(zip(G, pos))
-
-    if store_pos_as is not None:
-        nx.set_node_attributes(G, pos, store_pos_as)
-    return pos
+    pass
 
 
 def circular_layout(G, scale=1, center=None, dim=2, store_pos_as=None):
@@ -182,33 +157,7 @@ def circular_layout(G, scale=1, center=None, dim=2, store_pos_as=None):
     try to minimize edge crossings.
 
     """
-    import numpy as np
-
-    if dim < 2:
-        raise ValueError("cannot handle dimensions < 2")
-
-    G, center = _process_params(G, center, dim)
-
-    paddims = max(0, (dim - 2))
-
-    if len(G) == 0:
-        pos = {}
-    elif len(G) == 1:
-        pos = {nx.utils.arbitrary_element(G): center}
-    else:
-        # Discard the extra angle since it matches 0 radians.
-        theta = np.linspace(0, 1, len(G) + 1)[:-1] * 2 * np.pi
-        theta = theta.astype(np.float32)
-        pos = np.column_stack(
-            [np.cos(theta), np.sin(theta), np.zeros((len(G), paddims))]
-        )
-        pos = rescale_layout(pos, scale=scale) + center
-        pos = dict(zip(G, pos))
-
-    if store_pos_as is not None:
-        nx.set_node_attributes(G, pos, store_pos_as)
-
-    return pos
+    pass
 
 
 def shell_layout(
@@ -274,49 +223,7 @@ def shell_layout(
     try to minimize edge crossings.
 
     """
-    import numpy as np
-
-    if dim != 2:
-        raise ValueError("can only handle 2 dimensions")
-
-    G, center = _process_params(G, center, dim)
-
-    if len(G) == 0:
-        return {}
-    if len(G) == 1:
-        return {nx.utils.arbitrary_element(G): center}
-
-    if nlist is None:
-        # draw the whole graph in one shell
-        nlist = [list(G)]
-
-    radius_bump = scale / len(nlist)
-
-    if len(nlist[0]) == 1:
-        # single node at center
-        radius = 0.0
-    else:
-        # else start at r=1
-        radius = radius_bump
-
-    if rotate is None:
-        rotate = np.pi / len(nlist)
-    first_theta = rotate
-    npos = {}
-    for nodes in nlist:
-        # Discard the last angle (endpoint=False) since 2*pi matches 0 radians
-        theta = (
-            np.linspace(0, 2 * np.pi, len(nodes), endpoint=False, dtype=np.float32)
-            + first_theta
-        )
-        pos = radius * np.column_stack([np.cos(theta), np.sin(theta)]) + center
-        npos.update(zip(nodes, pos))
-        radius += radius_bump
-        first_theta += rotate
-
-    if store_pos_as is not None:
-        nx.set_node_attributes(G, npos, store_pos_as)
-    return npos
+    pass
 
 
 def bipartite_layout(
@@ -404,48 +311,7 @@ def bipartite_layout(
     try to minimize edge crossings.
 
     """
-
-    import numpy as np
-
-    if align not in ("vertical", "horizontal"):
-        msg = "align must be either vertical or horizontal."
-        raise ValueError(msg)
-
-    G, center = _process_params(G, center=center, dim=2)
-    if len(G) == 0:
-        return {}
-
-    height = 1
-    width = aspect_ratio * height
-    offset = (width / 2, height / 2)
-
-    if nodes is None:
-        top, bottom = nx.bipartite.sets(G)
-        nodes = list(G)
-    else:
-        top = set(nodes)
-        bottom = set(G) - top
-        # Preserves backward-compatible node ordering in returned pos dict
-        nodes = list(top) + list(bottom)
-
-    left_xs = np.repeat(0, len(top))
-    right_xs = np.repeat(width, len(bottom))
-    left_ys = np.linspace(0, height, len(top))
-    right_ys = np.linspace(0, height, len(bottom))
-
-    top_pos = np.column_stack([left_xs, left_ys]) - offset
-    bottom_pos = np.column_stack([right_xs, right_ys]) - offset
-
-    pos = np.concatenate([top_pos, bottom_pos])
-    pos = rescale_layout(pos, scale=scale) + center
-    if align == "horizontal":
-        pos = pos[:, ::-1]  # swap x and y coords
-    pos = dict(zip(nodes, pos))
-
-    if store_pos_as is not None:
-        nx.set_node_attributes(G, pos, store_pos_as)
-
-    return pos
+    pass
 
 
 @np_random_state("seed")
@@ -584,75 +450,7 @@ def spring_layout(
            arXiv preprint arXiv:2412.20317 (2024).
            https://arxiv.org/abs/2412.20317
     """
-    import numpy as np
-
-    if method not in ("auto", "force", "energy"):
-        raise ValueError("the method must be either auto, force, or energy.")
-    if method == "auto":
-        method = "force" if len(G) < 500 else "energy"
-
-    G, center = _process_params(G, center, dim)
-
-    if fixed is not None:
-        if pos is None:
-            raise ValueError("nodes are fixed without positions given")
-        for node in fixed:
-            if node not in pos:
-                raise ValueError("nodes are fixed without positions given")
-        nfixed = {node: i for i, node in enumerate(G)}
-        fixed = np.asarray(
-            [nfixed[node] for node in fixed if node in nfixed], dtype=int
-        )
-
-    if pos is not None:
-        # Determine size of existing domain to adjust initial positions
-        dom_size = max(coord for pos_tup in pos.values() for coord in pos_tup)
-        if dom_size == 0:
-            dom_size = 1
-        pos_arr = seed.rand(len(G), dim) * dom_size + center
-
-        for i, n in enumerate(G):
-            if n in pos:
-                pos_arr[i] = np.asarray(pos[n])
-    else:
-        pos_arr = None
-        dom_size = 1
-
-    if len(G) == 0:
-        return {}
-    if len(G) == 1:
-        pos = {nx.utils.arbitrary_element(G.nodes()): center}
-        if store_pos_as is not None:
-            nx.set_node_attributes(G, pos, store_pos_as)
-        return pos
-
-    # Sparse matrix
-    if len(G) >= 500 or method == "energy":
-        A = nx.to_scipy_sparse_array(G, weight=weight, dtype="f")
-        if k is None and fixed is not None:
-            # We must adjust k by domain size for layouts not near 1x1
-            nnodes, _ = A.shape
-            k = dom_size / np.sqrt(nnodes)
-        pos = _sparse_fruchterman_reingold(
-            A, k, pos_arr, fixed, iterations, threshold, dim, seed, method, gravity
-        )
-    else:
-        A = nx.to_numpy_array(G, weight=weight)
-        if k is None and fixed is not None:
-            # We must adjust k by domain size for layouts not near 1x1
-            nnodes, _ = A.shape
-            k = dom_size / np.sqrt(nnodes)
-        pos = _fruchterman_reingold(
-            A, k, pos_arr, fixed, iterations, threshold, dim, seed
-        )
-    if fixed is None and scale is not None:
-        pos = rescale_layout(pos, scale=scale) + center
-    pos = dict(zip(G, pos))
-
-    if store_pos_as is not None:
-        nx.set_node_attributes(G, pos, store_pos_as)
-
-    return pos
+    pass
 
 
 fruchterman_reingold_layout = spring_layout
@@ -664,62 +462,7 @@ def _fruchterman_reingold(
 ):
     # Position nodes in adjacency matrix A using Fruchterman-Reingold
     # Entry point for NetworkX graph is fruchterman_reingold_layout()
-    import numpy as np
-
-    try:
-        nnodes, _ = A.shape
-    except AttributeError as err:
-        msg = "fruchterman_reingold() takes an adjacency matrix as input"
-        raise nx.NetworkXError(msg) from err
-
-    if pos is None:
-        # random initial positions
-        pos = np.asarray(seed.rand(nnodes, dim), dtype=A.dtype)
-    else:
-        # make sure positions are of same type as matrix
-        pos = pos.astype(A.dtype)
-
-    # optimal distance between nodes
-    if k is None:
-        k = np.sqrt(1.0 / nnodes)
-    # the initial "temperature"  is about .1 of domain area (=1x1)
-    # this is the largest step allowed in the dynamics.
-    # We need to calculate this in case our fixed positions force our domain
-    # to be much bigger than 1x1
-    t = max(max(pos.T[0]) - min(pos.T[0]), max(pos.T[1]) - min(pos.T[1])) * 0.1
-    # simple cooling scheme.
-    # linearly step down by dt on each iteration so last iteration is size dt.
-    dt = t / (iterations + 1)
-    delta = np.zeros((pos.shape[0], pos.shape[0], pos.shape[1]), dtype=A.dtype)
-    # the inscrutable (but fast) version
-    # this is still O(V^2)
-    # could use multilevel methods to speed this up significantly
-    for iteration in range(iterations):
-        # matrix of difference between points
-        delta = pos[:, np.newaxis, :] - pos[np.newaxis, :, :]
-        # distance between points
-        distance = np.linalg.norm(delta, axis=-1)
-        # enforce minimum distance of 0.01
-        np.clip(distance, 0.01, None, out=distance)
-        # displacement "force"
-        displacement = np.einsum(
-            "ijk,ij->ik", delta, (k * k / distance**2 - A * distance / k)
-        )
-        # update positions
-        length = np.linalg.norm(displacement, axis=-1)
-        # Threshold the minimum length prior to position scaling
-        # See gh-8113 for detailed discussion of the threshold
-        length = np.clip(length, a_min=0.01, a_max=None)
-        delta_pos = np.einsum("ij,i->ij", displacement, t / length)
-        if fixed is not None:
-            # don't change positions of fixed nodes
-            delta_pos[fixed] = 0.0
-        pos += delta_pos
-        # cool temperature
-        t -= dt
-        if (np.linalg.norm(delta_pos) / nnodes) < threshold:
-            break
-    return pos
+    pass
 
 
 @np_random_state(7)
@@ -738,79 +481,7 @@ def _sparse_fruchterman_reingold(
     # Position nodes in adjacency matrix A using Fruchterman-Reingold
     # Entry point for NetworkX graph is fruchterman_reingold_layout()
     # Sparse version
-    import numpy as np
-    import scipy as sp
-
-    try:
-        nnodes, _ = A.shape
-    except AttributeError as err:
-        msg = "fruchterman_reingold() takes an adjacency matrix as input"
-        raise nx.NetworkXError(msg) from err
-
-    if pos is None:
-        # random initial positions
-        pos = np.asarray(seed.rand(nnodes, dim), dtype=A.dtype)
-    else:
-        # make sure positions are of same type as matrix
-        pos = pos.astype(A.dtype)
-
-    # no fixed nodes
-    if fixed is None:
-        fixed = []
-
-    # optimal distance between nodes
-    if k is None:
-        k = np.sqrt(1.0 / nnodes)
-
-    if method == "energy":
-        return _energy_fruchterman_reingold(
-            A, nnodes, k, pos, fixed, iterations, threshold, dim, gravity
-        )
-
-    # make sure we have a LIst of Lists representation
-    try:
-        A = A.tolil()
-    except AttributeError:
-        A = (sp.sparse.coo_array(A)).tolil()
-
-    # the initial "temperature"  is about .1 of domain area (=1x1)
-    # this is the largest step allowed in the dynamics.
-    t = max(max(pos.T[0]) - min(pos.T[0]), max(pos.T[1]) - min(pos.T[1])) * 0.1
-    # simple cooling scheme.
-    # linearly step down by dt on each iteration so last iteration is size dt.
-    dt = t / (iterations + 1)
-
-    displacement = np.zeros((dim, nnodes))
-    for iteration in range(iterations):
-        displacement *= 0
-        # loop over rows
-        for i in range(A.shape[0]):
-            if i in fixed:
-                continue
-            # difference between this row's node position and all others
-            delta = (pos[i] - pos).T
-            # distance between points
-            distance = np.sqrt((delta**2).sum(axis=0))
-            # enforce minimum distance of 0.01
-            distance = np.clip(distance, a_min=0.01, a_max=None)
-            # the adjacency matrix row
-            Ai = A.getrowview(i).toarray()  # TODO: revisit w/ sparse 1D container
-            # displacement "force"
-            displacement[:, i] += (
-                delta * (k * k / distance**2 - Ai * distance / k)
-            ).sum(axis=1)
-        # update positions
-        length = np.sqrt((displacement**2).sum(axis=0))
-        # Threshold the minimum length prior to position scaling
-        # See gh-8113 for detailed discussion of the threshold
-        length = np.clip(length, a_min=0.01, a_max=None)
-        delta_pos = (displacement * t / length).T
-        pos += delta_pos
-        # cool temperature
-        t -= dt
-        if (np.linalg.norm(delta_pos) / nnodes) < threshold:
-            break
-    return pos
+    pass
 
 
 def _energy_fruchterman_reingold(
@@ -818,65 +489,7 @@ def _energy_fruchterman_reingold(
 ):
     # Entry point for NetworkX graph is fruchterman_reingold_layout()
     # energy-based version
-    import numpy as np
-    import scipy as sp
-
-    if gravity <= 0:
-        raise ValueError(f"the gravity must be positive.")
-
-    # Zero iterations, return initial positions
-    if iterations == 0:
-        return pos.copy()
-
-    # make sure we have a Compressed Sparse Row format
-    try:
-        A = A.tocsr()
-    except AttributeError:
-        A = sp.sparse.csr_array(A)
-
-    # Take absolute values of edge weights and symmetrize it
-    A = np.abs(A)
-    A = (A + A.T) / 2
-
-    n_components, labels = sp.sparse.csgraph.connected_components(A, directed=False)
-    bincount = np.bincount(labels)
-    batchsize = 500
-
-    def _cost_FR(x):
-        pos = x.reshape((nnodes, dim))
-        grad = np.zeros((nnodes, dim))
-        cost = 0.0
-        for l in range(0, nnodes, batchsize):
-            r = min(l + batchsize, nnodes)
-            # difference between selected node positions and all others
-            delta = pos[l:r, np.newaxis, :] - pos[np.newaxis, :, :]
-            # distance between points with a minimum distance of 1e-5
-            distance2 = np.sum(delta * delta, axis=2)
-            distance2 = np.maximum(distance2, 1e-10)
-            distance = np.sqrt(distance2)
-            # temporary variable for calculation
-            Ad = A[l:r] * distance
-            # attractive forces and repulsive forces
-            grad[l:r] = 2 * np.einsum("ij,ijk->ik", Ad / k - k**2 / distance2, delta)
-            # integrated attractive forces
-            cost += np.sum(Ad * distance2) / (3 * k)
-            # integrated repulsive forces
-            cost -= k**2 * np.sum(np.log(distance))
-        # gravitational force from the centroids of connected components to (0.5, ..., 0.5)^T
-        centers = np.zeros((n_components, dim))
-        np.add.at(centers, labels, pos)
-        delta0 = centers / bincount[:, np.newaxis] - 0.5
-        grad += gravity * delta0[labels]
-        cost += gravity * 0.5 * np.sum(bincount * np.linalg.norm(delta0, axis=1) ** 2)
-        # fix positions of fixed nodes
-        grad[fixed] = 0.0
-        return cost, grad.ravel()
-
-    # Optimization of the energy function by L-BFGS algorithm
-    options = {"maxiter": iterations, "gtol": threshold}
-    return sp.optimize.minimize(
-        _cost_FR, pos.ravel(), method="L-BFGS-B", jac=True, options=options
-    ).x.reshape((nnodes, dim))
+    pass
 
 
 def kamada_kawai_layout(
@@ -942,43 +555,7 @@ def kamada_kawai_layout(
      2: array([-0.33544334, -0.32910684]),
      3: array([-0.99365787, -1.        ])}
     """
-    import numpy as np
-
-    G, center = _process_params(G, center, dim)
-    nNodes = len(G)
-    if nNodes == 0:
-        return {}
-
-    if dist is None:
-        dist = dict(nx.shortest_path_length(G, weight=weight))
-    dist_mtx = 1e6 * np.ones((nNodes, nNodes))
-    for row, nr in enumerate(G):
-        if nr not in dist:
-            continue
-        rdist = dist[nr]
-        for col, nc in enumerate(G):
-            if nc not in rdist:
-                continue
-            dist_mtx[row][col] = rdist[nc]
-
-    if pos is None:
-        if dim >= 3:
-            pos = random_layout(G, dim=dim)
-        elif dim == 2:
-            pos = circular_layout(G, dim=dim)
-        else:
-            pos = dict(zip(G, np.linspace(0, 1, len(G))))
-    pos_arr = np.array([pos[n] for n in G])
-
-    pos = _kamada_kawai_solve(dist_mtx, pos_arr, dim)
-
-    pos = rescale_layout(pos, scale=scale) + center
-    pos = dict(zip(G, pos))
-
-    if store_pos_as is not None:
-        nx.set_node_attributes(G, pos, store_pos_as)
-
-    return pos
+    pass
 
 
 def _kamada_kawai_solve(dist_mtx, pos_arr, dim):
@@ -986,46 +563,12 @@ def _kamada_kawai_solve(dist_mtx, pos_arr, dim):
     # using the supplied matrix of preferred inter-node distances,
     # and starting locations.
 
-    import numpy as np
-    import scipy as sp
-
-    meanwt = 1e-3
-    costargs = (np, 1 / (dist_mtx + np.eye(dist_mtx.shape[0]) * 1e-3), meanwt, dim)
-
-    optresult = sp.optimize.minimize(
-        _kamada_kawai_costfn,
-        pos_arr.ravel(),
-        method="L-BFGS-B",
-        args=costargs,
-        jac=True,
-    )
-
-    return optresult.x.reshape((-1, dim))
+    pass
 
 
 def _kamada_kawai_costfn(pos_vec, np, invdist, meanweight, dim):
     # Cost-function and gradient for Kamada-Kawai layout algorithm
-    nNodes = invdist.shape[0]
-    pos_arr = pos_vec.reshape((nNodes, dim))
-
-    delta = pos_arr[:, np.newaxis, :] - pos_arr[np.newaxis, :, :]
-    nodesep = np.linalg.norm(delta, axis=-1)
-    direction = np.einsum("ijk,ij->ijk", delta, 1 / (nodesep + np.eye(nNodes) * 1e-3))
-
-    offset = nodesep * invdist - 1.0
-    offset[np.diag_indices(nNodes)] = 0
-
-    cost = 0.5 * np.sum(offset**2)
-    grad = np.einsum("ij,ij,ijk->ik", invdist, offset, direction) - np.einsum(
-        "ij,ij,ijk->jk", invdist, offset, direction
-    )
-
-    # Additional parabolic term to encourage mean position to be near origin:
-    sumpos = np.sum(pos_arr, axis=0)
-    cost += 0.5 * meanweight * np.sum(sumpos**2)
-    grad += meanweight * sumpos
-
-    return (cost, grad.ravel())
+    pass
 
 
 def spectral_layout(G, weight="weight", scale=1, center=None, dim=2, store_pos_as=None):
@@ -1086,90 +629,20 @@ def spectral_layout(G, weight="weight", scale=1, center=None, dim=2, store_pos_a
     For larger graphs (>500 nodes) this will use the SciPy sparse
     eigenvalue solver (ARPACK).
     """
-    # handle some special cases that break the eigensolvers
-    import numpy as np
-
-    G, center = _process_params(G, center, dim)
-
-    if len(G) <= 2:
-        if len(G) == 0:
-            pos = np.array([])
-        elif len(G) == 1:
-            pos = np.array([center])
-        else:
-            pos = np.array([np.zeros(dim), np.array(center) * 2.0])
-        return dict(zip(G, pos))
-    try:
-        # Sparse matrix
-        if len(G) < 500:  # dense solver is faster for small graphs
-            raise ValueError
-        A = nx.to_scipy_sparse_array(G, weight=weight, dtype="d")
-        # Symmetrize directed graphs
-        if G.is_directed():
-            A = A + np.transpose(A)
-        pos = _sparse_spectral(A, dim)
-    except (ImportError, ValueError):
-        # Dense matrix
-        A = nx.to_numpy_array(G, weight=weight)
-        # Symmetrize directed graphs
-        if G.is_directed():
-            A += A.T
-        pos = _spectral(A, dim)
-
-    pos = rescale_layout(pos, scale=scale) + center
-    pos = dict(zip(G, pos))
-
-    if store_pos_as is not None:
-        nx.set_node_attributes(G, pos, store_pos_as)
-
-    return pos
+    pass
 
 
 def _spectral(A, dim=2):
     # Input adjacency matrix A
     # Uses dense eigenvalue solver from numpy
-    import numpy as np
-
-    try:
-        nnodes, _ = A.shape
-    except AttributeError as err:
-        msg = "spectral() takes an adjacency matrix as input"
-        raise nx.NetworkXError(msg) from err
-
-    # form Laplacian matrix where D is diagonal of degrees
-    D = np.identity(nnodes, dtype=A.dtype) * np.sum(A, axis=1)
-    L = D - A
-
-    eigenvalues, eigenvectors = np.linalg.eig(L)
-    # sort and keep smallest nonzero
-    index = np.argsort(eigenvalues)[1 : dim + 1]  # 0 index is zero eigenvalue
-    return np.real(eigenvectors[:, index])
+    pass
 
 
 def _sparse_spectral(A, dim=2):
     # Input adjacency matrix A
     # Uses sparse eigenvalue solver from scipy
     # Could use multilevel methods here, see Koren "On spectral graph drawing"
-    import numpy as np
-    import scipy as sp
-
-    try:
-        nnodes, _ = A.shape
-    except AttributeError as err:
-        msg = "sparse_spectral() takes an adjacency matrix as input"
-        raise nx.NetworkXError(msg) from err
-
-    # form Laplacian matrix
-    D = sp.sparse.dia_array((A.sum(axis=1), 0), shape=(nnodes, nnodes)).tocsr()
-    L = D - A
-
-    k = dim + 1
-    # number of Lanczos vectors for ARPACK solver.What is the right scaling?
-    ncv = max(2 * k + 1, int(np.sqrt(nnodes)))
-    # return smallest k eigenvalues and eigenvectors
-    eigenvalues, eigenvectors = sp.sparse.linalg.eigsh(L, k, which="SM", ncv=ncv)
-    index = np.argsort(eigenvalues)[1:k]  # 0 index is zero eigenvalue
-    return np.real(eigenvectors[:, index])
+    pass
 
 
 def planar_layout(G, scale=1, center=None, dim=2, store_pos_as=None):
@@ -1218,31 +691,7 @@ def planar_layout(G, scale=1, center=None, dim=2, store_pos_as=None):
      2: array([0.11111111, 0.55555556]),
      3: array([-0.33333333,  0.11111111])}
     """
-    import numpy as np
-
-    if dim != 2:
-        raise ValueError("can only handle 2 dimensions")
-
-    G, center = _process_params(G, center, dim)
-
-    if len(G) == 0:
-        return {}
-
-    if isinstance(G, nx.PlanarEmbedding):
-        embedding = G
-    else:
-        is_planar, embedding = nx.check_planarity(G)
-        if not is_planar:
-            raise nx.NetworkXException("G is not planar.")
-    pos = nx.combinatorial_embedding_to_pos(embedding)
-    node_list = list(embedding)
-    pos = np.vstack([pos[x] for x in node_list])
-    pos = pos.astype(np.float64)
-    pos = rescale_layout(pos, scale=scale) + center
-    pos = dict(zip(node_list, pos))
-    if store_pos_as is not None:
-        nx.set_node_attributes(G, pos, store_pos_as)
-    return pos
+    pass
 
 
 def spiral_layout(
@@ -1315,45 +764,7 @@ def spiral_layout(
     This algorithm currently only works in two dimensions.
 
     """
-    import numpy as np
-
-    if dim != 2:
-        raise ValueError("can only handle 2 dimensions")
-
-    G, center = _process_params(G, center, dim)
-
-    if len(G) == 0:
-        return {}
-    if len(G) == 1:
-        pos = {nx.utils.arbitrary_element(G): center}
-        if store_pos_as is not None:
-            nx.set_node_attributes(G, pos, store_pos_as)
-        return pos
-
-    pos = []
-    if equidistant:
-        chord = 1
-        step = 0.5
-        theta = resolution
-        theta += chord / (step * theta)
-        for _ in range(len(G)):
-            r = step * theta
-            theta += chord / r
-            pos.append([np.cos(theta) * r, np.sin(theta) * r])
-
-    else:
-        dist = np.arange(len(G), dtype=float)
-        angle = resolution * dist
-        pos = np.transpose(dist * np.array([np.cos(angle), np.sin(angle)]))
-
-    pos = rescale_layout(np.array(pos), scale=scale) + center
-
-    pos = dict(zip(G, pos))
-
-    if store_pos_as is not None:
-        nx.set_node_attributes(G, pos, store_pos_as)
-
-    return pos
+    pass
 
 
 def multipartite_layout(
@@ -1412,60 +823,7 @@ def multipartite_layout(
     have subset_key data, they will be placed in the corresponding layers.
 
     """
-    import numpy as np
-
-    if align not in ("vertical", "horizontal"):
-        msg = "align must be either vertical or horizontal."
-        raise ValueError(msg)
-
-    G, center = _process_params(G, center=center, dim=2)
-    if len(G) == 0:
-        return {}
-
-    try:
-        # check if subset_key is dict-like
-        if len(G) != sum(len(nodes) for nodes in subset_key.values()):
-            raise nx.NetworkXError(
-                "all nodes must be in one subset of `subset_key` dict"
-            )
-    except AttributeError:
-        # subset_key is not a dict, hence a string
-        node_to_subset = nx.get_node_attributes(G, subset_key)
-        if len(node_to_subset) != len(G):
-            raise nx.NetworkXError(
-                f"all nodes need a subset_key attribute: {subset_key}"
-            )
-        subset_key = nx.utils.groups(node_to_subset)
-
-    # Sort by layer, if possible
-    try:
-        layers = dict(sorted(subset_key.items()))
-    except TypeError:
-        layers = subset_key
-
-    pos = None
-    nodes = []
-    width = len(layers)
-    for i, layer in enumerate(layers.values()):
-        height = len(layer)
-        xs = np.repeat(i, height)
-        ys = np.arange(0, height, dtype=float)
-        offset = ((width - 1) / 2, (height - 1) / 2)
-        layer_pos = np.column_stack([xs, ys]) - offset
-        if pos is None:
-            pos = layer_pos
-        else:
-            pos = np.concatenate([pos, layer_pos])
-        nodes.extend(layer)
-    pos = rescale_layout(pos, scale=scale) + center
-    if align == "horizontal":
-        pos = pos[:, ::-1]  # swap x and y coords
-    pos = dict(zip(nodes, pos))
-
-    if store_pos_as is not None:
-        nx.set_node_attributes(G, pos, store_pos_as)
-
-    return pos
+    pass
 
 
 @np_random_state("seed")
@@ -1541,66 +899,7 @@ def arf_layout(
             pp. 1537-1549.
             https://doi.org/10.1142/S0129183107011558 https://arxiv.org/abs/0704.1748
     """
-    import warnings
-
-    import numpy as np
-
-    if a <= 1:
-        msg = "The parameter a should be larger than 1"
-        raise ValueError(msg)
-
-    pos_tmp = nx.random_layout(G, seed=seed)
-    if pos is None:
-        pos = pos_tmp
-    else:
-        for node in G.nodes():
-            if node not in pos:
-                pos[node] = pos_tmp[node].copy()
-
-    # Initialize spring constant matrix
-    N = len(G)
-    # No nodes no computation
-    if N == 0:
-        return pos
-
-    # init force of springs
-    K = np.ones((N, N)) - np.eye(N)
-    node_order = {node: i for i, node in enumerate(G)}
-    for x, y in G.edges():
-        if x != y:
-            idx, jdx = (node_order[i] for i in (x, y))
-            K[idx, jdx] = a
-
-    # vectorize values
-    p = np.asarray(list(pos.values()))
-
-    # equation 10 in [1]
-    rho = scaling * np.sqrt(N)
-
-    # looping variables
-    error = etol + 1
-    n_iter = 0
-    while error > etol and n_iter < max_iter:
-        diff = p[:, np.newaxis] - p[np.newaxis]
-        A = np.linalg.norm(diff, axis=-1)[..., np.newaxis]
-        # attraction_force - repulsions force
-        # suppress nans due to division; caused by diagonal set to zero.
-        # Does not affect the computation due to nansum
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            change = K[..., np.newaxis] * diff - rho / A * diff
-        change = np.nansum(change, axis=0)
-        p += change * dt
-
-        error = np.linalg.norm(change, axis=-1).sum()
-        n_iter += 1
-
-    pos = dict(zip(G.nodes(), p))
-
-    if store_pos_as is not None:
-        nx.set_node_attributes(G, pos, store_pos_as)
-
-    return pos
+    pass
 
 
 @np_random_state("seed")
@@ -1691,196 +990,7 @@ def forceatlas2_layout(
            visualization designed for the Gephi software. PloS one, 9(6), e98679.
            https://doi.org/10.1371/journal.pone.0098679
     """
-    import numpy as np
-
-    if len(G) == 0:
-        return {}
-    # parse optional pos positions
-    if pos is None:
-        pos = nx.random_layout(G, dim=dim, seed=seed)
-        pos_arr = np.array(list(pos.values()))
-    elif len(pos) == len(G):
-        pos_arr = np.array([pos[node] for node in G])
-    else:
-        # set random node pos within the initial pos values
-        pos_init = np.array(list(pos.values()))
-        max_pos = pos_init.max(axis=0)
-        min_pos = pos_init.min(axis=0)
-        dim = max_pos.size
-        pos_arr = min_pos + seed.rand(len(G), dim) * (max_pos - min_pos)
-        for idx, node in enumerate(G):
-            if node in pos:
-                pos_arr[idx] = pos[node].copy()
-
-    mass = np.zeros(len(G))
-    size = np.zeros(len(G))
-
-    # Only adjust for size when the users specifies size other than default (1)
-    adjust_sizes = False
-    if node_size is None:
-        node_size = {}
-    else:
-        adjust_sizes = True
-
-    if node_mass is None:
-        node_mass = {}
-
-    for idx, node in enumerate(G):
-        mass[idx] = node_mass.get(node, G.degree(node) + 1)
-        size[idx] = node_size.get(node, 1)
-
-    n = len(G)
-    gravities = np.zeros((n, dim))
-    attraction = np.zeros((n, dim))
-    repulsion = np.zeros((n, dim))
-    A = nx.to_numpy_array(G, weight=weight)
-
-    def estimate_factor(n, swing, traction, speed, speed_efficiency, jitter_tolerance):
-        """Computes the scaling factor for the force in the ForceAtlas2 layout algorithm.
-
-        This   helper  function   adjusts   the  speed   and
-        efficiency  of the  layout generation  based on  the
-        current state of  the system, such as  the number of
-        nodes, current swing, and traction forces.
-
-        Parameters
-        ----------
-        n : int
-            Number of nodes in the graph.
-        swing : float
-            The current swing, representing the oscillation of the nodes.
-        traction : float
-            The current traction force, representing the attraction between nodes.
-        speed : float
-            The current speed of the layout generation.
-        speed_efficiency : float
-            The efficiency of the current speed, influencing how fast the layout converges.
-        jitter_tolerance : float
-            The tolerance for jitter, affecting how much speed adjustment is allowed.
-
-        Returns
-        -------
-        tuple
-            A tuple containing the updated speed and speed efficiency.
-
-        Notes
-        -----
-        This function is a part of the ForceAtlas2 layout algorithm and is used to dynamically adjust the
-        layout parameters to achieve an optimal and stable visualization.
-
-        """
-        import numpy as np
-
-        # estimate jitter
-        opt_jitter = 0.05 * np.sqrt(n)
-        min_jitter = np.sqrt(opt_jitter)
-        max_jitter = 10
-        min_speed_efficiency = 0.05
-
-        other = min(max_jitter, opt_jitter * traction / n**2)
-        jitter = jitter_tolerance * max(min_jitter, other)
-
-        if swing / traction > 2.0:
-            if speed_efficiency > min_speed_efficiency:
-                speed_efficiency *= 0.5
-            jitter = max(jitter, jitter_tolerance)
-        if swing == 0:
-            target_speed = np.inf
-        else:
-            target_speed = jitter * speed_efficiency * traction / swing
-
-        if swing > jitter * traction:
-            if speed_efficiency > min_speed_efficiency:
-                speed_efficiency *= 0.7
-        elif speed < 1000:
-            speed_efficiency *= 1.3
-
-        max_rise = 0.5
-        speed = speed + min(target_speed - speed, max_rise * speed)
-        return speed, speed_efficiency
-
-    speed = 1
-    speed_efficiency = 1
-    swing = 1
-    traction = 1
-    for _ in range(max_iter):
-        # compute pairwise difference
-        diff = pos_arr[:, None] - pos_arr[None]
-        # compute pairwise distance
-        distance = np.linalg.norm(diff, axis=-1)
-
-        # linear attraction
-        if linlog:
-            attraction = -np.log(1 + distance) / distance
-            np.fill_diagonal(attraction, 0)
-            attraction = np.einsum("ij, ij -> ij", attraction, A)
-            attraction = np.einsum("ijk, ij -> ik", diff, attraction)
-
-        else:
-            attraction = -np.einsum("ijk, ij -> ik", diff, A)
-
-        if distributed_action:
-            attraction /= mass[:, None]
-
-        # repulsion
-        tmp = mass[:, None] @ mass[None]
-        if adjust_sizes:
-            distance += -size[:, None] - size[None]
-
-        d2 = distance**2
-        # remove self-interaction
-        np.fill_diagonal(tmp, 0)
-        np.fill_diagonal(d2, 1)
-        factor = (tmp / d2) * scaling_ratio
-        repulsion = np.einsum("ijk, ij -> ik", diff, factor)
-
-        # gravity
-        pos_centered = pos_arr - np.mean(pos_arr, axis=0)
-        if strong_gravity:
-            gravities = -gravity * mass[:, None] * pos_centered
-        else:
-            # hide warnings for divide by zero. Then change nan to 0
-            with np.errstate(divide="ignore", invalid="ignore"):
-                unit_vec = pos_centered / np.linalg.norm(pos_centered, axis=-1)[:, None]
-            unit_vec = np.nan_to_num(unit_vec, nan=0)
-            gravities = -gravity * mass[:, None] * unit_vec
-
-        # total forces
-        update = attraction + repulsion + gravities
-
-        # compute total swing and traction
-        swing += (mass * np.linalg.norm(pos_arr - update, axis=-1)).sum()
-        traction += (0.5 * mass * np.linalg.norm(pos_arr + update, axis=-1)).sum()
-
-        speed, speed_efficiency = estimate_factor(
-            n,
-            swing,
-            traction,
-            speed,
-            speed_efficiency,
-            jitter_tolerance,
-        )
-
-        # update pos
-        if adjust_sizes:
-            df = np.linalg.norm(update, axis=-1)
-            swinging = mass * df
-            factor = 0.1 * speed / (1 + np.sqrt(speed * swinging))
-            factor = np.minimum(factor * df, 10.0 * np.ones(df.shape)) / df
-        else:
-            swinging = mass * np.linalg.norm(update, axis=-1)
-            factor = speed / (1 + np.sqrt(speed * swinging))
-
-        factored_update = update * factor[:, None]
-        pos_arr += factored_update
-        if abs(factored_update).sum() < 1e-10:
-            break
-
-    pos = dict(zip(G, pos_arr))
-    if store_pos_as is not None:
-        nx.set_node_attributes(G, pos, store_pos_as)
-
-    return pos
+    pass
 
 
 def rescale_layout(pos, scale=1):
@@ -1917,15 +1027,7 @@ def rescale_layout(pos, scale=1):
     --------
     rescale_layout_dict
     """
-    import numpy as np
-
-    # Find max length over all dimensions
-    pos -= pos.mean(axis=0)
-    lim = np.abs(pos).max()  # max coordinate for all axes
-    # rescale to (-scale, scale) in all directions, preserves aspect
-    if lim > 0:
-        pos *= scale / lim
-    return pos
+    pass
 
 
 def rescale_layout_dict(pos, scale=1):
@@ -1957,13 +1059,7 @@ def rescale_layout_dict(pos, scale=1):
     --------
     rescale_layout
     """
-    import numpy as np
-
-    if not pos:  # empty_graph
-        return {}
-    pos_v = np.array(list(pos.values()))
-    pos_v = rescale_layout(pos_v, scale=scale)
-    return dict(zip(pos, pos_v))
+    pass
 
 
 def bfs_layout(G, start, *, align="vertical", scale=1, center=None, store_pos_as=None):
@@ -2018,23 +1114,4 @@ def bfs_layout(G, start, *, align="vertical", scale=1, center=None, store_pos_as
     try to minimize edge crossings.
 
     """
-    G, center = _process_params(G, center, 2)
-
-    # Compute layers with BFS
-    layers = dict(enumerate(nx.bfs_layers(G, start)))
-
-    if len(G) != sum(len(nodes) for nodes in layers.values()):
-        raise nx.NetworkXError(
-            "bfs_layout didn't include all nodes. Perhaps use input graph:\n"
-            "        G.subgraph(nx.node_connected_component(G, start))"
-        )
-
-    # Compute node positions with multipartite_layout
-    pos = multipartite_layout(
-        G, subset_key=layers, align=align, scale=scale, center=center
-    )
-
-    if store_pos_as is not None:
-        nx.set_node_attributes(G, pos, store_pos_as)
-
-    return pos
+    pass

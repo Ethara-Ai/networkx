@@ -183,27 +183,7 @@ def local_node_connectivity(
         http://www.informatik.uni-augsburg.de/thi/personen/kammer/Graph_Connectivity.pdf
 
     """
-    if flow_func is None:
-        flow_func = default_flow_func
-
-    if auxiliary is None:
-        H = build_auxiliary_node_connectivity(G)
-    else:
-        H = auxiliary
-
-    mapping = H.graph.get("mapping", None)
-    if mapping is None:
-        raise nx.NetworkXError("Invalid auxiliary digraph.")
-
-    kwargs = {"flow_func": flow_func, "residual": residual}
-
-    if flow_func is not preflow_push:
-        kwargs["cutoff"] = cutoff
-
-    if flow_func is shortest_augmenting_path:
-        kwargs["two_phase"] = True
-
-    return nx.maximum_flow_value(H, f"{mapping[s]}B", f"{mapping[t]}A", **kwargs)
+    pass
 
 
 @nx._dispatchable
@@ -297,54 +277,7 @@ def node_connectivity(G, s=None, t=None, flow_func=None):
         http://www.cse.msu.edu/~cse835/Papers/Graph_connectivity_revised.pdf
 
     """
-    if (s is not None and t is None) or (s is None and t is not None):
-        raise nx.NetworkXError("Both source and target must be specified.")
-
-    # Local node connectivity
-    if s is not None and t is not None:
-        if s not in G:
-            raise nx.NetworkXError(f"node {s} not in graph")
-        if t not in G:
-            raise nx.NetworkXError(f"node {t} not in graph")
-        return local_node_connectivity(G, s, t, flow_func=flow_func)
-
-    # Global node connectivity
-    if G.is_directed():
-        if not nx.is_weakly_connected(G):
-            return 0
-        iter_func = itertools.permutations
-        # It is necessary to consider both predecessors
-        # and successors for directed graphs
-
-        def neighbors(v):
-            return itertools.chain.from_iterable([G.predecessors(v), G.successors(v)])
-
-    else:
-        if not nx.is_connected(G):
-            return 0
-        iter_func = itertools.combinations
-        neighbors = G.neighbors
-
-    # Reuse the auxiliary digraph and the residual network
-    H = build_auxiliary_node_connectivity(G)
-    R = build_residual_network(H, "capacity")
-    kwargs = {"flow_func": flow_func, "auxiliary": H, "residual": R}
-
-    # Pick a node with minimum degree
-    # Node connectivity is bounded by degree.
-    v, K = min(G.degree(), key=itemgetter(1))
-    # compute local node connectivity with all its non-neighbors nodes
-    for w in set(G) - set(neighbors(v)) - {v}:
-        kwargs["cutoff"] = K
-        K = min(K, local_node_connectivity(G, v, w, **kwargs))
-    # Also for non adjacent pairs of neighbors of v
-    for x, y in iter_func(neighbors(v), 2):
-        if y in G[x]:
-            continue
-        kwargs["cutoff"] = K
-        K = min(K, local_node_connectivity(G, x, y, **kwargs))
-
-    return K
+    pass
 
 
 @nx._dispatchable
@@ -396,24 +329,7 @@ def average_node_connectivity(G, flow_func=None):
             http://www.sciencedirect.com/science/article/pii/S0012365X01001807
 
     """
-    if G.is_directed():
-        iter_func = itertools.permutations
-    else:
-        iter_func = itertools.combinations
-
-    # Reuse the auxiliary digraph and the residual network
-    H = build_auxiliary_node_connectivity(G)
-    R = build_residual_network(H, "capacity")
-    kwargs = {"flow_func": flow_func, "auxiliary": H, "residual": R}
-
-    num, den = 0, 0
-    for u, v in iter_func(G, 2):
-        num += local_node_connectivity(G, u, v, **kwargs)
-        den += 1
-
-    if den == 0:  # Null Graph
-        return 0
-    return num / den
+    pass
 
 
 @nx._dispatchable
@@ -456,32 +372,7 @@ def all_pairs_node_connectivity(G, nbunch=None, flow_func=None):
     :meth:`shortest_augmenting_path`
 
     """
-    if nbunch is None:
-        nbunch = G
-    else:
-        nbunch = set(nbunch)
-
-    directed = G.is_directed()
-    if directed:
-        iter_func = itertools.permutations
-    else:
-        iter_func = itertools.combinations
-
-    all_pairs = {n: {} for n in nbunch}
-
-    # Reuse auxiliary digraph and residual network
-    H = build_auxiliary_node_connectivity(G)
-    mapping = H.graph["mapping"]
-    R = build_residual_network(H, "capacity")
-    kwargs = {"flow_func": flow_func, "auxiliary": H, "residual": R}
-
-    for u, v in iter_func(nbunch, 2):
-        K = local_node_connectivity(G, u, v, **kwargs)
-        all_pairs[u][v] = K
-        if not directed:
-            all_pairs[v][u] = K
-
-    return all_pairs
+    pass
 
 
 @nx._dispatchable(graphs={"G": 0, "auxiliary?": 4})
@@ -624,23 +515,7 @@ def local_edge_connectivity(
         http://www.cse.msu.edu/~cse835/Papers/Graph_connectivity_revised.pdf
 
     """
-    if flow_func is None:
-        flow_func = default_flow_func
-
-    if auxiliary is None:
-        H = build_auxiliary_edge_connectivity(G)
-    else:
-        H = auxiliary
-
-    kwargs = {"flow_func": flow_func, "residual": residual}
-
-    if flow_func is not preflow_push:
-        kwargs["cutoff"] = cutoff
-
-    if flow_func is shortest_augmenting_path:
-        kwargs["two_phase"] = True
-
-    return nx.maximum_flow_value(H, s, t, **kwargs)
+    pass
 
 
 @nx._dispatchable
@@ -744,68 +619,4 @@ def edge_connectivity(G, s=None, t=None, flow_func=None, cutoff=None):
         http://www.cse.msu.edu/~cse835/Papers/Graph_connectivity_revised.pdf
 
     """
-    if (s is not None and t is None) or (s is None and t is not None):
-        raise nx.NetworkXError("Both source and target must be specified.")
-
-    # Local edge connectivity
-    if s is not None and t is not None:
-        if s not in G:
-            raise nx.NetworkXError(f"node {s} not in graph")
-        if t not in G:
-            raise nx.NetworkXError(f"node {t} not in graph")
-        return local_edge_connectivity(G, s, t, flow_func=flow_func, cutoff=cutoff)
-
-    # Global edge connectivity
-    # reuse auxiliary digraph and residual network
-    H = build_auxiliary_edge_connectivity(G)
-    R = build_residual_network(H, "capacity")
-    kwargs = {"flow_func": flow_func, "auxiliary": H, "residual": R}
-
-    if G.is_directed():
-        # Algorithm 8 in [1]
-        if not nx.is_weakly_connected(G):
-            return 0
-
-        # initial value for \lambda is minimum degree
-        L = min(d for n, d in G.degree())
-        nodes = list(G)
-        n = len(nodes)
-
-        if cutoff is not None:
-            L = min(cutoff, L)
-
-        for i in range(n):
-            kwargs["cutoff"] = L
-            try:
-                L = min(L, local_edge_connectivity(G, nodes[i], nodes[i + 1], **kwargs))
-            except IndexError:  # last node!
-                L = min(L, local_edge_connectivity(G, nodes[i], nodes[0], **kwargs))
-        return L
-    else:  # undirected
-        # Algorithm 6 in [1]
-        if not nx.is_connected(G):
-            return 0
-
-        # initial value for \lambda is minimum degree
-        L = min(d for n, d in G.degree())
-
-        if cutoff is not None:
-            L = min(cutoff, L)
-
-        # A dominating set is \lambda-covering
-        # We need a dominating set with at least two nodes
-        for node in G:
-            D = nx.dominating_set(G, start_with=node)
-            v = D.pop()
-            if D:
-                break
-        else:
-            # in complete graphs the dominating sets will always be of one node
-            # thus we return min degree
-            return L
-
-        for w in D:
-            kwargs["cutoff"] = L
-            L = min(L, local_edge_connectivity(G, v, w, **kwargs))
-
-        return L
+    pass

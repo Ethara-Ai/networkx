@@ -14,25 +14,11 @@ __all__ = ["weisfeiler_lehman_graph_hash", "weisfeiler_lehman_subgraph_hashes"]
 
 
 def _hash_label(label, digest_size):
-    return blake2b(label.encode("ascii"), digest_size=digest_size).hexdigest()
+    pass
 
 
 def _init_node_labels(G, edge_attr, node_attr):
-    if node_attr:
-        return {u: str(dd[node_attr]) for u, dd in G.nodes(data=True)}
-    elif edge_attr:
-        return {u: "" for u in G}
-    else:
-        warnings.warn(
-            "The hashes produced for graphs without node or edge attributes "
-            "changed in v3.5 due to a bugfix (see documentation).",
-            UserWarning,
-            stacklevel=2,
-        )
-        if nx.is_directed(G):
-            return {u: str(G.in_degree(u)) + "_" + str(G.out_degree(u)) for u in G}
-        else:
-            return {u: str(deg) for u, deg in G.degree()}
+    pass
 
 
 def _neighborhood_aggregate_undirected(G, node, node_labels, edge_attr=None):
@@ -40,11 +26,7 @@ def _neighborhood_aggregate_undirected(G, node, node_labels, edge_attr=None):
     Compute new labels for given node in an undirected graph by aggregating
     the labels of each node's neighbors.
     """
-    label_list = []
-    for nbr in G.neighbors(node):
-        prefix = "" if edge_attr is None else str(G[node][nbr][edge_attr])
-        label_list.append(prefix + node_labels[nbr])
-    return node_labels[node] + "".join(sorted(label_list))
+    pass
 
 
 def _neighborhood_aggregate_directed(G, node, node_labels, edge_attr=None):
@@ -52,20 +34,7 @@ def _neighborhood_aggregate_directed(G, node, node_labels, edge_attr=None):
     Compute new labels for given node in a directed graph by aggregating
     the labels of each node's neighbors.
     """
-    successor_labels = []
-    for nbr in G.successors(node):
-        prefix = "s_" + "" if edge_attr is None else str(G[node][nbr][edge_attr])
-        successor_labels.append(prefix + node_labels[nbr])
-
-    predecessor_labels = []
-    for nbr in G.predecessors(node):
-        prefix = "p_" + "" if edge_attr is None else str(G[nbr][node][edge_attr])
-        predecessor_labels.append(prefix + node_labels[nbr])
-    return (
-        node_labels[node]
-        + "".join(sorted(successor_labels))
-        + "".join(sorted(predecessor_labels))
-    )
+    pass
 
 
 @nx.utils.not_implemented_for("multigraph")
@@ -180,50 +149,7 @@ def weisfeiler_lehman_graph_hash(
     --------
     weisfeiler_lehman_subgraph_hashes
     """
-
-    if G.is_directed():
-        _neighborhood_aggregate = _neighborhood_aggregate_directed
-        warnings.warn(
-            "The hashes produced for directed graphs changed in version v3.5"
-            " due to a bugfix to track in and out edges separately (see documentation).",
-            UserWarning,
-            stacklevel=2,
-        )
-    else:
-        _neighborhood_aggregate = _neighborhood_aggregate_undirected
-
-    def weisfeiler_lehman_step(G, labels, edge_attr=None):
-        """
-        Apply neighborhood aggregation to each node
-        in the graph.
-        Computes a dictionary with labels for each node.
-        """
-        new_labels = {}
-        for node in G.nodes():
-            label = _neighborhood_aggregate(G, node, labels, edge_attr=edge_attr)
-            new_labels[node] = _hash_label(label, digest_size)
-        return new_labels
-
-    if iterations <= 0:
-        raise ValueError("The WL algorithm requires that `iterations` be positive")
-
-    # set initial node labels
-    node_labels = _init_node_labels(G, edge_attr, node_attr)
-
-    # If the graph has no attributes, initial labels are the nodes' degrees.
-    # This is equivalent to doing the first iterations of WL.
-    if not edge_attr and not node_attr:
-        iterations -= 1
-
-    subgraph_hash_counts = []
-    for _ in range(iterations):
-        node_labels = weisfeiler_lehman_step(G, node_labels, edge_attr=edge_attr)
-        counter = Counter(node_labels.values())
-        # sort the counter, extend total counts
-        subgraph_hash_counts.extend(sorted(counter.items(), key=lambda x: x[0]))
-
-    # hash the final counter
-    return _hash_label(str(tuple(subgraph_hash_counts)), digest_size)
+    pass
 
 
 @nx.utils.not_implemented_for("multigraph")
@@ -379,57 +305,4 @@ def weisfeiler_lehman_subgraph_hashes(
     --------
     weisfeiler_lehman_graph_hash
     """
-
-    if G.is_directed():
-        _neighborhood_aggregate = _neighborhood_aggregate_directed
-        warnings.warn(
-            "The hashes produced for directed graphs changed in v3.5"
-            " due to a bugfix (see documentation).",
-            UserWarning,
-            stacklevel=2,
-        )
-    else:
-        _neighborhood_aggregate = _neighborhood_aggregate_undirected
-
-    def weisfeiler_lehman_step(G, labels, node_subgraph_hashes, edge_attr=None):
-        """
-        Apply neighborhood aggregation to each node
-        in the graph.
-        Computes a dictionary with labels for each node.
-        Appends the new hashed label to the dictionary of subgraph hashes
-        originating from and indexed by each node in G
-        """
-        new_labels = {}
-        for node in G.nodes():
-            label = _neighborhood_aggregate(G, node, labels, edge_attr=edge_attr)
-            hashed_label = _hash_label(label, digest_size)
-            new_labels[node] = hashed_label
-            node_subgraph_hashes[node].append(hashed_label)
-        return new_labels
-
-    if iterations <= 0:
-        raise ValueError("The WL algorithm requires that `iterations` be positive")
-
-    node_labels = _init_node_labels(G, edge_attr, node_attr)
-
-    if include_initial_labels:
-        node_subgraph_hashes = {
-            k: [_hash_label(v, digest_size)] for k, v in node_labels.items()
-        }
-    else:
-        node_subgraph_hashes = defaultdict(list)
-
-    # If the graph has no attributes, initial labels are the nodes' degrees.
-    # This is equivalent to doing the first iterations of WL.
-    if not edge_attr and not node_attr:
-        iterations -= 1
-        for node in G.nodes():
-            hashed_label = _hash_label(node_labels[node], digest_size)
-            node_subgraph_hashes[node].append(hashed_label)
-
-    for _ in range(iterations):
-        node_labels = weisfeiler_lehman_step(
-            G, node_labels, node_subgraph_hashes, edge_attr
-        )
-
-    return dict(node_subgraph_hashes)
+    pass

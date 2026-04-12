@@ -207,85 +207,7 @@ def to_latex_raw(
     to_latex
     write_latex
     """
-    i4 = "\n    "
-    i8 = "\n        "
-
-    # set up position dict
-    # TODO allow pos to be None and use a nice TikZ default
-    if not isinstance(pos, dict):
-        pos = nx.get_node_attributes(G, pos)
-    if not pos:
-        # circular layout with radius 2
-        pos = {n: f"({round(360.0 * i / len(G), 3)}:2)" for i, n in enumerate(G)}
-    for node in G:
-        if node not in pos:
-            raise nx.NetworkXError(f"node {node} has no specified pos {pos}")
-        posnode = pos[node]
-        if not isinstance(posnode, str):
-            try:
-                posx, posy = posnode
-                pos[node] = f"({round(posx, 3)}, {round(posy, 3)})"
-            except (TypeError, ValueError):
-                msg = f"position pos[{node}] is not 2-tuple or a string: {posnode}"
-                raise nx.NetworkXError(msg)
-
-    # set up all the dicts
-    if not isinstance(node_options, dict):
-        node_options = nx.get_node_attributes(G, node_options)
-    if not isinstance(node_label, dict):
-        node_label = nx.get_node_attributes(G, node_label)
-    if not isinstance(edge_options, dict):
-        edge_options = nx.get_edge_attributes(G, edge_options)
-    if not isinstance(edge_label, dict):
-        edge_label = nx.get_edge_attributes(G, edge_label)
-    if not isinstance(edge_label_options, dict):
-        edge_label_options = nx.get_edge_attributes(G, edge_label_options)
-
-    # process default options (add brackets or not)
-    topts = "" if tikz_options == "" else f"[{tikz_options.strip('[]')}]"
-    defn = "" if default_node_options == "" else f"[{default_node_options.strip('[]')}]"
-    linestyle = f"{'->' if G.is_directed() else '-'}"
-    if default_edge_options == "":
-        defe = "[" + linestyle + "]"
-    elif "-" in default_edge_options:
-        defe = default_edge_options
-    else:
-        defe = f"[{linestyle},{default_edge_options.strip('[]')}]"
-
-    # Construct the string line by line
-    result = "  \\begin{tikzpicture}" + topts
-    result += i4 + "  \\draw" + defn
-    # load the nodes
-    for n in G:
-        # node options goes inside square brackets
-        nopts = f"[{node_options[n].strip('[]')}]" if n in node_options else ""
-        # node text goes inside curly brackets {}
-        ntext = f"{{{node_label[n]}}}" if n in node_label else f"{{{n}}}"
-
-        result += i8 + f"{pos[n]} node{nopts} ({n}){ntext}"
-    result += ";\n"
-
-    # load the edges
-    result += "      \\begin{scope}" + defe
-    for edge in G.edges:
-        u, v = edge[:2]
-        e_opts = f"{edge_options[edge]}".strip("[]") if edge in edge_options else ""
-        # add loop options for selfloops if not present
-        if u == v and "loop" not in e_opts:
-            e_opts = "loop," + e_opts
-        e_opts = f"[{e_opts}]" if e_opts != "" else ""
-        # TODO -- handle bending of multiedges
-
-        els = edge_label_options[edge] if edge in edge_label_options else ""
-        # edge label options goes inside square brackets []
-        els = f"[{els.strip('[]')}]"
-        # edge text is drawn using the TikZ node command inside curly brackets {}
-        e_label = f" node{els} {{{edge_label[edge]}}}" if edge in edge_label else ""
-
-        result += i8 + f"\\draw{e_opts} ({u}) to{e_label} ({v});"
-
-    result += "\n      \\end{scope}\n    \\end{tikzpicture}\n"
-    return result
+    pass
 
 
 _DOC_WRAPPER_TIKZ = r"""\documentclass{{report}}
@@ -419,62 +341,7 @@ def to_latex(
     write_latex
     to_latex_raw
     """
-    if hasattr(Gbunch, "adj"):
-        raw = to_latex_raw(
-            Gbunch,
-            pos,
-            tikz_options,
-            default_node_options,
-            node_options,
-            node_label,
-            default_edge_options,
-            edge_options,
-            edge_label,
-            edge_label_options,
-        )
-    else:  # iterator of graphs
-        sbf = subfigure_wrapper
-        size = 1 / n_rows
-
-        N = len(Gbunch)
-        if isinstance(pos, str | dict):
-            pos = [pos] * N
-        if sub_captions is None:
-            sub_captions = [""] * N
-        if sub_labels is None:
-            sub_labels = [""] * N
-        if not (len(Gbunch) == len(pos) == len(sub_captions) == len(sub_labels)):
-            raise nx.NetworkXError(
-                "length of Gbunch, sub_captions and sub_figures must agree"
-            )
-
-        raw = ""
-        for G, pos, subcap, sublbl in zip(Gbunch, pos, sub_captions, sub_labels):
-            subraw = to_latex_raw(
-                G,
-                pos,
-                tikz_options,
-                default_node_options,
-                node_options,
-                node_label,
-                default_edge_options,
-                edge_options,
-                edge_label,
-                edge_label_options,
-            )
-            cap = f"    \\caption{{{subcap}}}" if subcap else ""
-            lbl = f"\\label{{{sublbl}}}" if sublbl else ""
-            raw += sbf.format(size=size, content=subraw, caption=cap, label=lbl)
-            raw += "\n"
-
-    # put raw latex code into a figure environment and optionally into a document
-    raw = raw[:-1]
-    cap = f"\n  \\caption{{{caption}}}" if caption else ""
-    lbl = f"\\label{{{latex_label}}}" if latex_label else ""
-    fig = figure_wrapper.format(content=raw, caption=cap, label=lbl)
-    if as_document:
-        return document_wrapper.format(content=fig)
-    return fig
+    pass
 
 
 @nx.utils.open_file(1, mode="w")
@@ -567,4 +434,4 @@ def write_latex(Gbunch, path, **options):
     ========
     to_latex
     """
-    path.write(to_latex(Gbunch, **options))
+    pass

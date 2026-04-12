@@ -83,15 +83,7 @@ def node_redundancy(G, nodes=None):
        Social Networks 30(1), 31--48.
 
     """
-    if nodes is None:
-        nodes = G
-    if any(len(G[v]) < 2 for v in nodes):
-        raise NetworkXError(
-            "Cannot compute redundancy coefficient for a node"
-            " that has fewer than two neighbors."
-        )
-    # TODO This can be trivially parallelized.
-    return {v: _node_redundancy(G, v) for v in nodes}
+    pass
 
 
 def _node_redundancy(G, v):
@@ -105,8 +97,4 @@ def _node_redundancy(G, v):
     `v` must have at least two neighbors in `G`.
 
     """
-    n = len(G[v])
-    overlap = sum(
-        1 for (u, w) in combinations(G[v], 2) if (set(G[u]) & set(G[w])) - {v}
-    )
-    return (2 * overlap) / (n * (n - 1))
+    pass

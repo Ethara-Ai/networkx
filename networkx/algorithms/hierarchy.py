@@ -48,10 +48,4 @@ def flow_hierarchy(G, weight=None):
        DOI: 10.1002/cplx.20368
        http://web.mit.edu/~cmagee/www/documents/28-DetectingEvolvingPatterns_FlowHierarchy.pdf
     """
-    # corner case: G has no edges
-    if nx.is_empty(G):
-        raise nx.NetworkXError("flow_hierarchy not applicable to empty graphs")
-    if not G.is_directed():
-        raise nx.NetworkXError("G must be a digraph in flow_hierarchy")
-    scc = nx.strongly_connected_components(G)
-    return 1 - sum(G.subgraph(c).size(weight) for c in scc) / G.size(weight)
+    pass

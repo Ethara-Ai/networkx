@@ -81,12 +81,7 @@ def not_implemented_for(*graph_types):
     errmsg = f"not implemented for {' '.join(graph_types)} type"
 
     def _not_implemented_for(g):
-        if (mval is None or mval == g.is_multigraph()) and (
-            dval is None or dval == g.is_directed()
-        ):
-            raise nx.NetworkXNotImplemented(errmsg)
-
-        return g
+        pass
 
     return argmap(_not_implemented_for, 0)
 
@@ -181,18 +176,7 @@ def open_file(path_arg, mode="r"):
         # Now we have the path_arg. There are two types of input to consider:
         #   1) string representing a path that should be opened
         #   2) an already opened file object
-        if isinstance(path, str):
-            ext = splitext(path)[1]
-        elif isinstance(path, Path):
-            # path is a pathlib reference to a filename
-            ext = path.suffix
-            path = str(path)
-        else:
-            # could be None, or a file handle, in which case the algorithm will deal with it
-            return path, lambda: None
-
-        fobj = _dispatch_dict[ext](path, mode=mode)
-        return fobj, lambda: fobj.close()
+        pass
 
     return argmap(_open_file, path_arg, try_finally=True)
 
@@ -244,14 +228,7 @@ def nodes_or_number(which_args):
     """
 
     def _nodes_or_number(n):
-        try:
-            nodes = list(range(n))
-        except TypeError:
-            nodes = tuple(n)
-        else:
-            if n < 0:
-                raise nx.NetworkXError(f"Negative number of nodes not valid: {n}")
-        return (n, nodes)
+        pass
 
     try:
         iter_wa = iter(which_args)
@@ -753,11 +730,7 @@ class argmap:
         [1] https://github.com/networkx/networkx/issues/4732
 
         """
-        real_func = func.__argmap__.compile(func.__wrapped__)
-        func.__code__ = real_func.__code__
-        func.__globals__.update(real_func.__globals__)
-        func.__dict__.update(real_func.__dict__)
-        return func
+        pass
 
     def __call__(self, f):
         """Construct a lazily decorated wrapper of f.
@@ -781,7 +754,7 @@ class argmap:
         """
 
         def func(*args, __wrapper=None, **kwargs):
-            return argmap._lazy_compile(__wrapper)(*args, **kwargs)
+            pass
 
         # standard function-wrapping stuff
         func.__name__ = f.__name__

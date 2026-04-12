@@ -63,35 +63,7 @@ def hnm_harary_graph(n, m, create_using=None):
     .. [2] Harary, F. "The Maximum Connectivity of a Graph."
        Proc. Nat. Acad. Sci. USA 48, 1142-1146, 1962.
     """
-
-    if n < 1:
-        raise nx.NetworkXError("The number of nodes must be >= 1!")
-    if m < n - 1:
-        raise nx.NetworkXError("The number of edges must be >= n - 1 !")
-    if m > n * (n - 1) // 2:
-        raise nx.NetworkXError("The number of edges must be <= n(n-1)/2")
-
-    # Get the floor of average node degree.
-    d = 2 * m // n
-
-    offset = d // 2
-    H = nx.circulant_graph(n, range(1, offset + 1), create_using=create_using)
-
-    half = n // 2
-    if (n % 2 == 0) or (d % 2 == 0):
-        # If d is odd; n must be even.
-        if d % 2 == 1:
-            # Add edges diagonally.
-            H.add_edges_from((i, i + half) for i in range(half))
-
-        r = 2 * m % n
-        # Add remaining edges at offset + 1.
-        H.add_edges_from((i, i + offset + 1) for i in range(r // 2))
-    else:
-        # Add the remaining m - n * offset edges between i and i + half.
-        H.add_edges_from((i, (i + half) % n) for i in range(m - n * offset))
-
-    return H
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -136,27 +108,4 @@ def hkn_harary_graph(k, n, create_using=None):
     .. [2] Harary, F. "The Maximum Connectivity of a Graph."
       Proc. Nat. Acad. Sci. USA 48, 1142-1146, 1962.
     """
-
-    if k < 1:
-        raise nx.NetworkXError("The node connectivity must be >= 1!")
-    if n < k + 1:
-        raise nx.NetworkXError("The number of nodes must be >= k+1 !")
-
-    # In case of connectivity 1, simply return the path graph.
-    if k == 1:
-        return nx.path_graph(n, create_using)
-
-    offset = k // 2
-    H = nx.circulant_graph(n, range(1, offset + 1), create_using=create_using)
-
-    half = n // 2
-    if (k % 2 == 0) or (n % 2 == 0):
-        # If k is odd; n must be even.
-        if k % 2 == 1:
-            # Add edges diagonally.
-            H.add_edges_from((i, i + half) for i in range(half))
-    else:
-        # Add half + 1 edges between i and i + half.
-        H.add_edges_from((i, (i + half) % n) for i in range(half + 1))
-
-    return H
+    pass

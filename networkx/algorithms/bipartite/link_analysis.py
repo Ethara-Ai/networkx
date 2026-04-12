@@ -216,101 +216,10 @@ def birank(
        https://arxiv.org/pdf/1708.04396
 
     """
-    import numpy as np
-    import scipy as sp
-
-    # Initialize the sets of top and bottom nodes
-    top = set(nodes)
-    bottom = set(G) - top
-    top_count = len(top)
-    bottom_count = len(bottom)
-
-    if top_count == 0 or bottom_count == 0:
-        raise nx.NetworkXAlgorithmError(
-            "The BiRank algorithm requires a bipartite graph with at least one"
-            "node in each set."
-        )
-
-    # Clean the personalization dictionaries
-    top_personalization = _clean_personalization_dict(top_personalization)
-    bottom_personalization = _clean_personalization_dict(bottom_personalization)
-
-    # Set default values for alpha and beta if not provided
-    if alpha is None:
-        alpha = 0.8 if top_personalization else 1
-    if beta is None:
-        beta = 0.8 if bottom_personalization else 1
-
-    if alpha < 0 or alpha > 1:
-        raise nx.NetworkXAlgorithmError("alpha must be in the interval [0, 1]")
-    if beta < 0 or beta > 1:
-        raise nx.NetworkXAlgorithmError("beta must be in the interval [0, 1]")
-
-    # Initialize query vectors
-    p0 = np.array([top_personalization.get(n, 0) for n in top], dtype=float)
-    u0 = np.array([bottom_personalization.get(n, 0) for n in bottom], dtype=float)
-
-    # Construct degree normalized biadjacency matrix `S` and its transpose
-    W = nx.bipartite.biadjacency_matrix(G, bottom, top, weight=weight, dtype=float)
-    p_degrees = W.sum(axis=0, dtype=float)
-    # Handle case where the node is disconnected - avoids warning
-    p_degrees[p_degrees == 0] = 1.0
-    D_p = sp.sparse.dia_array(
-        ([1.0 / np.sqrt(p_degrees)], [0]),
-        shape=(top_count, top_count),
-        dtype=float,
-    )
-    u_degrees = W.sum(axis=1, dtype=float)
-    u_degrees[u_degrees == 0] = 1.0
-    D_u = sp.sparse.dia_array(
-        ([1.0 / np.sqrt(u_degrees)], [0]),
-        shape=(bottom_count, bottom_count),
-        dtype=float,
-    )
-    S = D_u.tocsr() @ W @ D_p.tocsr()
-    S_T = S.T
-
-    # Initialize birank vectors for iteration
-    p = np.ones(top_count, dtype=float) / top_count
-    u = beta * (S @ p) + (1 - beta) * u0
-
-    # Iterate until convergence
-    for _ in range(max_iter):
-        p_last = p
-        u_last = u
-        p = alpha * (S_T @ u) + (1 - alpha) * p0
-        u = beta * (S @ p) + (1 - beta) * u0
-
-        # Continue iterating if the error (absolute if less than 1, relative otherwise)
-        # is above the tolerance threshold for either p or u
-        err_u = np.absolute((u_last - u) / np.maximum(1.0, u_last)).sum()
-        if err_u >= len(u) * tol:
-            continue
-        err_p = np.absolute((p_last - p) / np.maximum(1.0, p_last)).sum()
-        if err_p >= len(p) * tol:
-            continue
-
-        # Handle edge case where if both alpha and beta are 1, scale is
-        # indeterminate, so normalization is required to return consistent results
-        if alpha == 1 and beta == 1:
-            p = p / np.linalg.norm(p, 1)
-            u = u / np.linalg.norm(u, 1)
-
-        # If both error thresholds pass, return a single dictionary mapping
-        # nodes to their scores
-        return dict(
-            zip(itertools.chain(top, bottom), map(float, itertools.chain(p, u)))
-        )
-
-    # If we reach this point, we have not converged
-    raise nx.PowerIterationFailedConvergence(max_iter)
+    pass
 
 
 def _clean_personalization_dict(personalization):
     """Filter out zero values from the personalization dictionary,
     handle case where None is passed, ensure values are non-negative."""
-    if personalization is None:
-        return {}
-    if any(value < 0 for value in personalization.values()):
-        raise nx.NetworkXAlgorithmError("Personalization values must be non-negative.")
-    return {node: value for node, value in personalization.items() if value != 0}
+    pass

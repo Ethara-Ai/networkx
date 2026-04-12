@@ -58,14 +58,4 @@ def average_clustering(G, trials=1000, seed=None):
        https://doi.org/10.5445/IR/1000001239
 
     """
-    n = len(G)
-    triangles = 0
-    nodes = list(G)
-    for i in [int(seed.random() * n) for i in range(trials)]:
-        nbrs = list(G[nodes[i]])
-        if len(nbrs) < 2:
-            continue
-        u, v = seed.sample(nbrs, 2)
-        if u in G[v]:
-            triangles += 1
-    return triangles / trials
+    pass

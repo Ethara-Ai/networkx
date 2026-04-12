@@ -51,11 +51,7 @@ def efficiency(G, u, v):
            <https://doi.org/10.1103/PhysRevLett.87.198701>
 
     """
-    try:
-        eff = 1 / nx.shortest_path_length(G, u, v)
-    except nx.NetworkXNoPath:
-        eff = 0
-    return eff
+    pass
 
 
 @not_implemented_for("directed")
@@ -100,23 +96,7 @@ def global_efficiency(G):
            <https://doi.org/10.1103/PhysRevLett.87.198701>
 
     """
-    n = len(G)
-    denom = n * (n - 1)
-    if denom != 0:
-        lengths = nx.all_pairs_shortest_path_length(G)
-        g_eff = 0
-        for source, targets in lengths:
-            for target, distance in targets.items():
-                if distance > 0:
-                    g_eff += 1 / distance
-        g_eff /= denom
-        # g_eff = sum(1 / d for s, tgts in lengths
-        #                   for t, d in tgts.items() if d > 0) / denom
-    else:
-        g_eff = 0
-    # TODO This can be made more efficient by computing all pairs shortest
-    # path lengths in parallel.
-    return g_eff
+    pass
 
 
 @not_implemented_for("directed")
@@ -162,5 +142,4 @@ def local_efficiency(G):
            <https://doi.org/10.1103/PhysRevLett.87.198701>
 
     """
-    efficiency_list = (global_efficiency(G.subgraph(G[v])) for v in G)
-    return sum(efficiency_list) / len(G)
+    pass

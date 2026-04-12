@@ -132,22 +132,7 @@ def kneser_graph(n, k):
     >>> nx.is_isomorphic(G, nx.petersen_graph())
     True
     """
-    if n <= 0:
-        raise nx.NetworkXError("n should be greater than zero")
-    if k <= 0 or k > n:
-        raise nx.NetworkXError("k should be greater than zero and smaller than n")
-
-    G = nx.Graph()
-    # Create all k-subsets of [0, 1, ..., n-1]
-    subsets = list(itertools.combinations(range(n), k))
-
-    if 2 * k > n:
-        G.add_nodes_from(subsets)
-
-    universe = set(range(n))
-    comb = itertools.combinations  # only to make it all fit on one line
-    G.add_edges_from((s, t) for s in subsets for t in comb(universe - set(s), k))
-    return G
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -392,12 +377,7 @@ def circular_ladder_graph(n, create_using=None):
         If `create_using` is a directed graph.
 
     """
-    if n < 2:
-        raise ValueError("n must be at least 2 for circular_ladder_graph")
-    G = ladder_graph(n, create_using)
-    G.add_edge(0, n - 1)
-    G.add_edge(n, 2 * n - 1)
-    return G
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -467,10 +447,7 @@ def circulant_graph(n, offsets, create_using=None):
     True
 
     """
-    G = empty_graph(n, create_using)
-    G.add_edges_from((i, (i - j) % n) for i in range(n) for j in offsets)
-    G.add_edges_from((i, (i + j) % n) for i in range(n) for j in offsets)
-    return G
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -559,26 +536,7 @@ def dorogovtsev_goltsev_mendes_graph(n, create_using=None):
         From MathWorld--A Wolfram Web Resource.
         https://mathworld.wolfram.com/Dorogovtsev-Goltsev-MendesGraph.html
     """
-    if n < 0:
-        raise nx.NetworkXError("n must be greater than or equal to 0")
-
-    G = empty_graph(0, create_using)
-    if G.is_directed():
-        raise nx.NetworkXError("directed graph not supported")
-    if G.is_multigraph():
-        raise nx.NetworkXError("multigraph not supported")
-
-    G.add_edge(0, 1)
-    new_node = 2  # next node to be added
-    for _ in range(n):  # iterate over number of generations.
-        new_edges = []
-        for u, v in G.edges():
-            new_edges.append((u, new_node))
-            new_edges.append((v, new_node))
-            new_node += 1
-
-        G.add_edges_from(new_edges)
-    return G
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -694,13 +652,7 @@ def ladder_graph(n, create_using=None):
         >>> nx.draw(nx.ladder_graph(5))
 
     """
-    G = empty_graph(2 * n, create_using)
-    if G.is_directed():
-        raise nx.NetworkXError("Directed Graph not supported")
-    G.add_edges_from(pairwise(range(n)))
-    G.add_edges_from(pairwise(range(n, 2 * n)))
-    G.add_edges_from((v, v + n) for v in range(n))
-    return G
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -915,26 +867,7 @@ def tadpole_graph(m, n, create_using=None):
     `m` and/or `n` can be a container of nodes instead of an integer.
 
     """
-    m, m_nodes = m
-    M = len(m_nodes)
-    if M < 2:
-        raise nx.NetworkXError(
-            "Invalid description: m should indicate at least 2 nodes"
-        )
-
-    n, n_nodes = n
-    if isinstance(m, numbers.Integral) and isinstance(n, numbers.Integral):
-        n_nodes = list(range(M, M + n))
-
-    # the circle
-    G = cycle_graph(m_nodes, create_using)
-    if G.is_directed():
-        raise nx.NetworkXError("Directed Graph not supported")
-
-    # the stick
-    nx.add_path(G, [m_nodes[-1]] + list(n_nodes))
-
-    return G
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -946,8 +879,7 @@ def trivial_graph(create_using=None):
         >>> nx.draw(nx.trivial_graph(), with_labels=True)
 
     """
-    G = empty_graph(1, create_using)
-    return G
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -979,13 +911,7 @@ def turan_graph(n, r):
     Must satisfy $1 <= r <= n$.
     The graph has $(r-1)(n^2)/(2r)$ edges, rounded down.
     """
-
-    if not 1 <= r <= n:
-        raise nx.NetworkXError("Must satisfy 1 <= r <= n")
-
-    partitions = [n // r] * (r - (n % r)) + [n // r + 1] * (n % r)
-    G = complete_multipartite_graph(*partitions)
-    return G
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -1011,17 +937,7 @@ def wheel_graph(n, create_using=None):
 
     Node labels are the integers 0 to n - 1.
     """
-    _, nodes = n
-    G = empty_graph(nodes, create_using)
-    if G.is_directed():
-        raise nx.NetworkXError("Directed Graph not supported")
-
-    if len(nodes) > 1:
-        hub, *rim = nodes
-        G.add_edges_from((hub, node) for node in rim)
-        if len(rim) > 1:
-            G.add_edges_from(pairwise(rim, cyclic=True))
-    return G
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -1084,34 +1000,4 @@ def complete_multipartite_graph(*subset_sizes):
     --------
     complete_bipartite_graph
     """
-    # The complete multipartite graph is an undirected simple graph.
-    G = Graph()
-
-    if len(subset_sizes) == 0:
-        return G
-
-    # set up subsets of nodes
-    try:
-        extents = pairwise(itertools.accumulate((0,) + subset_sizes))
-        subsets = [range(start, end) for start, end in extents]
-    except TypeError:
-        subsets = subset_sizes
-    else:
-        if any(size < 0 for size in subset_sizes):
-            raise nx.NetworkXError(
-                f"Negative number of nodes not valid: {subset_sizes}"
-            )
-
-    # add nodes with subset attribute
-    # while checking that ints are not mixed with iterables
-    try:
-        for i, subset in enumerate(subsets):
-            G.add_nodes_from(subset, subset=i)
-    except TypeError as err:
-        raise nx.NetworkXError("Arguments must be all ints or all iterables") from err
-
-    # Across subsets, all nodes should be adjacent.
-    # We can use itertools.combinations() because undirected.
-    for subset1, subset2 in itertools.combinations(subsets, 2):
-        G.add_edges_from(itertools.product(subset1, subset2))
-    return G
+    pass

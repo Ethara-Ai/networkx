@@ -13,15 +13,15 @@ __all__ = [
 
 
 def cc_dot(nu, nv):
-    return len(nu & nv) / len(nu | nv)
+    pass
 
 
 def cc_max(nu, nv):
-    return len(nu & nv) / max(len(nu), len(nv))
+    pass
 
 
 def cc_min(nu, nv):
-    return len(nu & nv) / min(len(nu), len(nv))
+    pass
 
 
 modes = {"dot": cc_dot, "min": cc_min, "max": cc_max}
@@ -105,28 +105,7 @@ def latapy_clustering(G, nodes=None, mode="dot"):
        Basic notions for the analysis of large two-mode networks.
        Social Networks 30(1), 31--48.
     """
-    if not nx.algorithms.bipartite.is_bipartite(G):
-        raise nx.NetworkXError("Graph is not bipartite")
-
-    try:
-        cc_func = modes[mode]
-    except KeyError as err:
-        raise nx.NetworkXError(
-            "Mode for bipartite clustering must be: dot, min or max"
-        ) from err
-
-    if nodes is None:
-        nodes = G
-    ccs = {}
-    for v in nodes:
-        cc = 0.0
-        nbrs2 = {u for nbr in G[v] for u in G[nbr]} - {v}
-        for u in nbrs2:
-            cc += cc_func(set(G[u]), set(G[v]))
-        if cc > 0.0:  # len(nbrs2)>0
-            cc /= len(nbrs2)
-        ccs[v] = cc
-    return ccs
+    pass
 
 
 clustering = latapy_clustering
@@ -203,10 +182,7 @@ def average_clustering(G, nodes=None, mode="dot"):
         Basic notions for the analysis of large two-mode networks.
         Social Networks 30(1), 31--48.
     """
-    if nodes is None:
-        nodes = G
-    ccs = latapy_clustering(G, nodes=nodes, mode=mode)
-    return sum(ccs[v] for v in nodes) / len(nodes)
+    pass
 
 
 @nx._dispatchable
@@ -250,40 +226,13 @@ def robins_alexander_clustering(G):
            Computational & Mathematical Organization Theory 10(1), 69–94.
 
     """
-    if G.order() < 4 or G.size() < 3:
-        return 0
-    L_3 = _threepaths(G)
-    if L_3 == 0:
-        return 0
-    C_4 = _four_cycles(G)
-    return (4.0 * C_4) / L_3
+    pass
 
 
 def _four_cycles(G):
     # Also see `square_clustering` which counts squares in a similar way
-    cycles = 0
-    seen = set()
-    G_adj = G._adj
-    for v in G:
-        seen.add(v)
-        v_neighbors = set(G_adj[v])
-        if len(v_neighbors) < 2:
-            # Can't form a square without at least two neighbors
-            continue
-        two_hop_neighbors = set().union(*(G_adj[u] for u in v_neighbors))
-        two_hop_neighbors -= seen
-        for x in two_hop_neighbors:
-            p2 = len(v_neighbors.intersection(G_adj[x]))
-            cycles += p2 * (p2 - 1)
-    return cycles / 4
+    pass
 
 
 def _threepaths(G):
-    paths = 0
-    for v in G:
-        for u in G[v]:
-            for w in set(G[u]) - {v}:
-                paths += len(set(G[w]) - {v, u})
-    # Divide by two because we count each three path twice
-    # one for each possible starting point
-    return paths / 2
+    pass

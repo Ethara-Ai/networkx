@@ -17,15 +17,7 @@ def mutual_weight(G, u, v, weight=None):
     Pre-conditions: `u` and `v` must both be in `G`.
 
     """
-    try:
-        a_uv = G[u][v].get(weight, 1)
-    except KeyError:
-        a_uv = 0
-    try:
-        a_vu = G[v][u].get(weight, 1)
-    except KeyError:
-        a_vu = 0
-    return a_uv + a_vu
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -45,8 +37,7 @@ def normalized_mutual_weight(G, u, v, norm=sum, weight=None):
     attribute used as weight.
 
     """
-    scale = norm(mutual_weight(G, u, w, weight) for w in set(nx.all_neighbors(G, u)))
-    return 0 if scale == 0 else mutual_weight(G, u, v, weight) / scale
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -137,81 +128,7 @@ def effective_size(G, nodes=None, weight=None):
            http://www.analytictech.com/connections/v20(1)/holes.htm
 
     """
-
-    def redundancy(G, u, v, weight=None):
-        nmw = normalized_mutual_weight
-        r = sum(
-            nmw(G, u, w, weight=weight) * nmw(G, v, w, norm=max, weight=weight)
-            for w in set(nx.all_neighbors(G, u))
-        )
-        return 1 - r
-
-    # Check if scipy is available
-    try:
-        # Needed for errstate
-        import numpy as np
-
-        # make sure nx.adjacency_matrix will not raise
-        import scipy as sp
-
-        has_scipy = True
-    except:
-        has_scipy = False
-
-    if nodes is None and has_scipy:
-        # In order to compute constraint of all nodes,
-        # algorithms based on sparse matrices can be much faster
-
-        # Obtain the adjacency matrix
-        P = nx.adjacency_matrix(G, weight=weight)
-
-        # Calculate mutual weights
-        mutual_weights1 = P + P.T
-        mutual_weights2 = mutual_weights1.copy()
-
-        with np.errstate(divide="ignore"):
-            # Mutual_weights1 = Normalize mutual weights by row sums
-            mutual_weights1 /= mutual_weights1.sum(axis=1)[:, np.newaxis]
-
-            # Mutual_weights2 = Normalize mutual weights by row max
-            mutual_weights2 /= mutual_weights2.max(axis=1).toarray()
-
-        # Calculate effective sizes
-        r = 1 - (mutual_weights1 @ mutual_weights2.T).toarray()
-        effective_size = ((mutual_weights1 > 0) * r).sum(axis=1)
-
-        # Special treatment: isolated nodes (ignoring selfloops) marked with "nan"
-        sum_mutual_weights = mutual_weights1.sum(axis=1) - mutual_weights1.diagonal()
-        isolated_nodes = sum_mutual_weights == 0
-        effective_size[isolated_nodes] = float("nan")
-        # Use tolist() to automatically convert numpy scalars -> Python scalars
-        return dict(zip(G, effective_size.tolist()))
-
-    # Results for only requested nodes
-    effective_size = {}
-    if nodes is None:
-        nodes = G
-    # Use Borgatti's simplified formula for unweighted and undirected graphs
-    if not G.is_directed() and weight is None:
-        for v in nodes:
-            # Effective size is not defined for isolated nodes, including nodes
-            # with only self-edges
-            if all(u == v for u in G[v]):
-                effective_size[v] = float("nan")
-                continue
-            E = nx.ego_graph(G, v, center=False, undirected=True)
-            effective_size[v] = len(E) - (2 * E.size()) / len(E)
-    else:
-        for v in nodes:
-            # Effective size is not defined for isolated nodes, including nodes
-            # with only self-edges
-            if all(u == v for u in G[v]):
-                effective_size[v] = float("nan")
-                continue
-            effective_size[v] = sum(
-                redundancy(G, v, u, weight) for u in set(nx.all_neighbors(G, v))
-            )
-    return effective_size
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -261,57 +178,7 @@ def constraint(G, nodes=None, weight=None):
            American Journal of Sociology (110): 349–399.
 
     """
-
-    # Check if scipy is available
-    try:
-        # Needed for errstate
-        import numpy as np
-
-        # make sure nx.adjacency_matrix will not raise
-        import scipy as sp
-
-        has_scipy = True
-    except:
-        has_scipy = False
-
-    if nodes is None and has_scipy:
-        # In order to compute constraint of all nodes,
-        # algorithms based on sparse matrices can be much faster
-
-        # Obtain the adjacency matrix
-        P = nx.adjacency_matrix(G, weight=weight)
-
-        # Calculate mutual weights
-        mutual_weights = P + P.T
-
-        # Normalize mutual weights by row sums
-        sum_mutual_weights = mutual_weights.sum(axis=1)
-        with np.errstate(divide="ignore"):
-            mutual_weights /= sum_mutual_weights[:, np.newaxis]
-
-        # Calculate local constraints and constraints
-        local_constraints = (mutual_weights + mutual_weights @ mutual_weights) ** 2
-        constraints = ((mutual_weights > 0) * local_constraints).sum(axis=1)
-
-        # Special treatment: isolated nodes marked with "nan"
-        isolated_nodes = sum_mutual_weights - 2 * mutual_weights.diagonal() == 0
-        constraints[isolated_nodes] = float("nan")
-        # Use tolist() to automatically convert numpy scalars -> Python scalars
-        return dict(zip(G, constraints.tolist()))
-
-    # Result for only requested nodes
-    constraint = {}
-    if nodes is None:
-        nodes = G
-    for v in nodes:
-        # Constraint is not defined for isolated nodes
-        if len(G[v]) == 0:
-            constraint[v] = float("nan")
-            continue
-        constraint[v] = sum(
-            local_constraint(G, v, n, weight) for n in set(nx.all_neighbors(G, v))
-        )
-    return constraint
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -365,10 +232,4 @@ def local_constraint(G, u, v, weight=None):
            American Journal of Sociology (110): 349–399.
 
     """
-    nmw = normalized_mutual_weight
-    direct = nmw(G, u, v, weight=weight)
-    indirect = sum(
-        nmw(G, u, w, weight=weight) * nmw(G, w, v, weight=weight)
-        for w in set(nx.all_neighbors(G, u))
-    )
-    return (direct + indirect) ** 2
+    pass

@@ -82,14 +82,7 @@ def wiener_index(G, weight=None):
     ----------
     .. [1] `Wikipedia: Wiener Index <https://en.wikipedia.org/wiki/Wiener_index>`_
     """
-    connected = nx.is_strongly_connected(G) if G.is_directed() else nx.is_connected(G)
-    if not connected:
-        return float("inf")
-
-    spl = nx.shortest_path_length(G, weight=weight)
-    total = sum(it.chain.from_iterable(nbrs.values() for node, nbrs in spl))
-    # Need to account for double counting pairs of nodes in undirected graphs.
-    return total if G.is_directed() else total / 2
+    pass
 
 
 @nx.utils.not_implemented_for("directed")
@@ -152,12 +145,7 @@ def schultz_index(G, weight=None):
            J. Chem. Inf. Comput. Sci. 29 (1989), 239–257.
 
     """
-    if not nx.is_connected(G):
-        return float("inf")
-
-    spl = nx.shortest_path_length(G, weight=weight)
-    d = dict(G.degree, weight=weight)
-    return sum(dist * (d[u] + d[v]) for u, info in spl for v, dist in info.items()) / 2
+    pass
 
 
 @nx.utils.not_implemented_for("directed")
@@ -218,12 +206,7 @@ def gutman_index(G, weight=None):
            https://doi.org/10.1021/ci00021a009
 
     """
-    if not nx.is_connected(G):
-        return float("inf")
-
-    spl = nx.shortest_path_length(G, weight=weight)
-    d = dict(G.degree, weight=weight)
-    return sum(dist * d[u] * d[v] for u, vinfo in spl for v, dist in vinfo.items()) / 2
+    pass
 
 
 @nx.utils.not_implemented_for("directed")
@@ -270,9 +253,4 @@ def hyper_wiener_index(G, weight=None):
     >>> nx.hyper_wiener_index(G)
     20.0
     """
-    if not nx.is_connected(G):
-        return float("inf")
-
-    spl = nx.shortest_path_length(G, weight=weight)
-    total = sum(dist + dist**2 for _, lengths in spl for dist in lengths.values())
-    return total / 2
+    pass

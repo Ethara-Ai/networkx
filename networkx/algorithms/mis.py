@@ -97,19 +97,4 @@ def maximal_independent_set(G, nodes=None, seed=None):
         Algorithm for approximating the maximum independent set, i.e. a
         maximal independent set of maximum cardinality.
     """
-    if not nodes:
-        nodes = {seed.choice(list(G))}
-    else:
-        nodes = set(nodes)
-    if not nodes.issubset(G):
-        raise nx.NetworkXUnfeasible(f"{nodes} is not a subset of the nodes of G")
-    neighbors = set.union(*[set(G.adj[v]) for v in nodes])
-    if set.intersection(neighbors, nodes):
-        raise nx.NetworkXUnfeasible(f"{nodes} is not an independent set of G")
-    indep_nodes = set(nodes)
-    available_nodes = set(G.nodes()).difference(neighbors.union(nodes))
-    while available_nodes:
-        node = seed.choice(list(available_nodes))
-        indep_nodes.add(node)
-        available_nodes.difference_update(list(G.adj[node]) + [node])
-    return indep_nodes
+    pass

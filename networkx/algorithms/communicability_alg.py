@@ -67,27 +67,7 @@ def communicability(G):
     >>> G = nx.Graph([(0, 1), (1, 2), (1, 5), (5, 4), (2, 4), (2, 3), (4, 3), (3, 6)])
     >>> c = nx.communicability(G)
     """
-    import numpy as np
-
-    nodelist = list(G)  # ordering of nodes in matrix
-    A = nx.to_numpy_array(G, nodelist)
-    # convert to 0-1 matrix
-    A[A != 0.0] = 1
-    w, vec = np.linalg.eigh(A)
-    expw = np.exp(w)
-    mapping = dict(zip(nodelist, range(len(nodelist))))
-    c = {}
-    # computing communicabilities
-    for u in G:
-        c[u] = {}
-        for v in G:
-            s = 0
-            p = mapping[u]
-            q = mapping[v]
-            for j in range(len(nodelist)):
-                s += vec[:, j][p] * vec[:, j][q] * expw[j]
-            c[u][v] = float(s)
-    return c
+    pass
 
 
 @not_implemented_for("directed")
@@ -146,18 +126,4 @@ def communicability_exp(G):
     >>> G = nx.Graph([(0, 1), (1, 2), (1, 5), (5, 4), (2, 4), (2, 3), (4, 3), (3, 6)])
     >>> c = nx.communicability_exp(G)
     """
-    import scipy as sp
-
-    nodelist = list(G)  # ordering of nodes in matrix
-    A = nx.to_numpy_array(G, nodelist)
-    # convert to 0-1 matrix
-    A[A != 0.0] = 1
-    # communicability matrix
-    expA = sp.linalg.expm(A)
-    mapping = dict(zip(nodelist, range(len(nodelist))))
-    c = {}
-    for u in G:
-        c[u] = {}
-        for v in G:
-            c[u][v] = float(expA[mapping[u], mapping[v]])
-    return c
+    pass

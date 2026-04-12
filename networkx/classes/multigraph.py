@@ -297,7 +297,7 @@ class MultiGraph(Graph):
         If you subclass the base classes, use this to designate
         what directed class to use for `to_directed()` copies.
         """
-        return nx.MultiDiGraph
+        pass
 
     def to_undirected_class(self):
         """Returns the class to use for empty undirected copies.
@@ -305,7 +305,7 @@ class MultiGraph(Graph):
         If you subclass the base classes, use this to designate
         what directed class to use for `to_directed()` copies.
         """
-        return MultiGraph
+        pass
 
     # This __new__ method just does what Python itself does automatically.
     # We include it here as part of the dispatchable/backend interface.
@@ -408,7 +408,7 @@ class MultiGraph(Graph):
 
         For directed graphs, `G.adj` holds outgoing (successor) info.
         """
-        return MultiAdjacencyView(self._adj)
+        pass
 
     def new_edge_key(self, u, v):
         """Returns an unused key for edges between nodes `u` and `v`.
@@ -691,25 +691,7 @@ class MultiGraph(Graph):
         MultiEdgeView([(1, 2, 'second')])
 
         """
-        try:
-            d = self._adj[u][v]
-        except KeyError as err:
-            raise NetworkXError(f"The edge {u}-{v} is not in the graph.") from err
-        # remove the edge with specified data
-        if key is None:
-            d.popitem()
-        else:
-            try:
-                del d[key]
-            except KeyError as err:
-                msg = f"The edge {u}-{v} with key {key} is not in the graph."
-                raise NetworkXError(msg) from err
-        if len(d) == 0:
-            # remove the key entries if last edge
-            del self._adj[u][v]
-            if u != v:  # check for selfloop
-                del self._adj[v][u]
-        nx._clear_cache(self)
+        pass
 
     def remove_edges_from(self, ebunch):
         """Remove all edges specified in ebunch.
@@ -763,12 +745,7 @@ class MultiGraph(Graph):
         MultiEdgeView([(0, 1, 'x'), (0, 1, 'y')])
 
         """
-        for e in ebunch:
-            try:
-                self.remove_edge(*e[:3])
-            except NetworkXError:
-                pass
-        nx._clear_cache(self)
+        pass
 
     def has_edge(self, u, v, key=None):
         """Returns True if the graph has an edge between nodes u and v.
@@ -975,13 +952,7 @@ class MultiGraph(Graph):
         >>> G.get_edge_data(1, 0, 0)  # specific key gives back
         {'weight': 5}
         """
-        try:
-            if key is None:
-                return self._adj[u][v]
-            else:
-                return self._adj[u][v][key]
-        except KeyError:
-            return default
+        pass
 
     @cached_property
     def degree(self):
@@ -1021,7 +992,7 @@ class MultiGraph(Graph):
         {0: 1, 1: 2}
 
         """
-        return MultiDegreeView(self)
+        pass
 
     def is_multigraph(self):
         """Returns True if graph is a multigraph, False otherwise."""
@@ -1167,20 +1138,7 @@ class MultiGraph(Graph):
         >>> list(H.edges)
         [(0, 1, 0)]
         """
-        graph_class = self.to_directed_class()
-        if as_view is True:
-            return nx.graphviews.generic_graph_view(self, graph_class)
-        # deepcopy when not a view
-        G = graph_class()
-        G.graph.update(deepcopy(self.graph))
-        G.add_nodes_from((n, deepcopy(d)) for n, d in self._node.items())
-        G.add_edges_from(
-            (u, v, key, deepcopy(datadict))
-            for u, nbrs in self.adj.items()
-            for v, keydict in nbrs.items()
-            for key, datadict in keydict.items()
-        )
-        return G
+        pass
 
     def to_undirected(self, as_view=False):
         """Returns an undirected copy of the graph.
@@ -1220,20 +1178,7 @@ class MultiGraph(Graph):
         >>> list(G2.edges)
         [(0, 1, 0), (0, 1, 1), (1, 2, 0)]
         """
-        graph_class = self.to_undirected_class()
-        if as_view is True:
-            return nx.graphviews.generic_graph_view(self, graph_class)
-        # deepcopy when not a view
-        G = graph_class()
-        G.graph.update(deepcopy(self.graph))
-        G.add_nodes_from((n, deepcopy(d)) for n, d in self._node.items())
-        G.add_edges_from(
-            (u, v, key, deepcopy(datadict))
-            for u, nbrs in self._adj.items()
-            for v, keydict in nbrs.items()
-            for key, datadict in keydict.items()
-        )
-        return G
+        pass
 
     def number_of_edges(self, u=None, v=None):
         """Returns the number of edges between two nodes.
@@ -1285,10 +1230,4 @@ class MultiGraph(Graph):
             1
 
         """
-        if u is None:
-            return self.size()
-        try:
-            edgedata = self._adj[u][v]
-        except KeyError:
-            return 0  # no such edge
-        return len(edgedata)
+        pass

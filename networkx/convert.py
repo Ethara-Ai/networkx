@@ -70,117 +70,7 @@ def to_networkx_graph(data, create_using=None, multigraph_input=False):
         a multigraph from a multigraph.
 
     """
-    # NX graph
-    if hasattr(data, "adj"):
-        try:
-            result = from_dict_of_dicts(
-                data.adj,
-                create_using=create_using,
-                multigraph_input=data.is_multigraph(),
-            )
-            # data.graph should be dict-like
-            result.graph.update(data.graph)
-            # data.nodes should be dict-like
-            # result.add_node_from(data.nodes.items()) possible but
-            # for custom node_attr_dict_factory which may be hashable
-            # will be unexpected behavior
-            for n, dd in data.nodes.items():
-                result._node[n].update(dd)
-            return result
-        except Exception as err:
-            raise nx.NetworkXError("Input is not a correct NetworkX graph.") from err
-
-    # dict of dicts/lists
-    if isinstance(data, dict):
-        try:
-            return from_dict_of_dicts(
-                data, create_using=create_using, multigraph_input=multigraph_input
-            )
-        except Exception as err1:
-            if multigraph_input is True:
-                raise nx.NetworkXError(
-                    f"converting multigraph_input raised:\n{type(err1)}: {err1}"
-                )
-            try:
-                return from_dict_of_lists(data, create_using=create_using)
-            except Exception as err2:
-                raise TypeError("Input is not known type.") from err2
-
-    # edgelists
-    if isinstance(data, list | tuple | nx.reportviews.EdgeViewABC | Iterator):
-        try:
-            return from_edgelist(data, create_using=create_using)
-        except:
-            pass
-
-    # pygraphviz  agraph
-    if hasattr(data, "is_strict"):
-        try:
-            return nx.nx_agraph.from_agraph(data, create_using=create_using)
-        except Exception as err:
-            raise nx.NetworkXError("Input is not a correct pygraphviz graph.") from err
-
-    # Pandas DataFrame
-    try:
-        import pandas as pd
-
-        if isinstance(data, pd.DataFrame):
-            if data.shape[0] == data.shape[1]:
-                try:
-                    return nx.from_pandas_adjacency(data, create_using=create_using)
-                except Exception as err:
-                    msg = "Input is not a correct Pandas DataFrame adjacency matrix."
-                    raise nx.NetworkXError(msg) from err
-            else:
-                try:
-                    return nx.from_pandas_edgelist(
-                        data, edge_attr=True, create_using=create_using
-                    )
-                except Exception as err:
-                    msg = "Input is not a correct Pandas DataFrame edge-list."
-                    raise nx.NetworkXError(msg) from err
-    except ImportError:
-        pass
-
-    # numpy array
-    try:
-        import numpy as np
-
-        if isinstance(data, np.ndarray):
-            try:
-                return nx.from_numpy_array(data, create_using=create_using)
-            except Exception as err:
-                raise nx.NetworkXError(
-                    f"Failed to interpret array as an adjacency matrix."
-                ) from err
-    except ImportError:
-        pass
-
-    # scipy sparse array - any format
-    try:
-        import scipy as sp
-
-        if hasattr(data, "format"):
-            try:
-                return nx.from_scipy_sparse_array(data, create_using=create_using)
-            except Exception as err:
-                raise nx.NetworkXError(
-                    "Input is not a correct scipy sparse array type."
-                ) from err
-    except ImportError:
-        pass
-
-    # Note: most general check - should remain last in order of execution
-    # Includes containers (e.g. list, set, dict, etc.), generators, and
-    # iterators (e.g. itertools.chain) of edges
-
-    if isinstance(data, Collection | Generator | Iterator):
-        try:
-            return from_edgelist(data, create_using=create_using)
-        except Exception as err:
-            raise nx.NetworkXError("Input is not a valid edge list") from err
-
-    raise nx.NetworkXError("Input is not a known data type for conversion.")
+    pass
 
 
 @nx._dispatchable
@@ -200,13 +90,7 @@ def to_dict_of_lists(G, nodelist=None):
     Completely ignores edge data for MultiGraph and MultiDiGraph.
 
     """
-    if nodelist is None:
-        nodelist = G
-
-    d = {}
-    for n in nodelist:
-        d[n] = [nbr for nbr in G.neighbors(n) if nbr in nodelist]
-    return d
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -348,26 +232,7 @@ def to_dict_of_dicts(G, nodelist=None, edge_data=None):
     >>> d
     {0: {1: 10}, 1: {0: 10}}
     """
-    dod = {}
-    if nodelist is None:
-        if edge_data is None:
-            for u, nbrdict in G.adjacency():
-                dod[u] = nbrdict.copy()
-        else:  # edge_data is not None
-            for u, nbrdict in G.adjacency():
-                dod[u] = dod.fromkeys(nbrdict, edge_data)
-    else:  # nodelist is not None
-        if edge_data is None:
-            for u in nodelist:
-                dod[u] = {}
-                for v, data in ((v, data) for v, data in G[u].items() if v in nodelist):
-                    dod[u][v] = data
-        else:  # nodelist and edge_data are not None
-            for u in nodelist:
-                dod[u] = {}
-                for v in (v for v in G[u] if v in nodelist):
-                    dod[u][v] = edge_data
-    return dod
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -399,62 +264,7 @@ def from_dict_of_dicts(d, create_using=None, multigraph_input=False):
     >>> G = nx.Graph(dod)  # use Graph constructor
 
     """
-    G = nx.empty_graph(0, create_using)
-    G.add_nodes_from(d)
-    # does dict d represent a MultiGraph or MultiDiGraph?
-    if multigraph_input:
-        if G.is_directed():
-            if G.is_multigraph():
-                G.add_edges_from(
-                    (u, v, key, data)
-                    for u, nbrs in d.items()
-                    for v, datadict in nbrs.items()
-                    for key, data in datadict.items()
-                )
-            else:
-                G.add_edges_from(
-                    (u, v, data)
-                    for u, nbrs in d.items()
-                    for v, datadict in nbrs.items()
-                    for key, data in datadict.items()
-                )
-        else:  # Undirected
-            if G.is_multigraph():
-                seen = set()  # don't add both directions of undirected graph
-                for u, nbrs in d.items():
-                    for v, datadict in nbrs.items():
-                        if (u, v) not in seen:
-                            G.add_edges_from(
-                                (u, v, key, data) for key, data in datadict.items()
-                            )
-                            seen.add((v, u))
-            else:
-                seen = set()  # don't add both directions of undirected graph
-                for u, nbrs in d.items():
-                    for v, datadict in nbrs.items():
-                        if (u, v) not in seen:
-                            G.add_edges_from(
-                                (u, v, data) for key, data in datadict.items()
-                            )
-                            seen.add((v, u))
-
-    else:  # not a multigraph to multigraph transfer
-        if G.is_multigraph() and not G.is_directed():
-            # d can have both representations u-v, v-u in dict.  Only add one.
-            # We don't need this check for digraphs since we add both directions,
-            # or for Graph() since it is done implicitly (parallel edges not allowed)
-            seen = set()
-            for u, nbrs in d.items():
-                for v, data in nbrs.items():
-                    if (u, v) not in seen:
-                        G.add_edge(u, v, key=0)
-                        G[u][v][0].update(data)
-                    seen.add((v, u))
-        else:
-            G.add_edges_from(
-                ((u, v, data) for u, nbrs in d.items() for v, data in nbrs.items())
-            )
-    return G
+    pass
 
 
 @nx._dispatchable(preserve_edge_attrs=True)
@@ -470,9 +280,7 @@ def to_edgelist(G, nodelist=None):
        Use only nodes specified in nodelist
 
     """
-    if nodelist is None:
-        return G.edges(data=True)
-    return G.edges(nodelist, data=True)
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -497,6 +305,4 @@ def from_edgelist(edgelist, create_using=None):
     >>> G = nx.Graph(edgelist)  # use Graph constructor
 
     """
-    G = nx.empty_graph(0, create_using)
-    G.add_edges_from(edgelist)
-    return G
+    pass

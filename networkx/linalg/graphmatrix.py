@@ -66,43 +66,7 @@ def incidence_matrix(
     .. [1] Gil Strang, Network applications: A = incidence matrix,
        http://videolectures.net/mit18085f07_strang_lec03/
     """
-    import scipy as sp
-
-    if nodelist is None:
-        nodelist = list(G)
-    if edgelist is None:
-        if G.is_multigraph():
-            edgelist = list(G.edges(keys=True))
-        else:
-            edgelist = list(G.edges())
-    A = sp.sparse.lil_array((len(nodelist), len(edgelist)), dtype=dtype)
-    node_index = {node: i for i, node in enumerate(nodelist)}
-    for ei, e in enumerate(edgelist):
-        (u, v) = e[:2]
-        if u == v:
-            continue  # self loops give zero column
-        try:
-            ui = node_index[u]
-            vi = node_index[v]
-        except KeyError as err:
-            raise nx.NetworkXError(
-                f"node {u} or {v} in edgelist but not in nodelist"
-            ) from err
-        if weight is None:
-            wt = 1
-        else:
-            if G.is_multigraph():
-                ekey = e[2]
-                wt = G[u][v][ekey].get(weight, 1)
-            else:
-                wt = G[u][v].get(weight, 1)
-        if oriented:
-            A[ui, ei] = -wt
-            A[vi, ei] = wt
-        else:
-            A[ui, ei] = wt
-            A[vi, ei] = wt
-    return A.asformat("csc")
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -169,6 +133,4 @@ def adjacency_matrix(G, nodelist=None, dtype=None, weight="weight", *, format="c
     to_dict_of_dicts
     adjacency_spectrum
     """
-    return nx.to_scipy_sparse_array(
-        G, nodelist=nodelist, dtype=dtype, weight=weight, format=format
-    )
+    pass

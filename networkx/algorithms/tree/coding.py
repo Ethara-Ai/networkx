@@ -99,34 +99,7 @@ def to_nested_tuple(T, root, canonical_form=False):
         ((((),),),)
 
     """
-
-    def _make_tuple(T, root, _parent):
-        """Recursively compute the nested tuple representation of the
-        given rooted tree.
-
-        ``_parent`` is the parent node of ``root`` in the supertree in
-        which ``T`` is a subtree, or ``None`` if ``root`` is the root of
-        the supertree. This argument is used to determine which
-        neighbors of ``root`` are children and which is the parent.
-
-        """
-        # Get the neighbors of `root` that are not the parent node. We
-        # are guaranteed that `root` is always in `T` by construction.
-        children = set(T[root]) - {_parent}
-        if len(children) == 0:
-            return ()
-        nested = (_make_tuple(T, v, root) for v in children)
-        if canonical_form:
-            nested = sorted(nested)
-        return tuple(nested)
-
-    # Do some sanity checks on the input.
-    if not nx.is_tree(T):
-        raise nx.NotATree("provided graph is not a tree")
-    if root not in T:
-        raise nx.NodeNotFound(f"Graph {T} contains no node {root}")
-
-    return _make_tuple(T, root, None)
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -179,38 +152,7 @@ def from_nested_tuple(sequence, sensible_relabeling=False):
         True
 
     """
-
-    def _make_tree(sequence):
-        """Recursively creates a tree from the given sequence of nested
-        tuples.
-
-        This function employs the :func:`~networkx.tree.join` function
-        to recursively join subtrees into a larger tree.
-
-        """
-        # The empty sequence represents the empty tree, which is the
-        # (unique) graph with a single node. We mark the single node
-        # with an attribute that indicates that it is the root of the
-        # graph.
-        if len(sequence) == 0:
-            return nx.empty_graph(1)
-        # For a nonempty sequence, get the subtrees for each child
-        # sequence and join all the subtrees at their roots. After
-        # joining the subtrees, the root is node 0.
-        return nx.tree.join_trees([(_make_tree(child), 0) for child in sequence])
-
-    # Make the tree and remove the `is_root` node attribute added by the
-    # helper function.
-    T = _make_tree(sequence)
-    if sensible_relabeling:
-        # Relabel the nodes according to their breadth-first search
-        # order, starting from the root node (that is, the node 0).
-        bfs_nodes = chain([0], (v for u, v in nx.bfs_edges(T, 0)))
-        labels = {v: i for i, v in enumerate(bfs_nodes)}
-        # We would like to use `copy=False`, but `relabel_nodes` doesn't
-        # allow a relabel mapping that can't be topologically sorted.
-        T = nx.relabel_nodes(T, labels)
-    return T
+    pass
 
 
 @not_implemented_for("directed")
@@ -287,32 +229,7 @@ def to_prufer_sequence(T):
     True
 
     """
-    # Perform some sanity checks on the input.
-    n = len(T)
-    if n < 2:
-        msg = "Prüfer sequence undefined for trees with fewer than two nodes"
-        raise nx.NetworkXPointlessConcept(msg)
-    if not nx.is_tree(T):
-        raise nx.NotATree("provided graph is not a tree")
-    if set(T) != set(range(n)):
-        raise KeyError("tree must have node labels {0, ..., n - 1}")
-
-    degree = dict(T.degree())
-
-    def parents(u):
-        return next(v for v in T[u] if degree[v] > 1)
-
-    index = u = next(k for k in range(n) if degree[k] == 1)
-    result = []
-    for i in range(n - 2):
-        v = parents(u)
-        result.append(v)
-        degree[v] -= 1
-        if v < index and degree[v] == 1:
-            u = v
-        else:
-            index = u = next(k for k in range(index + 1, n) if degree[k] == 1)
-    return result
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)

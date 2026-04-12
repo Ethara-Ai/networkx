@@ -58,14 +58,4 @@ def is_semiconnected(G):
     is_connected
     is_biconnected
     """
-    if len(G) == 0:
-        raise nx.NetworkXPointlessConcept(
-            "Connectivity is undefined for the null graph."
-        )
-
-    if not nx.is_weakly_connected(G):
-        return False
-
-    H = nx.condensation(G)
-
-    return all(H.has_edge(u, v) for u, v in pairwise(nx.topological_sort(H)))
+    pass

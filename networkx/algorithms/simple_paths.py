@@ -68,27 +68,7 @@ def is_simple_path(G, nodes):
     False
 
     """
-    # The empty list is not a valid path. Could also return
-    # NetworkXPointlessConcept here.
-    if len(nodes) == 0:
-        return False
-
-    # If the list is a single node, just check that the node is actually
-    # in the graph.
-    if len(nodes) == 1:
-        return nodes[0] in G
-
-    # check that all nodes in the list are in the graph, if at least one
-    # is not in the graph, then this is not a simple path
-    if not all(n in G for n in nodes):
-        return False
-
-    # If the list contains repeated nodes, then it's not a simple path
-    if len(set(nodes)) != len(nodes):
-        return False
-
-    # Test that each adjacent pair of nodes is adjacent.
-    return all(v in G[u] for u, v in pairwise(nodes))
+    pass
 
 
 @nx._dispatchable
@@ -254,8 +234,7 @@ def all_simple_paths(G, source, target, cutoff=None):
     all_shortest_paths, shortest_path, has_path
 
     """
-    for edge_path in all_simple_edge_paths(G, source, target, cutoff):
-        yield [source] + [edge[1] for edge in edge_path]
+    pass
 
 
 @nx._dispatchable
@@ -360,21 +339,7 @@ def all_simple_edge_paths(G, source, target, cutoff=None):
     all_shortest_paths, shortest_path, all_simple_paths
 
     """
-    if source not in G:
-        raise nx.NodeNotFound(f"source node {source} not in graph")
-
-    if target in G:
-        targets = {target}
-    else:
-        try:
-            targets = set(target)
-        except TypeError as err:
-            raise nx.NodeNotFound(f"target node {target} not in graph") from err
-
-    cutoff = cutoff if cutoff is not None else len(G) - 1
-
-    if cutoff >= 0 and targets:
-        yield from _all_simple_edge_paths(G, source, targets, cutoff)
+    pass
 
 
 def _all_simple_edge_paths(G, source, targets, cutoff):
@@ -385,38 +350,7 @@ def _all_simple_edge_paths(G, source, targets, cutoff):
     # We bootstrap the search by adding a dummy iterator to the stack that only yields
     # a dummy edge to source (so that the trivial path has a chance of being included).
 
-    get_edges = (
-        (lambda node: G.edges(node, keys=True))
-        if G.is_multigraph()
-        else (lambda node: G.edges(node))
-    )
-
-    # The current_path is a dictionary that maps nodes in the path to the edge that was
-    # used to enter that node (instead of a list of edges) because we want both a fast
-    # membership test for nodes in the path and the preservation of insertion order.
-    current_path = {None: None}
-    stack = [iter([(None, source)])]
-
-    while stack:
-        # 1. Try to extend the current path.
-        next_edge = next((e for e in stack[-1] if e[1] not in current_path), None)
-        if next_edge is None:
-            # All edges of the last node in the current path have been explored.
-            stack.pop()
-            current_path.popitem()
-            continue
-        previous_node, next_node, *_ = next_edge
-
-        # 2. Check if we've reached a target.
-        if next_node in targets:
-            yield (list(current_path.values()) + [next_edge])[2:]  # remove dummy edge
-
-        # 3. Only expand the search through the next node if it makes sense.
-        if len(current_path) - 1 < cutoff and (
-            targets - current_path.keys() - {next_node}
-        ):
-            current_path[next_node] = next_edge
-            stack.append(iter(get_edges(next_node)))
+    pass
 
 
 @not_implemented_for("multigraph")
@@ -511,63 +445,7 @@ def shortest_simple_paths(G, source, target, weight=None):
        (Jul., 1971), pp. 712-716.
 
     """
-    if source not in G:
-        raise nx.NodeNotFound(f"source node {source} not in graph")
-
-    if target not in G:
-        raise nx.NodeNotFound(f"target node {target} not in graph")
-
-    if weight is None:
-        length_func = len
-        shortest_path_func = _bidirectional_shortest_path
-    else:
-        wt = _weight_function(G, weight)
-
-        def length_func(path):
-            return sum(
-                wt(u, v, G.get_edge_data(u, v)) for (u, v) in zip(path, path[1:])
-            )
-
-        shortest_path_func = _bidirectional_dijkstra
-
-    listA = []
-    listB = PathBuffer()
-    prev_path = None
-    while True:
-        if not prev_path:
-            length, path = shortest_path_func(G, source, target, weight=weight)
-            listB.push(length, path)
-        else:
-            ignore_nodes = set()
-            ignore_edges = set()
-            for i in range(1, len(prev_path)):
-                root = prev_path[:i]
-                root_length = length_func(root)
-                for path in listA:
-                    if path[:i] == root:
-                        ignore_edges.add((path[i - 1], path[i]))
-                try:
-                    length, spur = shortest_path_func(
-                        G,
-                        root[-1],
-                        target,
-                        ignore_nodes=ignore_nodes,
-                        ignore_edges=ignore_edges,
-                        weight=weight,
-                    )
-                    path = root[:-1] + spur
-                    listB.push(root_length + length, path)
-                except nx.NetworkXNoPath:
-                    pass
-                ignore_nodes.add(root[-1])
-
-        if listB:
-            path = listB.pop()
-            yield path
-            listA.append(path)
-            prev_path = path
-        else:
-            break
+    pass
 
 
 class PathBuffer:
@@ -580,10 +458,7 @@ class PathBuffer:
         return len(self.sortedpaths)
 
     def push(self, cost, path):
-        hashable_path = tuple(path)
-        if hashable_path not in self.paths:
-            heappush(self.sortedpaths, (cost, next(self.counter), path))
-            self.paths.add(hashable_path)
+        pass
 
     def pop(self):
         (cost, num, path) = heappop(self.sortedpaths)
@@ -636,23 +511,7 @@ def _bidirectional_shortest_path(
     shortest_path
 
     """
-    # call helper to do the real work
-    results = _bidirectional_pred_succ(G, source, target, ignore_nodes, ignore_edges)
-    pred, succ, w = results
-
-    # build path from pred+w+succ
-    path = []
-    # from w to target
-    while w is not None:
-        path.append(w)
-        w = succ[w]
-    # from source to w
-    w = pred[path[0]]
-    while w is not None:
-        path.insert(0, w)
-        w = pred[w]
-
-    return len(path), path
+    pass
 
 
 def _bidirectional_pred_succ(G, source, target, ignore_nodes=None, ignore_edges=None):
@@ -661,103 +520,7 @@ def _bidirectional_pred_succ(G, source, target, ignore_nodes=None, ignore_edges=
     pred is a dictionary of predecessors from w to the source, and
     succ is a dictionary of successors from w to the target.
     """
-    # does BFS from both source and target and meets in the middle
-    if ignore_nodes and (source in ignore_nodes or target in ignore_nodes):
-        raise nx.NetworkXNoPath(f"No path between {source} and {target}.")
-    if target == source:
-        return ({target: None}, {source: None}, source)
-
-    # handle either directed or undirected
-    if G.is_directed():
-        Gpred = G.predecessors
-        Gsucc = G.successors
-    else:
-        Gpred = G.neighbors
-        Gsucc = G.neighbors
-
-    # support optional nodes filter
-    if ignore_nodes:
-
-        def filter_iter(nodes):
-            def iterate(v):
-                for w in nodes(v):
-                    if w not in ignore_nodes:
-                        yield w
-
-            return iterate
-
-        Gpred = filter_iter(Gpred)
-        Gsucc = filter_iter(Gsucc)
-
-    # support optional edges filter
-    if ignore_edges:
-        if G.is_directed():
-
-            def filter_pred_iter(pred_iter):
-                def iterate(v):
-                    for w in pred_iter(v):
-                        if (w, v) not in ignore_edges:
-                            yield w
-
-                return iterate
-
-            def filter_succ_iter(succ_iter):
-                def iterate(v):
-                    for w in succ_iter(v):
-                        if (v, w) not in ignore_edges:
-                            yield w
-
-                return iterate
-
-            Gpred = filter_pred_iter(Gpred)
-            Gsucc = filter_succ_iter(Gsucc)
-
-        else:
-
-            def filter_iter(nodes):
-                def iterate(v):
-                    for w in nodes(v):
-                        if (v, w) not in ignore_edges and (w, v) not in ignore_edges:
-                            yield w
-
-                return iterate
-
-            Gpred = filter_iter(Gpred)
-            Gsucc = filter_iter(Gsucc)
-
-    # predecessor and successors in search
-    pred = {source: None}
-    succ = {target: None}
-
-    # initialize fringes, start with forward
-    forward_fringe = [source]
-    reverse_fringe = [target]
-
-    while forward_fringe and reverse_fringe:
-        if len(forward_fringe) <= len(reverse_fringe):
-            this_level = forward_fringe
-            forward_fringe = []
-            for v in this_level:
-                for w in Gsucc(v):
-                    if w not in pred:
-                        forward_fringe.append(w)
-                        pred[w] = v
-                    if w in succ:
-                        # found path
-                        return pred, succ, w
-        else:
-            this_level = reverse_fringe
-            reverse_fringe = []
-            for v in this_level:
-                for w in Gpred(v):
-                    if w not in succ:
-                        succ[w] = v
-                        reverse_fringe.append(w)
-                    if w in pred:
-                        # found path
-                        return pred, succ, w
-
-    raise nx.NetworkXNoPath(f"No path between {source} and {target}.")
+    pass
 
 
 def _bidirectional_dijkstra(
@@ -838,129 +601,4 @@ def _bidirectional_dijkstra(
     shortest_path
     shortest_path_length
     """
-    if ignore_nodes and (source in ignore_nodes or target in ignore_nodes):
-        raise nx.NetworkXNoPath(f"No path between {source} and {target}.")
-    if source == target:
-        if source not in G:
-            raise nx.NodeNotFound(f"Node {source} not in graph")
-        return (0, [source])
-
-    # handle either directed or undirected
-    if G.is_directed():
-        Gpred = G.predecessors
-        Gsucc = G.successors
-    else:
-        Gpred = G.neighbors
-        Gsucc = G.neighbors
-
-    # support optional nodes filter
-    if ignore_nodes:
-
-        def filter_iter(nodes):
-            def iterate(v):
-                for w in nodes(v):
-                    if w not in ignore_nodes:
-                        yield w
-
-            return iterate
-
-        Gpred = filter_iter(Gpred)
-        Gsucc = filter_iter(Gsucc)
-
-    # support optional edges filter
-    if ignore_edges:
-        if G.is_directed():
-
-            def filter_pred_iter(pred_iter):
-                def iterate(v):
-                    for w in pred_iter(v):
-                        if (w, v) not in ignore_edges:
-                            yield w
-
-                return iterate
-
-            def filter_succ_iter(succ_iter):
-                def iterate(v):
-                    for w in succ_iter(v):
-                        if (v, w) not in ignore_edges:
-                            yield w
-
-                return iterate
-
-            Gpred = filter_pred_iter(Gpred)
-            Gsucc = filter_succ_iter(Gsucc)
-
-        else:
-
-            def filter_iter(nodes):
-                def iterate(v):
-                    for w in nodes(v):
-                        if (v, w) not in ignore_edges and (w, v) not in ignore_edges:
-                            yield w
-
-                return iterate
-
-            Gpred = filter_iter(Gpred)
-            Gsucc = filter_iter(Gsucc)
-
-    wt = _weight_function(G, weight)
-    # Init:   Forward             Backward
-    dists = [{}, {}]  # dictionary of final distances
-    paths = [{source: [source]}, {target: [target]}]  # dictionary of paths
-    fringe = [[], []]  # heap of (distance, node) tuples for
-    # extracting next node to expand
-    seen = [{source: 0}, {target: 0}]  # dictionary of distances to
-    # nodes seen
-    c = count()
-    # initialize fringe heap
-    heappush(fringe[0], (0, next(c), source))
-    heappush(fringe[1], (0, next(c), target))
-    # neighs for extracting correct neighbor information
-    neighs = [Gsucc, Gpred]
-    # variables to hold shortest discovered path
-    # finaldist = 1e30000
-    finalpath = []
-    dir = 1
-    while fringe[0] and fringe[1]:
-        # choose direction
-        # dir == 0 is forward direction and dir == 1 is back
-        dir = 1 - dir
-        # extract closest to expand
-        (dist, _, v) = heappop(fringe[dir])
-        if v in dists[dir]:
-            # Shortest path to v has already been found
-            continue
-        # update distance
-        dists[dir][v] = dist  # equal to seen[dir][v]
-        if v in dists[1 - dir]:
-            # if we have scanned v in both directions we are done
-            # we have now discovered the shortest path
-            return (finaldist, finalpath)
-
-        for w in neighs[dir](v):
-            if dir == 0:  # forward
-                minweight = wt(v, w, G.get_edge_data(v, w))
-            else:  # back, must remember to change v,w->w,v
-                minweight = wt(w, v, G.get_edge_data(w, v))
-            if minweight is None:
-                continue
-            vwLength = dists[dir][v] + minweight
-
-            if w in dists[dir]:
-                if vwLength < dists[dir][w]:
-                    raise ValueError("Contradictory paths found: negative weights?")
-            elif w not in seen[dir] or vwLength < seen[dir][w]:
-                # relaxing
-                seen[dir][w] = vwLength
-                heappush(fringe[dir], (vwLength, next(c), w))
-                paths[dir][w] = paths[dir][v] + [w]
-                if w in seen[0] and w in seen[1]:
-                    # see if this path is better than the already
-                    # discovered shortest path
-                    totaldist = seen[0][w] + seen[1][w]
-                    if finalpath == [] or finaldist > totaldist:
-                        finaldist = totaldist
-                        revpath = paths[1][w][:]
-                        revpath.reverse()
-                        finalpath = paths[0][w] + revpath[1:]
-    raise nx.NetworkXNoPath(f"No path between {source} and {target}.")
+    pass

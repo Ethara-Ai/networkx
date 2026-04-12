@@ -37,17 +37,4 @@ def ramsey_R2(G):
     NetworkXNotImplemented
         If the graph is directed or is a multigraph.
     """
-    if not G:
-        return set(), set()
-
-    node = arbitrary_element(G)
-    nbrs = (nbr for nbr in nx.all_neighbors(G, node) if nbr != node)
-    nnbrs = nx.non_neighbors(G, node)
-    c_1, i_1 = ramsey_R2(G.subgraph(nbrs).copy())
-    c_2, i_2 = ramsey_R2(G.subgraph(nnbrs).copy())
-
-    c_1.add(node)
-    i_2.add(node)
-    # Choose the larger of the two cliques and the larger of the two
-    # independent sets, according to cardinality.
-    return max(c_1, c_2, key=len), max(i_1, i_2, key=len)
+    pass

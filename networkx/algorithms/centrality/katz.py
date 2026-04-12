@@ -146,52 +146,7 @@ def katz_centrality(
        Psychometrika 18(1):39–43, 1953
        https://link.springer.com/content/pdf/10.1007/BF02289026.pdf
     """
-    if len(G) == 0:
-        return {}
-
-    nnodes = G.number_of_nodes()
-
-    if nstart is None:
-        # choose starting vector with entries of 0
-        x = {n: 0 for n in G}
-    else:
-        x = nstart
-
-    try:
-        b = dict.fromkeys(G, float(beta))
-    except (TypeError, ValueError, AttributeError) as err:
-        b = beta
-        if set(beta) != set(G):
-            raise nx.NetworkXError(
-                "beta dictionary must have a value for every node"
-            ) from err
-
-    # make up to max_iter iterations
-    for _ in range(max_iter):
-        xlast = x
-        x = dict.fromkeys(xlast, 0)
-        # do the multiplication y^T = Alpha * x^T A + Beta
-        for n in x:
-            for nbr in G[n]:
-                x[nbr] += xlast[n] * G[n][nbr].get(weight, 1)
-        for n in x:
-            x[n] = alpha * x[n] + b[n]
-
-        # check convergence
-        error = sum(abs(x[n] - xlast[n]) for n in x)
-        if error < nnodes * tol:
-            if normalized:
-                # normalize vector
-                try:
-                    s = 1.0 / math.hypot(*x.values())
-                except ZeroDivisionError:
-                    s = 1.0
-            else:
-                s = 1
-            for n in x:
-                x[n] *= s
-            return x
-    raise nx.PowerIterationFailedConvergence(max_iter)
+    pass
 
 
 @not_implemented_for("multigraph")
@@ -306,26 +261,4 @@ def katz_centrality_numpy(G, alpha=0.1, beta=1.0, normalized=True, weight=None):
        Psychometrika 18(1):39–43, 1953
        https://link.springer.com/content/pdf/10.1007/BF02289026.pdf
     """
-    import numpy as np
-
-    if len(G) == 0:
-        return {}
-    try:
-        nodelist = beta.keys()
-        if set(nodelist) != set(G):
-            raise nx.NetworkXError("beta dictionary must have a value for every node")
-        b = np.array(list(beta.values()), dtype=float)
-    except AttributeError:
-        nodelist = list(G)
-        try:
-            b = np.ones((len(nodelist), 1)) * beta
-        except (TypeError, ValueError, AttributeError) as err:
-            raise nx.NetworkXError("beta must be a number") from err
-
-    A = nx.adjacency_matrix(G, nodelist=nodelist, weight=weight).todense().T
-    n = A.shape[0]
-    centrality = np.linalg.solve(np.eye(n, n) - (alpha * A), b).squeeze()
-
-    # Normalize: rely on truediv to cast to float, then tolist to make Python numbers
-    norm = np.sign(np.sum(centrality)) * np.linalg.norm(centrality) if normalized else 1
-    return dict(zip(nodelist, (centrality / norm).tolist()))
+    pass

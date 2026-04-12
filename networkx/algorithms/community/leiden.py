@@ -98,13 +98,7 @@ def leiden_communities(G, weight="weight", resolution=1, max_level=None, seed=No
     leiden_partitions
     :any:`louvain_communities`
     """
-    partitions = leiden_partitions(G, weight, resolution, seed)
-    if max_level is not None:
-        if max_level <= 0:
-            raise ValueError("max_level argument must be a positive integer or None")
-        partitions = itertools.islice(partitions, max_level)
-    final_partition = deque(partitions, maxlen=1)
-    return final_partition.pop()
+    pass
 
 
 @not_implemented_for("directed")

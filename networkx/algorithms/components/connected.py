@@ -81,13 +81,7 @@ def connected_components(G):
     number of edges in the graph.
 
     """
-    seen = set()
-    n = len(G)  # must be outside the loop to avoid performance hit with graph views
-    for v in G:
-        if v not in seen:
-            c = _plain_bfs(G, n - len(seen), v)
-            seen.update(c)
-            yield c
+    pass
 
 
 @not_implemented_for("directed")
@@ -146,7 +140,7 @@ def number_connected_components(G):
     number of edges in the graph.
 
     """
-    return sum(1 for _ in connected_components(G))
+    pass
 
 
 @not_implemented_for("directed")
@@ -200,12 +194,7 @@ def is_connected(G):
     number of edges in the graph.
 
     """
-    n = len(G)
-    if n == 0:
-        raise nx.NetworkXPointlessConcept(
-            "Connectivity is undefined for the null graph."
-        )
-    return len(next(connected_components(G))) == n
+    pass
 
 
 @not_implemented_for("directed")
@@ -261,22 +250,9 @@ def node_connected_component(G, n):
     number of edges in the graph.
 
     """
-    return _plain_bfs(G, len(G), n)
+    pass
 
 
 def _plain_bfs(G, n, source):
     """A fast BFS node generator"""
-    adj = G._adj
-    seen = {source}
-    nextlevel = [source]
-    while nextlevel:
-        thislevel = nextlevel
-        nextlevel = []
-        for v in thislevel:
-            for w in adj[v]:
-                if w not in seen:
-                    seen.add(w)
-                    nextlevel.append(w)
-            if len(seen) == n:
-                return seen
-    return seen
+    pass

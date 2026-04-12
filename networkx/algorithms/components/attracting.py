@@ -47,11 +47,7 @@ def attracting_components(G):
     is_attracting_component
 
     """
-    scc = list(nx.strongly_connected_components(G))
-    cG = nx.condensation(G, scc)
-    for n in cG:
-        if cG.out_degree(n) == 0:
-            yield scc[n]
+    pass
 
 
 @not_implemented_for("undirected")
@@ -80,7 +76,7 @@ def number_attracting_components(G):
     is_attracting_component
 
     """
-    return sum(1 for ac in attracting_components(G))
+    pass
 
 
 @not_implemented_for("undirected")
@@ -109,7 +105,4 @@ def is_attracting_component(G):
     number_attracting_components
 
     """
-    ac = list(attracting_components(G))
-    if len(ac) == 1:
-        return len(ac[0]) == len(G)
-    return False
+    pass

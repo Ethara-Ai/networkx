@@ -159,39 +159,7 @@ def eigenvector_centrality(G, max_iter=100, tol=1.0e-6, nstart=None, weight=None
     .. [7] Power iteration:: https://en.wikipedia.org/wiki/Power_iteration
 
     """
-    if len(G) == 0:
-        raise nx.NetworkXPointlessConcept(
-            "cannot compute centrality for the null graph"
-        )
-    # If no initial vector is provided, start with the all-ones vector.
-    if nstart is None:
-        nstart = {v: 1 for v in G}
-    if all(v == 0 for v in nstart.values()):
-        raise nx.NetworkXError("initial vector cannot have all zero values")
-    # Normalize the initial vector so that each entry is in [0, 1]. This is
-    # guaranteed to never have a divide-by-zero error by the previous line.
-    nstart_sum = sum(nstart.values())
-    x = {k: v / nstart_sum for k, v in nstart.items()}
-    nnodes = G.number_of_nodes()
-    # make up to max_iter iterations
-    for _ in range(max_iter):
-        xlast = x
-        x = xlast.copy()  # Start with xlast times I to iterate with (A+I)
-        # do the multiplication y^T = x^T A (left eigenvector)
-        for n in x:
-            for nbr in G[n]:
-                w = G[n][nbr].get(weight, 1) if weight else 1
-                x[nbr] += xlast[n] * w
-        # Normalize the vector. The normalization denominator `norm`
-        # should never be zero by the Perron--Frobenius
-        # theorem. However, in case it is due to numerical error, we
-        # assume the norm to be one instead.
-        norm = math.hypot(*x.values()) or 1
-        x = {k: v / norm for k, v in x.items()}
-        # Check for convergence (in the L_1 norm).
-        if sum(abs(x[n] - xlast[n]) for n in x) < nnodes * tol:
-            return x
-    raise nx.PowerIterationFailedConvergence(max_iter)
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight")
@@ -336,22 +304,4 @@ def eigenvector_centrality_numpy(G, weight=None, max_iter=50, tol=0):
        Quarterly of Applied Mathematics. 9 (1): 17--29.
        https://doi.org/10.1090/qam/42792
     """
-    import numpy as np
-    import scipy as sp
-
-    if len(G) == 0:
-        raise nx.NetworkXPointlessConcept(
-            "cannot compute centrality for the null graph"
-        )
-    connected = nx.is_strongly_connected(G) if G.is_directed() else nx.is_connected(G)
-    if not connected:  # See gh-6888.
-        raise nx.AmbiguousSolution(
-            "`eigenvector_centrality_numpy` does not give consistent results for disconnected graphs"
-        )
-    M = nx.to_scipy_sparse_array(G, nodelist=list(G), weight=weight, dtype=float)
-    _, eigenvector = sp.sparse.linalg.eigs(
-        M.T, k=1, which="LR", maxiter=max_iter, tol=tol
-    )
-    largest = eigenvector.flatten().real
-    norm = np.sign(largest.sum()) * sp.linalg.norm(largest)
-    return dict(zip(G, (largest / norm).tolist()))
+    pass

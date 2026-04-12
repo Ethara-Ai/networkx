@@ -150,34 +150,7 @@ def tutte_polynomial(G):
        Structural Analysis of Complex Networks, 2011
        https://arxiv.org/pdf/0803.3079.pdf
     """
-    import sympy
-
-    x = sympy.Symbol("x")
-    y = sympy.Symbol("y")
-    stack = deque()
-    stack.append(nx.MultiGraph(G))
-
-    polynomial = 0
-    while stack:
-        G = stack.pop()
-        bridges = set(nx.bridges(G))
-
-        e = None
-        for i in G.edges:
-            if (i[0], i[1]) not in bridges and i[0] != i[1]:
-                e = i
-                break
-        if not e:
-            loops = list(nx.selfloop_edges(G, keys=True))
-            polynomial += x ** len(bridges) * y ** len(loops)
-        else:
-            # deletion-contraction
-            C = nx.contracted_edge(G, e, self_loops=True)
-            C.remove_edge(e[0], e[0])
-            G.remove_edge(*e)
-            stack.append(G)
-            stack.append(C)
-    return sympy.simplify(polynomial)
+    pass
 
 
 @not_implemented_for("directed")
@@ -283,24 +256,4 @@ def chromatic_polynomial(G):
        Discrete Mathematics, 2006
        https://math.mit.edu/~rstan/pubs/pubfiles/18.pdf
     """
-    import sympy
-
-    x = sympy.Symbol("x")
-    stack = deque()
-    stack.append(nx.MultiGraph(G, contraction_idx=0))
-
-    polynomial = 0
-    while stack:
-        G = stack.pop()
-        edges = list(G.edges)
-        if not edges:
-            polynomial += (-1) ** G.graph["contraction_idx"] * x ** len(G)
-        else:
-            e = edges[0]
-            C = nx.contracted_edge(G, e, self_loops=True)
-            C.graph["contraction_idx"] = G.graph["contraction_idx"] + 1
-            C.remove_edge(e[0], e[0])
-            G.remove_edge(*e)
-            stack.append(G)
-            stack.append(C)
-    return polynomial
+    pass

@@ -73,49 +73,7 @@ def min_weighted_dominating_set(G, weight=None):
            Springer Science & Business Media, 2001.
 
     """
-    # The unique dominating set for the null graph is the empty set.
-    if len(G) == 0:
-        return set()
-
-    # This is the dominating set that will eventually be returned.
-    dom_set = set()
-
-    def _cost(node_and_neighborhood):
-        """Returns the cost-effectiveness of greedily choosing the given
-        node.
-
-        `node_and_neighborhood` is a two-tuple comprising a node and its
-        closed neighborhood.
-
-        """
-        v, neighborhood = node_and_neighborhood
-        # Use the intersection with uncovered nodes, not just the
-        # difference with the dominating set.  A node's neighbors may
-        # already be dominated (covered by an adjacent dom_set member)
-        # without being in dom_set themselves.  See #8523.
-        uncovered = len(neighborhood & uncovered_nodes)
-        if uncovered == 0:
-            return float("inf")
-        return G.nodes[v].get(weight, 1) / uncovered
-
-    # A set of all nodes not yet covered by the dominating set.
-    uncovered_nodes = set(G)
-    # A dict mapping each node to its closed neighborhood.
-    neighborhoods = {v: {v} | set(G[v]) for v in G}
-
-    # Continue until all nodes are adjacent to some node in the
-    # dominating set.
-    while uncovered_nodes:
-        # Find the most cost-effective node to add, along with its
-        # closed neighborhood.
-        dom_node, min_set = min(neighborhoods.items(), key=_cost)
-        # Add the node to the dominating set and reduce the
-        # remaining set of nodes to cover.
-        dom_set.add(dom_node)
-        del neighborhoods[dom_node]
-        uncovered_nodes -= min_set
-
-    return dom_set
+    pass
 
 
 @nx._dispatchable
@@ -149,6 +107,4 @@ def min_edge_dominating_set(G):
     problem. The result is no more than 2 * OPT in terms of size of the set.
     Runtime of the algorithm is $O(|E|)$.
     """
-    if not G:
-        raise ValueError("Expected non-empty NetworkX graph!")
-    return maximal_matching(G)
+    pass

@@ -40,40 +40,12 @@ def reciprocity(G, nodes=None):
     In such cases this function will return None.
 
     """
-    # If `nodes` is not specified, calculate the reciprocity of the graph.
-    if nodes is None:
-        return overall_reciprocity(G)
-
-    # If `nodes` represents a single node in the graph, return only its
-    # reciprocity.
-    if nodes in G:
-        reciprocity = next(_reciprocity_iter(G, nodes))[1]
-        if reciprocity is None:
-            raise NetworkXError("Not defined for isolated nodes.")
-        else:
-            return reciprocity
-
-    # Otherwise, `nodes` represents an iterable of nodes, so return a
-    # dictionary mapping node to its reciprocity.
-    return dict(_reciprocity_iter(G, nodes))
+    pass
 
 
 def _reciprocity_iter(G, nodes):
     """Return an iterator of (node, reciprocity)."""
-    n = G.nbunch_iter(nodes)
-    for node in n:
-        pred = set(G.predecessors(node))
-        succ = set(G.successors(node))
-        overlap = pred & succ
-        n_total = len(pred) + len(succ)
-
-        # Reciprocity is not defined for isolated nodes.
-        # Return None.
-        if n_total == 0:
-            yield (node, None)
-        else:
-            reciprocity = 2 * len(overlap) / n_total
-            yield (node, reciprocity)
+    pass
 
 
 @not_implemented_for("undirected", "multigraph")
@@ -89,10 +61,4 @@ def overall_reciprocity(G):
        A networkx graph
 
     """
-    n_all_edge = G.number_of_edges()
-    n_overlap_edge = (n_all_edge - G.to_undirected().number_of_edges()) * 2
-
-    if n_all_edge == 0:
-        raise NetworkXError("Not defined for empty graphs")
-
-    return n_overlap_edge / n_all_edge
+    pass

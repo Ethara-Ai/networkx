@@ -60,29 +60,4 @@ def junction_tree(G):
        conference on Uncertainty in artificial intelligence (UAI’94).
        Morgan Kaufmann Publishers Inc., San Francisco, CA, USA, 360–366.
     """
-
-    clique_graph = nx.Graph()
-
-    if G.is_directed():
-        G = moral.moral_graph(G)
-    chordal_graph, _ = complete_to_chordal_graph(G)
-
-    cliques = [tuple(sorted(i)) for i in chordal_graph_cliques(chordal_graph)]
-    clique_graph.add_nodes_from(cliques, type="clique")
-
-    for edge in combinations(cliques, 2):
-        set_edge_0 = set(edge[0])
-        set_edge_1 = set(edge[1])
-        if not set_edge_0.isdisjoint(set_edge_1):
-            sepset = tuple(sorted(set_edge_0.intersection(set_edge_1)))
-            clique_graph.add_edge(edge[0], edge[1], weight=len(sepset), sepset=sepset)
-
-    junction_tree = nx.maximum_spanning_tree(clique_graph)
-
-    for edge in list(junction_tree.edges(data=True)):
-        junction_tree.add_node(edge[2]["sepset"], type="sepset")
-        junction_tree.add_edge(edge[0], edge[2]["sepset"])
-        junction_tree.add_edge(edge[1], edge[2]["sepset"])
-        junction_tree.remove_edge(edge[0], edge[1])
-
-    return junction_tree
+    pass

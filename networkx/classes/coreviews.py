@@ -352,7 +352,7 @@ class FilterAdjacency(Mapping):  # edgedict
         if node in self._atlas and self.NODE_OK(node):
 
             def new_node_ok(nbr):
-                return self.NODE_OK(nbr) and self.EDGE_OK(node, nbr)
+                pass
 
             return FilterAtlas(self._atlas[node], new_node_ok)
         raise KeyError(f"Key {node} not found")
@@ -404,7 +404,7 @@ class FilterMultiInner(FilterAdjacency):  # muliedge_seconddict
         ):
 
             def new_node_ok(key):
-                return self.EDGE_OK(nbr, key)
+                pass
 
             return FilterAtlas(self._atlas[nbr], new_node_ok)
         raise KeyError(f"Key {nbr} not found")
@@ -429,7 +429,7 @@ class FilterMultiAdjacency(FilterAdjacency):  # multiedgedict
         if node in self._atlas and self.NODE_OK(node):
 
             def edge_ok(nbr, key):
-                return self.NODE_OK(nbr) and self.EDGE_OK(node, nbr, key)
+                pass
 
             return FilterMultiInner(self._atlas[node], self.NODE_OK, edge_ok)
         raise KeyError(f"Key {node} not found")

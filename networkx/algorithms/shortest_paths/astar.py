@@ -91,84 +91,7 @@ def astar_path(G, source, target, heuristic=None, weight="weight", *, cutoff=Non
     shortest_path, dijkstra_path
 
     """
-    if source not in G:
-        raise nx.NodeNotFound(f"Source {source} is not in G")
-
-    if target not in G:
-        raise nx.NodeNotFound(f"Target {target} is not in G")
-
-    if heuristic is None:
-        # The default heuristic is h=0 - same as Dijkstra's algorithm
-        def heuristic(u, v):
-            return 0
-
-    weight = _weight_function(G, weight)
-
-    G_succ = G._adj  # For speed-up (and works for both directed and undirected graphs)
-
-    # The queue stores priority, node, cost to reach, and parent.
-    # Uses Python heapq to keep in priority order.
-    # Add a counter to the queue to prevent the underlying heap from
-    # attempting to compare the nodes themselves. The hash breaks ties in the
-    # priority and is guaranteed unique for all nodes in the graph.
-    c = count()
-    queue = [(0, next(c), source, 0, None)]
-
-    # Maps enqueued nodes to distance of discovered paths and the
-    # computed heuristics to target. We avoid computing the heuristics
-    # more than once and inserting the node into the queue too many times.
-    enqueued = {}
-    # Maps explored nodes to parent closest to the source.
-    explored = {}
-
-    while queue:
-        # Pop the smallest item from queue.
-        _, __, curnode, dist, parent = heappop(queue)
-
-        if curnode == target:
-            path = [curnode]
-            node = parent
-            while node is not None:
-                path.append(node)
-                node = explored[node]
-            path.reverse()
-            return path
-
-        if curnode in explored:
-            # Do not override the parent of starting node
-            if explored[curnode] is None:
-                continue
-
-            # Skip bad paths that were enqueued before finding a better one
-            qcost, h = enqueued[curnode]
-            if qcost < dist:
-                continue
-
-        explored[curnode] = parent
-
-        for neighbor, w in G_succ[curnode].items():
-            cost = weight(curnode, neighbor, w)
-            if cost is None:
-                continue
-            ncost = dist + cost
-            if neighbor in enqueued:
-                qcost, h = enqueued[neighbor]
-                # if qcost <= ncost, a less costly path from the
-                # neighbor to the source was already determined.
-                # Therefore, we won't attempt to push this neighbor
-                # to the queue
-                if qcost <= ncost:
-                    continue
-            else:
-                h = heuristic(neighbor, target)
-
-            if cutoff and ncost + h > cutoff:
-                continue
-
-            enqueued[neighbor] = ncost, h
-            heappush(queue, (ncost + h, next(c), neighbor, ncost, curnode))
-
-    raise nx.NetworkXNoPath(f"Node {target} not reachable from {source}")
+    pass
 
 
 @nx._dispatchable(edge_attrs="weight", preserve_node_attrs="heuristic")
@@ -230,10 +153,4 @@ def astar_path_length(
     astar_path
 
     """
-    if source not in G or target not in G:
-        msg = f"Either source {source} or target {target} is not in G"
-        raise nx.NodeNotFound(msg)
-
-    weight = _weight_function(G, weight)
-    path = astar_path(G, source, target, heuristic, weight, cutoff=cutoff)
-    return sum(weight(u, v, G[u][v]) for u, v in zip(path[:-1], path[1:]))
+    pass

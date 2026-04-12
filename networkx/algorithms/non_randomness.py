@@ -124,32 +124,4 @@ def non_randomness(G, k=None, weight="weight"):
            IEEE Transactions on Knowledge and Data Engineering 23(12):1842--1856.
            https://dl.acm.org/doi/abs/10.1109/TKDE.2010.218
     """
-    import numpy as np
-
-    # corner case: graph has no edges
-    if nx.is_empty(G):
-        raise nx.NetworkXError("non_randomness not applicable to empty graphs")
-    if not nx.is_connected(G):
-        raise nx.NetworkXException("Non connected graph.")
-    if len(list(nx.selfloop_edges(G))) > 0:
-        raise nx.NetworkXError("Graph must not contain self-loops")
-
-    n = G.number_of_nodes()
-    m = G.number_of_edges()
-
-    if k is None:
-        k = len(tuple(nx.community.label_propagation_communities(G)))
-    if not 1 <= k < n or not 0 < (p := (2 * k * m) / (n * (n - k))) < 1:
-        err = (
-            f"invalid number of communities for graph with {n} nodes and {m} edges: {k}"
-        )
-        raise ValueError(err)
-
-    # eq. 4.4
-    eigenvalues = np.linalg.eigvals(nx.to_numpy_array(G, weight=weight))
-    nr = float(np.real(np.sum(eigenvalues[:k])))
-
-    # eq. 4.5
-    nr_rd = (nr - ((n - 2 * k) * p + k)) / math.sqrt(2 * k * p * (1 - p))
-
-    return nr, nr_rd
+    pass

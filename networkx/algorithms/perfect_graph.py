@@ -64,10 +64,4 @@ def is_perfect_graph(G):
            Preprint available at:
            https://web.math.princeton.edu/~pds/papers/algexp/Bergealg.pdf
     """
-
-    return not any(
-        (len(c) >= 5) and (len(c) % 2 == 1)
-        for c in itertools.chain(
-            nx.chordless_cycles(G), nx.chordless_cycles(nx.complement(G))
-        )
-    )
+    pass

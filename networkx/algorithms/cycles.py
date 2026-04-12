@@ -68,38 +68,7 @@ def cycle_basis(G, root=None):
     simple_cycles
     minimum_cycle_basis
     """
-    gnodes = dict.fromkeys(G)  # set-like object that maintains node order
-    cycles = []
-    while gnodes:  # loop over connected components
-        if root is None:
-            root = gnodes.popitem()[0]
-        stack = [root]
-        pred = {root: root}
-        used = {root: set()}
-        while stack:  # walk the spanning tree finding cycles
-            z = stack.pop()  # use last-in so cycles easier to find
-            zused = used[z]
-            for nbr in G[z]:
-                if nbr not in used:  # new node
-                    pred[nbr] = z
-                    stack.append(nbr)
-                    used[nbr] = {z}
-                elif nbr == z:  # self loops
-                    cycles.append([z])
-                elif nbr not in zused:  # found a cycle
-                    pn = used[nbr]
-                    cycle = [nbr, z]
-                    p = pred[z]
-                    while p not in pn:
-                        cycle.append(p)
-                        p = pred[p]
-                    cycle.append(p)
-                    cycles.append(cycle)
-                    used[nbr].add(z)
-        for node in pred:
-            gnodes.pop(node, None)
-        root = None
-    return cycles
+    pass
 
 
 @nx._dispatchable
@@ -194,47 +163,7 @@ def simple_cycles(G, length_bound=None):
     cycle_basis
     chordless_cycles
     """
-
-    if length_bound is not None:
-        if length_bound == 0:
-            return
-        elif length_bound < 0:
-            raise ValueError("length bound must be non-negative")
-
-    directed = G.is_directed()
-    yield from ([v] for v, Gv in G.adj.items() if v in Gv)
-
-    if length_bound is not None and length_bound == 1:
-        return
-
-    if G.is_multigraph() and not directed:
-        visited = set()
-        for u, Gu in G.adj.items():
-            multiplicity = ((v, len(Guv)) for v, Guv in Gu.items() if v in visited)
-            yield from ([u, v] for v, m in multiplicity if m > 1)
-            visited.add(u)
-
-    # explicitly filter out loops; implicitly filter out parallel edges
-    if directed:
-        G = nx.DiGraph((u, v) for u, Gu in G.adj.items() for v in Gu if v != u)
-    else:
-        G = nx.Graph((u, v) for u, Gu in G.adj.items() for v in Gu if v != u)
-
-    # this case is not strictly necessary but improves performance
-    if length_bound is not None and length_bound == 2:
-        if directed:
-            visited = set()
-            for u, Gu in G.adj.items():
-                yield from (
-                    [v, u] for v in visited.intersection(Gu) if G.has_edge(v, u)
-                )
-                visited.add(u)
-        return
-
-    if directed:
-        yield from _directed_cycle_search(G, length_bound)
-    else:
-        yield from _undirected_cycle_search(G, length_bound)
+    pass
 
 
 def _directed_cycle_search(G, length_bound):
@@ -271,20 +200,7 @@ def _directed_cycle_search(G, length_bound):
     list of nodes
        Each cycle is represented by a list of nodes along the cycle.
     """
-
-    scc = nx.strongly_connected_components
-    components = [c for c in scc(G) if len(c) >= 2]
-    while components:
-        c = components.pop()
-        Gc = G.subgraph(c)
-        v = next(iter(c))
-        if length_bound is None:
-            yield from _johnson_cycle_search(Gc, [v])
-        else:
-            yield from _bounded_cycle_search(Gc, [v], length_bound)
-        # delete v after searching G, to make sure we can find v
-        G.remove_node(v)
-        components.extend(c for c in scc(Gc) if len(c) >= 2)
+    pass
 
 
 def _undirected_cycle_search(G, length_bound):
@@ -321,20 +237,7 @@ def _undirected_cycle_search(G, length_bound):
     list of nodes
        Each cycle is represented by a list of nodes along the cycle.
     """
-
-    bcc = nx.biconnected_components
-    components = [c for c in bcc(G) if len(c) >= 3]
-    while components:
-        c = components.pop()
-        Gc = G.subgraph(c)
-        uv = list(next(iter(Gc.edges)))
-        G.remove_edge(*uv)
-        # delete (u, v) before searching G, to avoid fake 3-cycles [u, v, u]
-        if length_bound is None:
-            yield from _johnson_cycle_search(Gc, uv)
-        else:
-            yield from _bounded_cycle_search(Gc, uv, length_bound)
-        components.extend(c for c in bcc(Gc) if len(c) >= 3)
+    pass
 
 
 class _NeighborhoodCache(dict):
@@ -376,41 +279,7 @@ def _johnson_cycle_search(G, path):
        https://doi.org/10.1137/0204007
 
     """
-
-    G = _NeighborhoodCache(G)
-    blocked = set(path)
-    B = defaultdict(set)  # graph portions that yield no elementary circuit
-    start = path[0]
-    stack = [iter(G[path[-1]])]
-    closed = [False]
-    while stack:
-        nbrs = stack[-1]
-        for w in nbrs:
-            if w == start:
-                yield path[:]
-                closed[-1] = True
-            elif w not in blocked:
-                path.append(w)
-                closed.append(False)
-                stack.append(iter(G[w]))
-                blocked.add(w)
-                break
-        else:  # no more nbrs
-            stack.pop()
-            v = path.pop()
-            if closed.pop():
-                if closed:
-                    closed[-1] = True
-                unblock_stack = {v}
-                while unblock_stack:
-                    u = unblock_stack.pop()
-                    if u in blocked:
-                        blocked.remove(u)
-                        unblock_stack.update(B[u])
-                        B[u].clear()
-            else:
-                for w in G[v]:
-                    B[w].add(v)
+    pass
 
 
 def _bounded_cycle_search(G, path, length_bound):
@@ -438,40 +307,7 @@ def _bounded_cycle_search(G, path, length_bound):
        A. Gupta and T. Suzumura https://arxiv.org/abs/2105.10094
 
     """
-    G = _NeighborhoodCache(G)
-    lock = {v: 0 for v in path}
-    B = defaultdict(set)
-    start = path[0]
-    stack = [iter(G[path[-1]])]
-    blen = [length_bound]
-    while stack:
-        nbrs = stack[-1]
-        for w in nbrs:
-            if w == start:
-                yield path[:]
-                blen[-1] = 1
-            elif len(path) < lock.get(w, length_bound):
-                path.append(w)
-                blen.append(length_bound)
-                lock[w] = len(path)
-                stack.append(iter(G[w]))
-                break
-        else:
-            stack.pop()
-            v = path.pop()
-            bl = blen.pop()
-            if blen:
-                blen[-1] = min(blen[-1], bl)
-            if bl < length_bound:
-                relax_stack = [(bl, v)]
-                while relax_stack:
-                    bl, u = relax_stack.pop()
-                    if lock.get(u, length_bound) < length_bound - bl + 1:
-                        lock[u] = length_bound - bl + 1
-                        relax_stack.extend((bl + 1, w) for w in B[u].difference(path))
-            else:
-                for w in G[v]:
-                    B[w].add(v)
+    pass
 
 
 @nx._dispatchable
@@ -564,129 +400,7 @@ def chordless_cycles(G, length_bound=None):
     --------
     simple_cycles
     """
-
-    if length_bound is not None:
-        if length_bound == 0:
-            return
-        elif length_bound < 0:
-            raise ValueError("length bound must be non-negative")
-
-    directed = G.is_directed()
-    multigraph = G.is_multigraph()
-
-    if multigraph:
-        yield from ([v] for v, Gv in G.adj.items() if len(Gv.get(v, ())) == 1)
-    else:
-        yield from ([v] for v, Gv in G.adj.items() if v in Gv)
-
-    if length_bound is not None and length_bound == 1:
-        return
-
-    # Nodes with loops cannot belong to longer cycles.  Let's delete them here.
-    # also, we implicitly reduce the multiplicity of edges down to 1 in the case
-    # of multiedges.
-    loops = set(nx.nodes_with_selfloops(G))
-    edges = ((u, v) for u in G if u not in loops for v in G._adj[u] if v not in loops)
-    if directed:
-        F = nx.DiGraph(edges)
-        B = F.to_undirected(as_view=False)
-    else:
-        F = nx.Graph(edges)
-        B = None
-
-    # If we're given a multigraph, we have a few cases to consider with parallel
-    # edges.
-    #
-    # 1. If we have 2 or more edges in parallel between the nodes (u, v), we
-    #    must not construct longer cycles along (u, v).
-    # 2. If G is not directed, then a pair of parallel edges between (u, v) is a
-    #    chordless cycle unless there exists a third (or more) parallel edge.
-    # 3. If G is directed, then parallel edges do not form cycles, but do
-    #    preclude back-edges from forming cycles (handled in the next section),
-    #    Thus, if an edge (u, v) is duplicated and the reverse (v, u) is also
-    #    present, then we remove both from F.
-    #
-    # In directed graphs, we need to consider both directions that edges can
-    # take, so iterate over all edges (u, v) and possibly (v, u).  In undirected
-    # graphs, we need to be a little careful to only consider every edge once,
-    # so we use a "visited" set to emulate node-order comparisons.
-
-    if multigraph:
-        if not directed:
-            B = F.copy()
-            visited = set()
-        for u, Gu in G.adj.items():
-            if u in loops:
-                continue
-            if directed:
-                multiplicity = ((v, len(Guv)) for v, Guv in Gu.items())
-                for v, m in multiplicity:
-                    if m > 1:
-                        F.remove_edges_from(((u, v), (v, u)))
-            else:
-                multiplicity = ((v, len(Guv)) for v, Guv in Gu.items() if v in visited)
-                for v, m in multiplicity:
-                    if m == 2:
-                        yield [u, v]
-                    if m > 1:
-                        F.remove_edge(u, v)
-                visited.add(u)
-
-    # If we're given a directed graphs, we need to think about digons.  If we
-    # have two edges (u, v) and (v, u), then that's a two-cycle.  If either edge
-    # was duplicated above, then we removed both from F.  So, any digons we find
-    # here are chordless.  After finding digons, we remove their edges from F
-    # to avoid traversing them in the search for chordless cycles.
-    if directed:
-        for u, Fu in F.adj.items():
-            digons = [[u, v] for v in Fu if F.has_edge(v, u)]
-            yield from digons
-            F.remove_edges_from(digons)
-            F.remove_edges_from(e[::-1] for e in digons)
-
-    if length_bound is not None and length_bound == 2:
-        return
-
-    # Now, we prepare to search for cycles.  We have removed all cycles of
-    # lengths 1 and 2, so F is a simple graph or simple digraph.  We repeatedly
-    # separate digraphs into their strongly connected components, and undirected
-    # graphs into their biconnected components.  For each component, we pick a
-    # node v, search for chordless cycles based at each "stem" (u, v, w), and
-    # then remove v from that component before separating the graph again.
-    if directed:
-        separate = nx.strongly_connected_components
-
-        # Directed stems look like (u -> v -> w), so we use the product of
-        # predecessors of v with successors of v.
-        def stems(C, v):
-            for u, w in product(C.pred[v], C.succ[v]):
-                if not G.has_edge(u, w):  # omit stems with acyclic chords
-                    yield [u, v, w], F.has_edge(w, u)
-
-    else:
-        separate = nx.biconnected_components
-
-        # Undirected stems look like (u ~ v ~ w), but we must not also search
-        # (w ~ v ~ u), so we use combinations of v's neighbors of length 2.
-        def stems(C, v):
-            yield from (([u, v, w], F.has_edge(w, u)) for u, w in combinations(C[v], 2))
-
-    components = [c for c in separate(F) if len(c) > 2]
-    while components:
-        c = components.pop()
-        v = next(iter(c))
-        Fc = F.subgraph(c)
-        Fcc = Bcc = None
-        for S, is_triangle in stems(Fc, v):
-            if is_triangle:
-                yield S
-            else:
-                if Fcc is None:
-                    Fcc = _NeighborhoodCache(Fc)
-                    Bcc = Fcc if B is None else _NeighborhoodCache(B.subgraph(c))
-                yield from _chordless_cycle_search(Fcc, Bcc, S, length_bound)
-
-        components.extend(c for c in separate(F.subgraph(c - {v})) if len(c) > 2)
+    pass
 
 
 def _chordless_cycle_search(F, B, path, length_bound):
@@ -736,34 +450,7 @@ def _chordless_cycle_search(F, B, path, length_bound):
        https://arxiv.org/abs/1309.1051
 
     """
-    blocked = defaultdict(int)
-    target = path[0]
-    blocked[path[1]] = 1
-    for w in path[1:]:
-        for v in B[w]:
-            blocked[v] += 1
-
-    stack = [iter(F[path[2]])]
-    while stack:
-        nbrs = stack[-1]
-        for w in nbrs:
-            if blocked[w] == 1 and (length_bound is None or len(path) < length_bound):
-                Fw = F[w]
-                if target in Fw:
-                    yield path + [w]
-                else:
-                    Bw = B[w]
-                    if target in Bw:
-                        continue
-                    for v in Bw:
-                        blocked[v] += 1
-                    path.append(w)
-                    stack.append(iter(Fw))
-                    break
-        else:
-            stack.pop()
-            for v in B[path.pop()]:
-                blocked[v] -= 1
+    pass
 
 
 @not_implemented_for("undirected")
@@ -814,67 +501,7 @@ def recursive_simple_cycles(G):
     --------
     simple_cycles, cycle_basis
     """
-
-    # Jon Olav Vik, 2010-08-09
-    def _unblock(thisnode):
-        """Recursively unblock and remove nodes from B[thisnode]."""
-        if blocked[thisnode]:
-            blocked[thisnode] = False
-            while B[thisnode]:
-                _unblock(B[thisnode].pop())
-
-    def circuit(thisnode, startnode, component):
-        closed = False  # set to True if elementary path is closed
-        path.append(thisnode)
-        blocked[thisnode] = True
-        for nextnode in component[thisnode]:  # direct successors of thisnode
-            if nextnode == startnode:
-                result.append(path[:])
-                closed = True
-            elif not blocked[nextnode]:
-                if circuit(nextnode, startnode, component):
-                    closed = True
-        if closed:
-            _unblock(thisnode)
-        else:
-            for nextnode in component[thisnode]:
-                if thisnode not in B[nextnode]:  # TODO: use set for speedup?
-                    B[nextnode].append(thisnode)
-        path.pop()  # remove thisnode from path
-        return closed
-
-    path = []  # stack of nodes in current path
-    blocked = defaultdict(bool)  # vertex: blocked from search?
-    B = defaultdict(list)  # graph portions that yield no elementary circuit
-    result = []  # list to accumulate the circuits found
-
-    # Johnson's algorithm exclude self cycle edges like (v, v)
-    # To be backward compatible, we record those cycles in advance
-    # and then remove from subG
-    for v in G:
-        if G.has_edge(v, v):
-            result.append([v])
-            G.remove_edge(v, v)
-
-    # Johnson's algorithm requires some ordering of the nodes.
-    # They might not be sortable so we assign an arbitrary ordering.
-    ordering = dict(zip(G, range(len(G))))
-    for s in ordering:
-        # Build the subgraph induced by s and following nodes in the ordering
-        subgraph = G.subgraph(node for node in G if ordering[node] >= ordering[s])
-        # Find the strongly connected component in the subgraph
-        # that contains the least node according to the ordering
-        strongcomp = nx.strongly_connected_components(subgraph)
-        mincomp = min(strongcomp, key=lambda ns: min(ordering[n] for n in ns))
-        component = G.subgraph(mincomp)
-        if len(component) > 1:
-            # smallest node in the component according to the ordering
-            startnode = min(component, key=ordering.__getitem__)
-            for node in component:
-                blocked[node] = False
-                B[node][:] = []
-            dummy = circuit(startnode, startnode, component)
-    return result
+    pass
 
 
 @nx._dispatchable
@@ -945,96 +572,7 @@ def find_cycle(G, source=None, orientation=None):
     --------
     simple_cycles
     """
-    if not G.is_directed() or orientation in (None, "original"):
-
-        def tailhead(edge):
-            return edge[:2]
-
-    elif orientation == "reverse":
-
-        def tailhead(edge):
-            return edge[1], edge[0]
-
-    elif orientation == "ignore":
-
-        def tailhead(edge):
-            if edge[-1] == "reverse":
-                return edge[1], edge[0]
-            return edge[:2]
-
-    explored = set()
-    cycle = []
-    final_node = None
-    for start_node in G.nbunch_iter(source):
-        if start_node in explored:
-            # No loop is possible.
-            continue
-
-        edges = []
-        # All nodes seen in this iteration of edge_dfs
-        seen = {start_node}
-        # Nodes in active path.
-        active_nodes = {start_node}
-        previous_head = None
-
-        for edge in nx.edge_dfs(G, start_node, orientation):
-            # Determine if this edge is a continuation of the active path.
-            tail, head = tailhead(edge)
-            if head in explored:
-                # Then we've already explored it. No loop is possible.
-                continue
-            if previous_head is not None and tail != previous_head:
-                # This edge results from backtracking.
-                # Pop until we get a node whose head equals the current tail.
-                # So for example, we might have:
-                #  (0, 1), (1, 2), (2, 3), (1, 4)
-                # which must become:
-                #  (0, 1), (1, 4)
-                while True:
-                    try:
-                        popped_edge = edges.pop()
-                    except IndexError:
-                        edges = []
-                        active_nodes = {tail}
-                        break
-                    else:
-                        popped_head = tailhead(popped_edge)[1]
-                        active_nodes.remove(popped_head)
-
-                    if edges:
-                        last_head = tailhead(edges[-1])[1]
-                        if tail == last_head:
-                            break
-            edges.append(edge)
-
-            if head in active_nodes:
-                # We have a loop!
-                cycle.extend(edges)
-                final_node = head
-                break
-            else:
-                seen.add(head)
-                active_nodes.add(head)
-                previous_head = head
-
-        if cycle:
-            break
-        else:
-            explored.update(seen)
-
-    else:
-        assert len(cycle) == 0
-        raise nx.NetworkXNoCycle("No cycle found.")
-
-    # We now have a list of edges which ends on a cycle.
-    # So we need to remove from the beginning edges that are not relevant.
-
-    for i, edge in enumerate(cycle):
-        tail, head = tailhead(edge)
-        if tail == final_node:
-            break
-
-    return cycle[i:]
+    pass
 
 
 @not_implemented_for("directed")
@@ -1077,41 +615,11 @@ def minimum_cycle_basis(G, weight=None):
     --------
     simple_cycles, cycle_basis
     """
-    # We first split the graph in connected subgraphs
-    return sum(
-        (_min_cycle_basis(G.subgraph(c), weight) for c in nx.connected_components(G)),
-        [],
-    )
+    pass
 
 
 def _min_cycle_basis(G, weight):
-    cb = []
-    # We  extract the edges not in a spanning tree. We do not really need a
-    # *minimum* spanning tree. That is why we call the next function with
-    # weight=None. Depending on implementation, it may be faster as well
-    tree_edges = list(nx.minimum_spanning_edges(G, weight=None, data=False))
-    chords = G.edges - tree_edges - {(v, u) for u, v in tree_edges}
-
-    # We maintain a set of vectors orthogonal to sofar found cycles
-    set_orth = [{edge} for edge in chords]
-    while set_orth:
-        base = set_orth.pop()
-        # kth cycle is "parallel" to kth vector in set_orth
-        cycle_edges = _min_cycle(G, base, weight)
-        cb.append([v for u, v in cycle_edges])
-
-        # now update set_orth so that k+1,k+2... th elements are
-        # orthogonal to the newly found cycle, as per [p. 336, 1]
-        set_orth = [
-            (
-                {e for e in orth if e not in base if e[::-1] not in base}
-                | {e for e in base if e not in orth if e[::-1] not in orth}
-            )
-            if sum((e in orth or e[::-1] in orth) for e in cycle_edges) % 2
-            else orth
-            for orth in set_orth
-        ]
-    return cb
+    pass
 
 
 def _min_cycle(G, orth, weight):
@@ -1120,51 +628,7 @@ def _min_cycle(G, orth, weight):
     orthogonal to the vector orth as per [p. 338, 1]
     Use (u, 1) to indicate the lifted copy of u (denoted u' in paper).
     """
-    Gi = nx.Graph()
-
-    # Add 2 copies of each edge in G to Gi.
-    # If edge is in orth, add cross edge; otherwise in-plane edge
-    for u, v, wt in G.edges(data=weight, default=1):
-        if (u, v) in orth or (v, u) in orth:
-            Gi.add_edges_from([(u, (v, 1)), ((u, 1), v)], Gi_weight=wt)
-        else:
-            Gi.add_edges_from([(u, v), ((u, 1), (v, 1))], Gi_weight=wt)
-
-    # find the shortest length in Gi between n and (n, 1) for each n
-    # Note: Use "Gi_weight" for name of weight attribute
-    spl = nx.shortest_path_length
-    lift = {n: spl(Gi, source=n, target=(n, 1), weight="Gi_weight") for n in G}
-
-    # Now compute that short path in Gi, which translates to a cycle in G
-    start = min(lift, key=lift.get)
-    end = (start, 1)
-    min_path_i = nx.shortest_path(Gi, source=start, target=end, weight="Gi_weight")
-
-    # Now we obtain the actual path, re-map nodes in Gi to those in G
-    min_path = [n if n in G else n[0] for n in min_path_i]
-
-    # Now remove the edges that occur two times
-    # two passes: flag which edges get kept, then build it
-    edgelist = list(pairwise(min_path))
-    edgeset = set()
-    for e in edgelist:
-        if e in edgeset:
-            edgeset.remove(e)
-        elif e[::-1] in edgeset:
-            edgeset.remove(e[::-1])
-        else:
-            edgeset.add(e)
-
-    min_edgelist = []
-    for e in edgelist:
-        if e in edgeset:
-            min_edgelist.append(e)
-            edgeset.remove(e)
-        elif e[::-1] in edgeset:
-            min_edgelist.append(e[::-1])
-            edgeset.remove(e[::-1])
-
-    return min_edgelist
+    pass
 
 
 @not_implemented_for("directed")
@@ -1209,26 +673,4 @@ def girth(G):
     .. [1] `Wikipedia: Girth <https://en.wikipedia.org/wiki/Girth_(graph_theory)>`_
 
     """
-    girth = depth_limit = inf
-    tree_edge = nx.algorithms.traversal.breadth_first_search.TREE_EDGE
-    level_edge = nx.algorithms.traversal.breadth_first_search.LEVEL_EDGE
-    for n in G:
-        # run a BFS from source n, keeping track of distances; since we want
-        # the shortest cycle, no need to explore beyond the current minimum length
-        depth = {n: 0}
-        for u, v, label in nx.bfs_labeled_edges(G, n):
-            du = depth[u]
-            if du > depth_limit:
-                break
-            if label is tree_edge:
-                depth[v] = du + 1
-            else:
-                # if (u, v) is a level edge, the length is du + du + 1 (odd)
-                # otherwise, it's a forward edge; length is du + (du + 1) + 1 (even)
-                delta = label is level_edge
-                length = du + du + 2 - delta
-                if length < girth:
-                    girth = length
-                    depth_limit = du - delta
-
-    return girth
+    pass

@@ -115,50 +115,7 @@ def closeness_centrality(G, u=None, distance=None, wf_improved=True, *, sp=None)
        Social Network Analysis: Methods and Applications, 1994,
        Cambridge University Press.
     """
-    if G.is_directed():
-        G = G.reverse()  # create a reversed graph view
-
-        if sp is not None:
-            # reverse the sp
-            rev_sp = defaultdict(dict)  # handles missing keys by defaulting to {}
-            for key1, dict1 in sp.items():
-                for key2, value in dict1.items():
-                    rev_sp[key2][key1] = value
-            sp = rev_sp
-
-    if distance is not None:
-        # use Dijkstra's algorithm with specified attribute as edge weight
-        path_length = functools.partial(
-            nx.single_source_dijkstra_path_length, weight=distance
-        )
-    else:
-        path_length = nx.single_source_shortest_path_length
-
-    if u is None:
-        nodes = G.nodes
-    else:
-        nodes = [u]
-    closeness_dict = {}
-    for n in nodes:
-        sp_node = None
-        if sp is None:
-            sp_node = path_length(G, n)
-        else:
-            sp_node = sp[n]
-
-        totsp = sum(sp_node.values())
-        len_G = len(G)
-        _closeness_centrality = 0.0
-        if totsp > 0.0 and len_G > 1:
-            _closeness_centrality = (len(sp_node) - 1.0) / totsp
-            # normalize to number of nodes-1 in connected part
-            if wf_improved:
-                s = (len(sp_node) - 1.0) / (len_G - 1)
-                _closeness_centrality *= s
-        closeness_dict[n] = _closeness_centrality
-    if u is not None:
-        return closeness_dict[u]
-    return closeness_dict
+    pass
 
 
 @not_implemented_for("directed")
@@ -256,51 +213,4 @@ def incremental_closeness_centrality(
        Algorithms for Closeness Centrality. 2013 IEEE International Conference on Big Data
        http://sariyuce.com/papers/bigdata13.pdf
     """
-    if prev_cc is not None and set(prev_cc.keys()) != set(G.nodes()):
-        raise nx.NetworkXError("prev_cc and G do not have the same nodes")
-
-    # Unpack edge
-    (u, v) = edge
-    path_length = nx.single_source_shortest_path_length
-
-    if insertion:
-        # For edge insertion, we want shortest paths before the edge is inserted
-        du = path_length(G, u)
-        dv = path_length(G, v)
-
-        G.add_edge(u, v)
-    else:
-        G.remove_edge(u, v)
-
-        # For edge removal, we want shortest paths after the edge is removed
-        du = path_length(G, u)
-        dv = path_length(G, v)
-
-    if prev_cc is None:
-        return nx.closeness_centrality(G)
-
-    nodes = G.nodes()
-    closeness_dict = {}
-    for n in nodes:
-        if n in du and n in dv and abs(du[n] - dv[n]) <= 1:
-            closeness_dict[n] = prev_cc[n]
-        else:
-            sp = path_length(G, n)
-            totsp = sum(sp.values())
-            len_G = len(G)
-            _closeness_centrality = 0.0
-            if totsp > 0.0 and len_G > 1:
-                _closeness_centrality = (len(sp) - 1.0) / totsp
-                # normalize to number of nodes-1 in connected part
-                if wf_improved:
-                    s = (len(sp) - 1.0) / (len_G - 1)
-                    _closeness_centrality *= s
-            closeness_dict[n] = _closeness_centrality
-
-    # Leave the graph as we found it
-    if insertion:
-        G.remove_edge(u, v)
-    else:
-        G.add_edge(u, v)
-
-    return closeness_dict
+    pass

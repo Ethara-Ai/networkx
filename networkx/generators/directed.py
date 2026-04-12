@@ -67,30 +67,7 @@ def gn_graph(n, kernel=None, create_using=None, seed=None):
            Organization of Growing Random Networks,
            Phys. Rev. E, 63, 066123, 2001.
     """
-    G = empty_graph(1, create_using, default=nx.DiGraph)
-    if not G.is_directed():
-        raise nx.NetworkXError("create_using must indicate a Directed Graph")
-
-    if kernel is None:
-
-        def kernel(x):
-            return x
-
-    if n == 1:
-        return G
-
-    G.add_edge(1, 0)  # get started
-    ds = [1, 1]  # degree sequence
-
-    for source in range(2, n):
-        # compute distribution from kernel and degree
-        dist = [kernel(d) for d in ds]
-        # choose target from discrete distribution
-        target = discrete_sequence(1, distribution=dist, seed=seed)[0]
-        G.add_edge(source, target)
-        ds.append(1)  # the source has only one link (degree one)
-        ds[target] += 1  # add one to the target link degree
-    return G
+    pass
 
 
 @py_random_state(3)
@@ -132,19 +109,7 @@ def gnr_graph(n, p, create_using=None, seed=None):
            Organization of Growing Random Networks,
            Phys. Rev. E, 63, 066123, 2001.
     """
-    G = empty_graph(1, create_using, default=nx.DiGraph)
-    if not G.is_directed():
-        raise nx.NetworkXError("create_using must indicate a Directed Graph")
-
-    if n == 1:
-        return G
-
-    for source in range(1, n):
-        target = seed.randrange(0, source)
-        if seed.random() < p and target != 0:
-            target = next(G.successors(target))
-        G.add_edge(source, target)
-    return G
+    pass
 
 
 @py_random_state(2)
@@ -172,19 +137,7 @@ def gnc_graph(n, create_using=None, seed=None):
            Network Growth by Copying,
            Phys. Rev. E, 71, 036118, 2005k.},
     """
-    G = empty_graph(1, create_using, default=nx.DiGraph)
-    if not G.is_directed():
-        raise nx.NetworkXError("create_using must indicate a Directed Graph")
-
-    if n == 1:
-        return G
-
-    for source in range(1, n):
-        target = seed.randrange(0, source)
-        for succ in G.successors(target):
-            G.add_edge(source, succ)
-        G.add_edge(source, target)
-    return G
+    pass
 
 
 @py_random_state(6)
@@ -248,94 +201,7 @@ def scale_free_graph(
            Proceedings of the fourteenth annual ACM-SIAM Symposium on
            Discrete Algorithms, 132--139, 2003.
     """
-
-    def _choose_node(candidates, node_list, delta):
-        if delta > 0:
-            bias_sum = len(node_list) * delta
-            p_delta = bias_sum / (bias_sum + len(candidates))
-            if seed.random() < p_delta:
-                return seed.choice(node_list)
-        return seed.choice(candidates)
-
-    if initial_graph is not None and hasattr(initial_graph, "_adj"):
-        if not isinstance(initial_graph, nx.MultiDiGraph):
-            raise nx.NetworkXError("initial_graph must be a MultiDiGraph.")
-        G = initial_graph
-    else:
-        # Start with 3-cycle
-        G = nx.MultiDiGraph([(0, 1), (1, 2), (2, 0)])
-
-    if alpha <= 0:
-        raise ValueError("alpha must be > 0.")
-    if beta <= 0:
-        raise ValueError("beta must be > 0.")
-    if gamma <= 0:
-        raise ValueError("gamma must be > 0.")
-
-    if abs(alpha + beta + gamma - 1.0) >= 1e-9:
-        raise ValueError("alpha+beta+gamma must equal 1.")
-
-    if delta_in < 0:
-        raise ValueError("delta_in must be >= 0.")
-
-    if delta_out < 0:
-        raise ValueError("delta_out must be >= 0.")
-
-    # pre-populate degree states
-    vs = sum((count * [idx] for idx, count in G.out_degree()), [])
-    ws = sum((count * [idx] for idx, count in G.in_degree()), [])
-
-    # pre-populate node state
-    node_list = list(G.nodes())
-
-    # see if there already are number-based nodes
-    numeric_nodes = [n for n in node_list if isinstance(n, numbers.Number)]
-    if len(numeric_nodes) > 0:
-        # set cursor for new nodes appropriately
-        cursor = max(int(n.real) for n in numeric_nodes) + 1
-    else:
-        # or start at zero
-        cursor = 0
-
-    while len(G) < n:
-        r = seed.random()
-
-        # random choice in alpha,beta,gamma ranges
-        if r < alpha:
-            # alpha
-            # add new node v
-            v = cursor
-            cursor += 1
-            # also add to node state
-            node_list.append(v)
-            # choose w according to in-degree and delta_in
-            w = _choose_node(ws, node_list, delta_in)
-
-        elif r < alpha + beta:
-            # beta
-            # choose v according to out-degree and delta_out
-            v = _choose_node(vs, node_list, delta_out)
-            # choose w according to in-degree and delta_in
-            w = _choose_node(ws, node_list, delta_in)
-
-        else:
-            # gamma
-            # choose v according to out-degree and delta_out
-            v = _choose_node(vs, node_list, delta_out)
-            # add new node w
-            w = cursor
-            cursor += 1
-            # also add to node state
-            node_list.append(w)
-
-        # add edge to graph
-        G.add_edge(v, w)
-
-        # update degree states
-        vs.append(v)
-        ws.append(w)
-
-    return G
+    pass
 
 
 @py_random_state(4)
@@ -396,27 +262,7 @@ def random_uniform_k_out_graph(n, k, self_loops=True, with_replacement=True, see
     set to positive infinity.
 
     """
-    if with_replacement:
-        create_using = nx.MultiDiGraph()
-
-        def sample(v, nodes):
-            if not self_loops:
-                nodes = nodes - {v}
-            return (seed.choice(list(nodes)) for i in range(k))
-
-    else:
-        create_using = nx.DiGraph()
-
-        def sample(v, nodes):
-            if not self_loops:
-                nodes = nodes - {v}
-            return seed.sample(list(nodes), k)
-
-    G = nx.empty_graph(n, create_using)
-    nodes = set(G)
-    for u in G:
-        G.add_edges_from((u, v) for v in sample(u, nodes))
-    return G
+    pass
 
 
 @nx._dispatchable(graphs=None, returns_graph=True)
@@ -507,66 +353,14 @@ def random_k_out_graph(n, k, alpha, self_loops=True, seed=None):
        arXiv preprint arXiv:1311.5961 (2013) <https://arxiv.org/abs/1311.5961>.
 
     """
-    if alpha < 0:
-        raise ValueError("alpha must be positive")
-    try:  # Use numpy if available, otherwise fall back to pure Python implementation
-        return _random_k_out_graph_numpy(n, k, alpha, self_loops, seed)
-    except ImportError:
-        return _random_k_out_graph_python(n, k, alpha, self_loops, seed)
+    pass
 
 
 @np_random_state(4)
 def _random_k_out_graph_numpy(n, k, alpha, self_loops=True, seed=None):
-    import numpy as np
-
-    G = nx.empty_graph(n, create_using=nx.MultiDiGraph)
-    nodes = np.arange(n)
-    remaining_mask = np.full(n, True)
-    weights = np.full(n, alpha)
-    total_weight = n * alpha
-    out_strengths = np.zeros(n)
-
-    for i in range(k * n):
-        u = seed.choice(nodes[remaining_mask])
-
-        if self_loops:
-            v = seed.choice(nodes, p=weights / total_weight)
-        else:  # Ignore weight of u when selecting v
-            u_weight = weights[u]
-            weights[u] = 0
-            v = seed.choice(nodes, p=weights / (total_weight - u_weight))
-            weights[u] = u_weight
-
-        G.add_edge(u.item(), v.item())
-        weights[v] += 1
-        total_weight += 1
-        out_strengths[u] += 1
-        if out_strengths[u] == k:
-            remaining_mask[u] = False
-    return G
+    pass
 
 
 @py_random_state(4)
 def _random_k_out_graph_python(n, k, alpha, self_loops=True, seed=None):
-    G = nx.empty_graph(n, create_using=nx.MultiDiGraph)
-    weights = Counter({v: alpha for v in G})
-    out_strengths = Counter({v: 0 for v in G})
-
-    for i in range(k * n):
-        u = seed.choice(list(out_strengths.keys()))
-        # If self-loops are not allowed, make the source node `u` have
-        # weight zero.
-        if not self_loops:
-            uweight = weights.pop(u)
-
-        v = weighted_choice(weights, seed=seed)
-
-        if not self_loops:
-            weights[u] = uweight
-
-        G.add_edge(u, v)
-        weights[v] += 1
-        out_strengths[u] += 1
-        if out_strengths[u] == k:
-            out_strengths.pop(u)
-    return G
+    pass

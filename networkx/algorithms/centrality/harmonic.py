@@ -64,25 +64,4 @@ def harmonic_centrality(G, nbunch=None, distance=None, sources=None):
     .. [1] Boldi, Paolo, and Sebastiano Vigna. "Axioms for centrality."
            Internet Mathematics 10.3-4 (2014): 222-262.
     """
-
-    nbunch = set(G.nbunch_iter(nbunch) if nbunch is not None else G.nodes)
-    sources = set(G.nbunch_iter(sources) if sources is not None else G.nodes)
-
-    centrality = {u: 0 for u in nbunch}
-
-    transposed = False
-    if len(nbunch) < len(sources):
-        transposed = True
-        nbunch, sources = sources, nbunch
-        if nx.is_directed(G):
-            G = nx.reverse(G, copy=False)
-
-    spl = partial(nx.shortest_path_length, G, weight=distance)
-    for v in sources:
-        dist = spl(v)
-        for u, d_uv in dist.items():
-            # Ignore self-loops and edges with 0 weight
-            if d_uv != 0 and u in nbunch:
-                centrality[v if transposed else u] += 1 / d_uv
-
-    return centrality
+    pass

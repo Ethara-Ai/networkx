@@ -30,18 +30,7 @@ def is_regular(G):
     True
 
     """
-    if len(G) == 0:
-        raise nx.NetworkXPointlessConcept("Graph has no nodes.")
-    n1 = nx.utils.arbitrary_element(G)
-    if not G.is_directed():
-        d1 = G.degree(n1)
-        return all(d1 == d for _, d in G.degree)
-    else:
-        d_in = G.in_degree(n1)
-        in_regular = (d_in == d for _, d in G.in_degree)
-        d_out = G.out_degree(n1)
-        out_regular = (d_out == d for _, d in G.out_degree)
-        return all(in_regular) and all(out_regular)
+    pass
 
 
 @not_implemented_for("directed")
@@ -67,7 +56,7 @@ def is_k_regular(G, k):
     False
 
     """
-    return all(d == k for n, d in G.degree)
+    pass
 
 
 @not_implemented_for("directed")
@@ -112,56 +101,4 @@ def k_factor(G, k, matching_weight="weight"):
        Meijer, Henk, Yurai Núñez-Rodríguez, and David Rappaport,
        Information processing letters, 2009.
     """
-    # Validate minimum degree requirement.
-    if any(d < k for _, d in G.degree):
-        raise nx.NetworkXUnfeasible("Graph contains a vertex with degree less than k")
-
-    g = G.copy()
-    gadgets = []
-
-    # Replace each node with a gadget.
-    for node, degree in G.degree:
-        is_large = k >= degree / 2.0
-
-        # Create gadget nodes.
-        outer = [(node, i) for i in range(degree)]
-        if is_large:
-            core = [(node, i) for i in range(degree, 2 * degree - k)]
-            inner = []
-        else:
-            core = [(node, i) for i in range(2 * degree, 2 * degree + k)]
-            inner = [(node, i) for i in range(degree, 2 * degree)]
-
-        # Connect gadget nodes to neighbors.
-        g.add_edges_from(zip(outer, inner))
-        for outer_n, (neighbor, attrs) in zip(outer, g[node].items()):
-            g.add_edge(outer_n, neighbor, **attrs)
-
-        # Add internal edges.
-        g.add_edges_from((u, v) for u in core for v in (outer if is_large else inner))
-
-        g.remove_node(node)
-        gadgets.append((node, outer, core, inner))
-
-    # Find perfect matching.
-    m = nx.max_weight_matching(g, maxcardinality=True, weight=matching_weight)
-    if not nx.is_perfect_matching(g, m):
-        raise nx.NetworkXUnfeasible(
-            "Cannot find k-factor because no perfect matching exists"
-        )
-
-    # Keep only edges in matching.
-    g.remove_edges_from(e for e in g.edges if e not in m and e[::-1] not in m)
-
-    # Restore original nodes and remove gadgets.
-    for node, outer, core, inner in gadgets:
-        g.add_node(node)
-        core_set = set(core)
-        for outer_n in outer:
-            for neighbor, attrs in g._adj[outer_n].items():
-                if neighbor not in core_set:
-                    g.add_edge(node, neighbor, **attrs)
-                    break
-        g.remove_nodes_from(outer + core + inner)
-
-    return g
+    pass
